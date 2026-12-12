@@ -15,6 +15,7 @@ final class NuvioTVUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
+        app.launchArguments = ["-nuvio.auth.skippedLogin", "YES"]
         app.launch()
     }
 
@@ -29,6 +30,21 @@ final class NuvioTVUITests: XCTestCase {
     }
 
     // MARK: - Home Screen Tests
+
+    /// Fresh guest installation: the native shell must actually be reachable.
+    /// The test must not mistake the sign-in QR image for Home content.
+    func testGuestHomeShellLoads() throws {
+        let sidebar = app.collectionViews["Sidebar"]
+        XCTAssertTrue(sidebar.waitForExistence(timeout: 25), "Guest launch must reach the native sidebar")
+        let home = sidebar.cells.containing(NSPredicate(format: "label == %@", "Home")).firstMatch
+        XCTAssertTrue(home.waitForExistence(timeout: 5), "Home must be available in the sidebar")
+        XCTAssertFalse(app.buttons["Continue without account"].exists, "Guest launch must not remain at sign-in")
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = "guest-home-shell"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
 
     func testHomeScreenLoads() throws {
         // Wait for home screen to load
@@ -119,6 +135,7 @@ final class NuvioTVUITests: XCTestCase {
     func testAppLaunchPerformance() throws {
         measure(metrics: [XCTApplicationLaunchMetric()]) {
             let app = XCUIApplication()
+            app.launchArguments = ["-nuvio.auth.skippedLogin", "YES"]
             app.launch()
         }
     }

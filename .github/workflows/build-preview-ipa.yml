@@ -1,4 +1,4 @@
-# Development-only preview: no XCTest execution or release publication.
+# Development-only preview: targeted UI smoke tests, no release publication.
 # The existing Sideload IPA workflow and its regression gates remain unchanged.
 name: Development Preview IPA
 
@@ -65,10 +65,48 @@ jobs:
       - name: Tuist (pinned in mise.toml)
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
-      - name: Mark preview as not UI-validated
+      - name: Generate the simulator project
+        run: tuist generate --path tvosApp --no-open
+
+      - name: Required guest Home and Settings smoke tests
+        timeout-minutes: 30
+        env:
+          NUVIO_TEST_SCHEME: NuvioTV-UI
+          NUVIO_TEST_ARTIFACTS: ${{ runner.temp }}/nuvio-preview-smoke
+          NUVIO_DERIVED_DATA: ${{ runner.temp }}/NuvioTVPreviewDerivedData
         run: |
-          echo '### Development preview only' >> "$GITHUB_STEP_SUMMARY"
-          echo 'XCTest not run in this workflow. Not release-qualified. Build 5 reported 64 UI failures and 13 known upstream unit failures.' >> "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          bash scripts/test-tvos.sh \\
+            -only-testing:NuvioTVUITests/NuvioTVUITests/testGuestHomeShellLoads \\
+            -only-testing:NuvioTVUITests/SettingsSearchUITests/testSearchOpenedByFirstSelectStaysOpen
+          xcrun xcresulttool get test-results summary \\
+            --path "$NUVIO_TEST_ARTIFACTS/Tests.xcresult" --format json \\
+            > "$NUVIO_TEST_ARTIFACTS/summary.json"
+          python3 -I - "$NUVIO_TEST_ARTIFACTS/summary.json" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1]) as f:
+              summary = json.load(f)
+          expected = {"result": "Passed", "passedTests": 2, "failedTests": 0, "skippedTests": 0}
+          if any(summary.get(k) != v for k, v in expected.items()):
+              sys.exit(f"Preview blocked: expected two passing smoke tests, no failures or skips; got {summary}")
+          print("Guest Home and Settings smoke tests passed (2/2).")
+          PY
+          {
+            echo '### Development preview only'
+            echo 'Guest Home shell and Settings search smoke tests passed. Full regression suite not repeated; content, playback and account flows remain unqualified.'
+            echo 'Build 5: 13 known upstream unit failures; 64 UI failures before guest fixture correction.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep smoke-test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: NuvioTV-preview-smoke-${{ github.run_number }}
+          path: ${{ runner.temp }}/nuvio-preview-smoke
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Build the unsigned IPA
         env:

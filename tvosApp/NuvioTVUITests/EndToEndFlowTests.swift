@@ -15,6 +15,7 @@ final class EndToEndFlowTests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
+        app.launchArguments = ["-nuvio.auth.skippedLogin", "YES"]
         app.launch()
     }
 

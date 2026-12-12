@@ -29,3 +29,13 @@ The unit test script and CI run the `NuvioTV` scheme; they do not automatically 
 `NuvioTV-UI`. Build and run the UI scheme with suitable fixtures on a simulator or
 device before claiming current validation. This document does not report a current
 build or test result.
+
+The legacy content suites launch with `-nuvio.auth.skippedLogin YES`, the same
+guest-session fixture used by Settings and announcement tests. This avoids
+testing the sign-in QR screen as if it were Home. Catalog, account and other
+external fixtures are still required for their full assertions.
+
+The development preview workflow runs only `testGuestHomeShellLoads` and
+`testSearchOpenedByFirstSelectStaysOpen` on the native-sidebar guest fixture.
+Both must pass; skipped or missing results block IPA generation. This is a
+limited smoke gate, not qualification of playback, content or authentication.
