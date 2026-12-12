@@ -54,8 +54,14 @@ if [ -d "$test_artifacts/Tests.xcresult" ]; then
     --path "$test_artifacts/Tests.xcresult" --format json 2>/dev/null || true)
   result=$(printf '%s' "$result_summary" | ruby -rjson -e 'print JSON.parse(STDIN.read).fetch("result", "") rescue ""')
   failed=$(printf '%s' "$result_summary" | ruby -rjson -e 'print JSON.parse(STDIN.read).fetch("failedTests", -1) rescue -1')
-  if [ "$result" = "Passed" ] && [ "$failed" = "0" ]; then
+  passed=$(printf '%s' "$result_summary" | ruby -rjson -e 'n = JSON.parse(STDIN.read).fetch("passedTests"); print(n.is_a?(Integer) && n > 0 ? n : 0) rescue 0')
+  if [ "$result" = "Passed" ] && [ "$failed" = "0" ] && [ "$passed" -gt 0 ] &&
+     { [ "$build_status" = "0" ] || [ "$build_status" = "65" ]; }; then
     exit 0
   fi
+fi
+if [ "$build_status" = "0" ]; then
+  echo 'Xcode returned success but no valid passing test summary was found.' >&2
+  exit 1
 fi
 exit "$build_status"
