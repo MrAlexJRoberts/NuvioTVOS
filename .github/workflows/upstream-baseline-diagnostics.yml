@@ -1,0 +1,55 @@
+name: Upstream baseline diagnostics
+
+on:
+  push:
+    branches: ["diagnostics/upstream-baseline"]
+
+permissions:
+  contents: read
+
+env:
+  BUNDLE_ID: com.pyksel.nuviotvos
+
+jobs:
+  upstream-unit-tests:
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Select matching Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.1.app
+          xcodebuild -version
+          xcodebuild -version | grep -Fx 'Build version 27A9275'
+          xcrun simctl list devices available
+      - name: Check local package inputs
+        run: |
+          test -f Vendor/LibTorrent/Package.swift
+          test -f MPVKit/Package.swift
+      - name: Tuist
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca
+      - name: Generate project
+        run: tuist generate --path tvosApp --no-open
+      - name: Run upstream unit tests
+        env:
+          NUVIO_TEST_ARTIFACTS: ${{ runner.temp }}/nuvio-tests/unit
+          NUVIO_DERIVED_DATA: ${{ runner.temp }}/NuvioTVDerivedData
+        run: bash scripts/test-tvos.sh
+      - name: Extract test summary
+        if: always()
+        run: |
+          bundle="${{ runner.temp }}/nuvio-tests/unit/Tests.xcresult"
+          if [ -d "$bundle" ]; then
+            xcrun xcresulttool get test-results summary --path "$bundle" --format json | tee "${{ runner.temp }}/nuvio-tests/unit/summary.json"
+          fi
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: upstream-baseline-results
+          path: ${{ runner.temp }}/nuvio-tests
+          if-no-files-found: warn
+          retention-days: 14
