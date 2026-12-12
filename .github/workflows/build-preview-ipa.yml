@@ -76,11 +76,11 @@ jobs:
           NUVIO_DERIVED_DATA: ${{ runner.temp }}/NuvioTVPreviewDerivedData
         run: |
           set -euo pipefail
-          bash scripts/test-tvos.sh \\
-            -only-testing:NuvioTVUITests/NuvioTVUITests/testGuestHomeShellLoads \\
+          bash scripts/test-tvos.sh \
+            -only-testing:NuvioTVUITests/NuvioTVUITests/testGuestHomeShellLoads \
             -only-testing:NuvioTVUITests/SettingsSearchUITests/testSearchOpenedByFirstSelectStaysOpen
-          xcrun xcresulttool get test-results summary \\
-            --path "$NUVIO_TEST_ARTIFACTS/Tests.xcresult" --format json \\
+          xcrun xcresulttool get test-results summary \
+            --path "$NUVIO_TEST_ARTIFACTS/Tests.xcresult" --format json \
             > "$NUVIO_TEST_ARTIFACTS/summary.json"
           python3 -I - "$NUVIO_TEST_ARTIFACTS/summary.json" <<'PY'
           import json
