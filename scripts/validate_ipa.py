@@ -34,6 +34,9 @@ import re
 import posixpath
 import struct
 import sys
+import subprocess
+import tempfile
+from pathlib import Path
 import zipfile
 from dataclasses import dataclass, field
 
@@ -57,6 +60,42 @@ CPU_NAMES = {CPU_TYPE_ARM64: "arm64", 0x01000007: "x86_64", 12: "arm", 7: "i386"
 CSMAGIC_EMBEDDED_SIGNATURE = 0xFADE0CC0
 CSMAGIC_EMBEDDED_ENTITLEMENTS = 0xFADE7171
 CSSLOT_ENTITLEMENTS = 5
+
+
+# The official upstream IPA observed to work on the target Apple TV.
+REFERENCE_SHA256 = "58062a9db13dbb1270f335dcec0a69e0fcb2c161f7dbfa659aa8b2e42dbdde09"
+REFERENCE_APP = "Payload/NuvioTV.app"
+REFERENCE_FRAMEWORKS = frozenset(
+    f"Frameworks/{name}.framework/{name}" for name in (
+        'Libass',
+        'Libavcodec',
+        'Libavdevice',
+        'Libavfilter',
+        'Libavformat',
+        'Libavutil',
+        'Libbluray',
+        'Libcrypto',
+        'Libdav1d',
+        'Libdovi',
+        'Libfreetype',
+        'Libfribidi',
+        'Libharfbuzz',
+        'Libmpv',
+        'Libplacebo',
+        'Libshaderc_combined',
+        'Libssl',
+        'Libswresample',
+        'Libswscale',
+        'Libuavs3d',
+        'Libuchardet',
+        'Libunibreak',
+        'gmp',
+        'gnutls',
+        'hogweed',
+        'lcms2',
+        'nettle',
+    )
+)
 
 
 @dataclass
@@ -236,13 +275,89 @@ def check_language_tables(archive: zipfile.ZipFile, app: str, names: list[str], 
         report.warn("the whole AppLanguageCatalog.json is in the app as well; only the tables are needed")
 
 
-def validate(ipa_path: str, bundle_id: str, expected_groups: list[str], language_tables: bool = True) -> Report:
+def file_sha256(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def load_reference(path: str) -> dict[str, bytes]:
+    """Only trust the exact upstream artifact, not an arbitrary supplied baseline."""
+    if file_sha256(path) != REFERENCE_SHA256:
+        raise ValueError("reference IPA SHA-256 differs from the pinned official release")
+    with zipfile.ZipFile(path) as archive:
+        result = {}
+        for relative in sorted(REFERENCE_FRAMEWORKS):
+            name = f"{REFERENCE_APP}/{relative}"
+            if archive.namelist().count(name) != 1:
+                raise ValueError(f"reference IPA must contain exactly one {relative}")
+            data = archive.read(name)
+            arm = arm64_slice(parse_macho(data))
+            if not arm or arm.platform != PLATFORM_TVOS or arm.minos != "100.0.0":
+                raise ValueError(f"unexpected reference framework metadata: {relative}")
+            result[relative] = data
+        return result
+
+
+def unsigned_bytes(data: bytes) -> bytes:
+    """Use Apple's signature-removal tool on a temporary COPY, never the IPA."""
+    if not any(s.signed for s in parse_macho(data)):
+        return data
+    if sys.platform != "darwin":
+        raise ValueError("signature-only comparison requires macOS codesign")
+    with tempfile.TemporaryDirectory(prefix="nuvio-compare-") as folder:
+        target = Path(folder) / "framework"
+        target.write_bytes(data)
+        target.chmod(0o700)
+        subprocess.run(["/usr/bin/codesign", "--remove-signature", str(target)],
+                       check=True, capture_output=True)
+        stripped = target.read_bytes()
+        if any(s.signed for s in parse_macho(stripped)):
+            raise ValueError("codesign did not remove the signature")
+        return stripped
+
+
+def compare_reference(data: bytes, reference: bytes) -> dict:
+    """Full-file equality, or full-file equality after Apple removes signatures."""
+    candidate_hash = hashlib.sha256(data).hexdigest()
+    reference_hash = hashlib.sha256(reference).hexdigest()
+    result = {"candidate_sha256": candidate_hash, "reference_sha256": reference_hash,
+              "match": False, "method": "different"}
+    if data == reference:
+        return {**result, "match": True, "method": "exact"}
+    try:
+        left, right = unsigned_bytes(data), unsigned_bytes(reference)
+    except (OSError, ValueError, subprocess.CalledProcessError, struct.error) as exc:
+        return {**result, "detail": str(exc)}
+    result.update(candidate_unsigned_sha256=hashlib.sha256(left).hexdigest(),
+                  reference_unsigned_sha256=hashlib.sha256(right).hexdigest())
+    if left == right:
+        result.update(match=True, method="exact-after-signature-removal")
+    return result
+
+
+def validate(ipa_path: str, bundle_id: str, expected_groups: list[str], language_tables: bool = True,
+             reference_ipa: str | None = None) -> Report:
     report = Report()
-    with open(ipa_path, "rb") as handle:
-        report.facts["sha256"] = hashlib.sha256(handle.read()).hexdigest()
+    report.facts["sha256"] = file_sha256(ipa_path)
+    reference = {}
+    comparisons = {}
+    if reference_ipa is not None:
+        try:
+            reference = load_reference(reference_ipa)
+        except (OSError, ValueError, KeyError, zipfile.BadZipFile, struct.error) as exc:
+            report.error(f"invalid official reference IPA: {exc}")
+            return report
+        report.facts["reference_ipa_sha256"] = REFERENCE_SHA256
+        report.facts["reference_framework_comparisons"] = comparisons
 
     with zipfile.ZipFile(ipa_path) as archive:
         names = archive.namelist()
+        if len(names) != len(set(names)):
+            report.error("IPA contains duplicate ZIP entries")
+            return report
         apps = sorted({n.split("/")[1] for n in names
                        if n.startswith("Payload/") and n.count("/") >= 2 and n.split("/")[1].endswith(".app")})
         if len(apps) != 1:
@@ -304,6 +419,20 @@ def validate(ipa_path: str, bundle_id: str, expected_groups: list[str], language
                 if appex_info.get(key) != info.get(key):
                     report.error(f"Top Shelf {key} {appex_info.get(key)!r} differs from the app's {info.get(key)!r}")
 
+        # Reference comparison is required for every pinned framework when enabled,
+        # even if a candidate changes its minimum OS metadata to a lower version.
+        if reference:
+            for relative, original in reference.items():
+                try:
+                    candidate = archive.read(f"{app}/{relative}")
+                except KeyError:
+                    report.error(f"{relative}: missing pinned reference framework")
+                    continue
+                comparison = compare_reference(candidate, original)
+                comparisons[relative] = comparison
+                if not comparison["match"]:
+                    report.error(f"{relative}: differs from the pinned official framework binary")
+
         # Every Mach-O: arm64, tvOS device, minimum OS no newer than the app's.
         checked = 0
         for name in names:
@@ -331,7 +460,14 @@ def validate(ipa_path: str, bundle_id: str, expected_groups: list[str], language
             elif arm.platform is None:
                 report.warn(f"{relative}: no platform load command")
             if minimum and arm.minos and version_tuple(arm.minos) > version_tuple(minimum):
-                report.error(f"{relative}: needs tvOS {arm.minos}, newer than the app's minimum {minimum}")
+                message = f"{relative}: needs tvOS {arm.minos}, newer than the app's minimum {minimum}"
+                if (comparisons.get(relative, {}).get("match")
+                        and arm.platform == PLATFORM_TVOS and arm.minos == "100.0.0"
+                        and facts["version"] == "3.5.7" and str(facts["build"]) == "88"
+                        and version_tuple(minimum) == (18, 0, 0)):
+                    report.warn(message + " (binary matches pinned upstream; OS compatibility unverified)")
+                else:
+                    report.error(message)
         facts["macho_files"] = checked
 
         # App Group in the app and the Top Shelf, for sideloaders to register.
@@ -374,6 +510,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--report", help="write the result as JSON here")
     parser.add_argument("--no-language-tables", action="store_true",
                         help="don't require Languages/ (for an app without them)")
+    parser.add_argument("--reference-ipa", help="preview only: compare all 27 anomalous framework binaries with the SHA-256-pinned official IPA")
     args = parser.parse_args(argv)
 
     expected = list(args.app_group)
@@ -383,7 +520,8 @@ def main(argv: list[str]) -> int:
     if not expected:
         parser.error("give --entitlements or --app-group")
 
-    report = validate(args.ipa, args.bundle_id, sorted(set(expected)), language_tables=not args.no_language_tables)
+    report = validate(args.ipa, args.bundle_id, sorted(set(expected)), language_tables=not args.no_language_tables,
+                      reference_ipa=args.reference_ipa)
     result = {"ok": not report.errors, "errors": report.errors, "warnings": report.warnings, **report.facts}
     if args.report:
         with open(args.report, "w", encoding="utf-8") as handle:
@@ -394,6 +532,9 @@ def main(argv: list[str]) -> int:
                 "extensions", "macho_files", "app_groups", "languages", "sha256"):
         if key in report.facts:
             print(f"{key}: {report.facts[key]}")
+    if "reference_framework_comparisons" in report.facts:
+        comparisons = report.facts["reference_framework_comparisons"]
+        print(f"reference frameworks: {sum(v['match'] for v in comparisons.values())}/{len(REFERENCE_FRAMEWORKS)} matched")
     for warning in report.warnings:
         print(f"warning: {warning}")
     for error in report.errors:

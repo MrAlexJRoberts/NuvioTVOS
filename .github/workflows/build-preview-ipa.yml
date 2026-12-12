@@ -62,6 +62,14 @@ jobs:
           test -f Vendor/LibTorrent/Package.swift || { echo "::error::Missing Vendor/LibTorrent"; exit 1; }
           test -f MPVKit/Package.swift || { echo "::error::Missing MPVKit"; exit 1; }
 
+      - name: Verify the pinned upstream IPA before compilation
+        env:
+          REFERENCE_IPA: ${{ runner.temp }}/NuvioTV-reference.ipa
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --connect-timeout 20 --output "$REFERENCE_IPA" 'https://github.com/bobsupra/NuvioTVOS/releases/download/tvos-beta-3.5.7/NuvioTV-3.5.7-unsigned-release.ipa'
+          python3 -I scripts/validate_ipa.py "$REFERENCE_IPA" --bundle-id "$BUNDLE_ID" --entitlements tvosApp/TopShelf/TopShelf.entitlements --no-language-tables --reference-ipa "$REFERENCE_IPA"
+
       - name: Tuist (pinned in mise.toml)
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
@@ -116,20 +124,37 @@ jobs:
           mkdir -p "$NUVIO_IPA_OUTPUT_DIR"
           ./scripts/build-ipa.sh 2>&1 | tee "$NUVIO_IPA_OUTPUT_DIR/build.log"
 
+      # Preserve the real device IPA before running any further checks.
+      - name: Preserve compiled IPA (not yet validated)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: NuvioTV-preview-unvalidated-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/ipa/NuvioTV-*-unsigned-release.ipa
+            ${{ runner.temp }}/ipa/build.log
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Validate the IPA
         id: package
         env:
           OUT: ${{ runner.temp }}/ipa
+          REFERENCE_IPA: ${{ runner.temp }}/NuvioTV-reference.ipa
         run: |
           set -euo pipefail
-          ipa="$(ls "$OUT"/NuvioTV-*-unsigned-release.ipa | head -n 1)"
+          shopt -s nullglob
+          ipas=("$OUT"/NuvioTV-*-unsigned-release.ipa)
+          [[ ${#ipas[@]} -eq 1 ]] || { echo "Expected exactly one release IPA" >&2; exit 1; }
+          ipa="${ipas[0]}"
           python3 -I scripts/validate_ipa.py "$ipa" \
             --bundle-id "$BUNDLE_ID" \
             --entitlements tvosApp/TopShelf/TopShelf.entitlements \
+            --reference-ipa "$REFERENCE_IPA" \
             --report "$OUT/validation.json"
 
           # Apple's own tools, as a second opinion on what the validator read.
           work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
           unzip -q "$ipa" -d "$work"
           app="$work/Payload/NuvioTV.app"
           group="$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.application-groups:0' tvosApp/TopShelf/TopShelf.entitlements)"

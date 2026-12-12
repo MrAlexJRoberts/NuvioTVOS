@@ -11,6 +11,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 SPEC = importlib.util.spec_from_file_location(
@@ -128,6 +129,88 @@ class ValidateIPATests(unittest.TestCase):
     def test_a_framework_needing_newer_tvos_fails(self):
         report = self.run_validation(self.build(framework=macho(minos="26.0", signed=False)))
         self.assertTrue(any("needs tvOS 26.0" in e for e in report.errors), report.errors)
+
+    def make_reference(self, *, replacements=None, omitted=(), extra=None, version="3.5.7", build="88"):
+        source = self.build()
+        target = os.path.join(os.path.dirname(source), "reference.ipa")
+        self.addCleanup(os.remove, target)
+        with zipfile.ZipFile(source) as src, zipfile.ZipFile(target, "w") as dst:
+            for item in src.infolist():
+                data = src.read(item.filename)
+                if item.filename.endswith("/Info.plist"):
+                    value = plistlib.loads(data)
+                    value.update(CFBundleShortVersionString=version, CFBundleVersion=build)
+                    data = plistlib.dumps(value)
+                dst.writestr(item, data)
+            for relative in sorted(validate_ipa.REFERENCE_FRAMEWORKS):
+                if relative not in omitted:
+                    dst.writestr("Payload/NuvioTV.app/" + relative,
+                                 (replacements or {}).get(relative, macho(minos="100.0", signed=False)))
+            if extra:
+                dst.writestr("Payload/NuvioTV.app/" + extra, macho(minos="100.0", signed=False))
+        return target
+
+    def compare_ipa(self, candidate, reference):
+        # Only fixture tests substitute the hard-coded production reference digest.
+        with patch.object(validate_ipa, "REFERENCE_SHA256", validate_ipa.file_sha256(reference)):
+            return validate_ipa.validate(candidate, "com.pyksel.nuviotvos", [GROUP], reference_ipa=reference)
+
+    def test_reference_strict_default_and_all_27_exact_matches(self):
+        ref = self.make_reference()
+        candidate = self.make_reference()
+        self.assertEqual(len(self.run_validation(candidate).errors), 27)
+        report = self.compare_ipa(candidate, ref)
+        self.assertEqual(report.errors, [])
+        self.assertEqual(len(report.warnings), 27)
+        comparisons = report.facts["reference_framework_comparisons"]
+        self.assertEqual(len(comparisons), 27)
+        self.assertTrue(all(c["match"] and c["method"] == "exact" for c in comparisons.values()))
+
+    def test_wrong_reference_hash_fails(self):
+        ref = self.make_reference()
+        report = validate_ipa.validate(ref, "com.pyksel.nuviotvos", [GROUP], reference_ipa=ref)
+        self.assertTrue(any("SHA-256 differs" in e for e in report.errors))
+
+    def test_same_metadata_but_different_bytes_fail(self):
+        ref = self.make_reference()
+        target = self.make_reference(replacements={"Frameworks/Libmpv.framework/Libmpv":
+                                                    macho(minos="100.0", signed=False) + b"changed"})
+        report = self.compare_ipa(target, ref)
+        self.assertTrue(any("differs from the pinned" in e for e in report.errors))
+
+    def test_missing_framework_fails(self):
+        report = self.compare_ipa(self.make_reference(omitted=("Frameworks/Libmpv.framework/Libmpv",)),
+                                  self.make_reference())
+        self.assertTrue(any("missing pinned" in e for e in report.errors))
+
+    def test_lowered_minos_does_not_hide_binary_change(self):
+        target = self.make_reference(replacements={"Frameworks/Libmpv.framework/Libmpv":
+                                                    macho(minos="18.0", signed=False)})
+        self.assertTrue(self.compare_ipa(target, self.make_reference()).errors)
+
+    def test_unknown_framework_and_simulator_fail(self):
+        ref = self.make_reference()
+        target = self.make_reference(extra="Frameworks/Unknown.framework/Unknown",
+                                     replacements={"Frameworks/Libmpv.framework/Libmpv":
+                                                   macho(platform=8, minos="100.0", signed=False)})
+        errors = self.compare_ipa(target, ref).errors
+        self.assertTrue(any("tvOS Simulator" in e for e in errors))
+        self.assertTrue(any("Unknown.framework" in e for e in errors))
+
+    def test_other_version_and_build_still_fail(self):
+        ref = self.make_reference()
+        for candidate in (self.make_reference(version="3.5.8"), self.make_reference(build="89")):
+            self.assertEqual(len(self.compare_ipa(candidate, ref).errors), 27)
+
+    def test_signature_removal_requires_exact_remaining_bytes(self):
+        # Exercise the comparison logic without claiming Apple codesign runs on Linux.
+        with patch.object(validate_ipa, "unsigned_bytes", side_effect=[b"same", b"same"]):
+            self.assertEqual(validate_ipa.compare_reference(b"first", b"second")["method"],
+                             "exact-after-signature-removal")
+        with patch.object(validate_ipa, "unsigned_bytes", side_effect=[b"same", b"changed"]):
+            self.assertFalse(validate_ipa.compare_reference(b"first", b"second")["match"])
+        with patch.object(validate_ipa, "unsigned_bytes", side_effect=ValueError("tool failed")):
+            self.assertFalse(validate_ipa.compare_reference(b"first", b"second")["match"])
 
     def test_a_missing_arm64_slice_fails(self):
         report = self.run_validation(self.build(framework=macho(cpu=X86_64, signed=False)))
