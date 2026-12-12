@@ -50,9 +50,9 @@ Download the latest Apple TV `.ipa` from [Releases](https://github.com/bobsupra/
 ## Latest tvOS Beta
 
 <!-- BEGIN LATEST_BETA -->
-**Beta 3.5.7** is the latest tvOS release.
+**NuvioTVOS 3.5.7 - Redesign Preview 1** is the latest tvOS release.
 
-[Quick download (.ipa)](https://github.com/bobsupra/NuvioTVOS/releases/download/tvos-beta-3.5.7/NuvioTV-3.5.7-unsigned-release.ipa) · [Read the release notes](https://github.com/bobsupra/NuvioTVOS/releases/tag/tvos-beta-3.5.7) · [Report a bug or suggest an idea](https://github.com/bobsupra/NuvioTVOS/issues/new/choose)
+[Quick download (.ipa)](https://github.com/MrAlexJRoberts/NuvioTVOS/releases/download/redesign-preview-1/NuvioTV-3.5.7-unsigned-release.ipa) · [Read the release notes](https://github.com/MrAlexJRoberts/NuvioTVOS/releases/tag/redesign-preview-1) · [Manage notifications](https://github.com/MrAlexJRoberts/NuvioTVOS/subscription) → choose **Custom → Releases** · [Report a bug or suggest an idea](https://github.com/MrAlexJRoberts/NuvioTVOS/issues/new/choose)
 <!-- END LATEST_BETA -->
 
 The IPA requires a compatible tvOS development or sideloading signing workflow before installation.
