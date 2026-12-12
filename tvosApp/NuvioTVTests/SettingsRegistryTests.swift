@@ -65,6 +65,11 @@ final class SettingsRegistryTests: XCTestCase {
         // A switch reads only a stored Boolean.
         defaults.set(true, forKey: key)
         XCTAssertEqual(Bool.read(key, from: defaults), true)
+
+        // UserDefaults can retain CFBoolean when overwritten with an equal
+        // numeric value. Remove the old value so this tests the stored type,
+        // not Foundation's handling of equivalent writes.
+        defaults.removeObject(forKey: key)
         defaults.set(1, forKey: key)
         XCTAssertNil(Bool.read(key, from: defaults))
         defaults.set(2, forKey: key)
