@@ -883,7 +883,7 @@ struct NativeSearchView: View {
 
             if !visibleResults.isEmpty {
                 Text(resultsCountLabel)
-                    .font(.system(size: 22, weight: .medium))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.5))
             }
         }
@@ -1118,7 +1118,7 @@ struct NativeSearchView: View {
     private func recentRow(isGridMode: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(L10n.string("search_recent_title", fallback: "Recent searches"))
-                .font(.system(size: 24, weight: .semibold))
+                .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
                 .foregroundColor(.white.opacity(0.8))
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -1135,7 +1135,7 @@ struct NativeSearchView: View {
                                 Image(systemName: "trash")
                                 Text(L10n.string("action_clear", fallback: "Clear"))
                             }
-                            .font(.system(size: 20, weight: .semibold))
+                            .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                             .foregroundColor(clearRecentFocused ? .black : .white.opacity(0.85))
                             .padding(.horizontal, 22)
                             .frame(height: 50)
@@ -1181,15 +1181,15 @@ struct NativeSearchView: View {
     private func messageState(icon: String, title: String, subtitle: String? = nil) -> some View {
         VStack(spacing: 16) {
             Image(systemName: icon)
-                .font(.system(size: 64, weight: .light))
+                .nuvioFont(size: 64, relativeTo: .title2, weight: .light, family: .system)
                 .foregroundColor(.white.opacity(0.4))
             Text(title)
-                .font(.system(size: 28, weight: .semibold))
+                .nuvioFont(size: 28, relativeTo: .body, weight: .semibold, family: .system)
                 .foregroundColor(.white.opacity(0.8))
                 .multilineTextAlignment(.center)
             if let subtitle {
                 Text(subtitle)
-                    .font(.system(size: 22))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .regular, family: .system)
                     .foregroundColor(.white.opacity(0.5))
                     .multilineTextAlignment(.center)
             }
@@ -1315,11 +1315,11 @@ struct NativeSearchKeyboardHost: View {
         let content = Self.collapsedBarContent(text: text, prompt: prompt)
         return HStack(spacing: 18) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 30, weight: .semibold))
+                .nuvioFont(size: 30, relativeTo: .callout, weight: .semibold, family: .system)
                 .foregroundColor(.white.opacity(0.7))
 
             Text(content.displayText)
-                .font(.system(size: 30, weight: .regular))
+                .nuvioFont(size: 30, relativeTo: .callout, weight: .regular, family: .system)
                 .foregroundColor(content.isPlaceholder ? .white.opacity(0.45) : .white)
                 .lineLimit(1)
 

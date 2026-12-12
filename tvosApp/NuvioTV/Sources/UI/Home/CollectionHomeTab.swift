@@ -19,7 +19,7 @@ struct CollectionIdentityBadge: View {
                         .scaledToFit()
                 } else {
                     Text(folder.title)
-                        .font(.system(size: 24, weight: .semibold))
+                        .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
                         .foregroundStyle(.white.opacity(0.85))
                         .lineLimit(1)
                 }
@@ -32,10 +32,10 @@ struct CollectionIdentityBadge: View {
                     if let emoji = folder.coverEmoji?.trimmingCharacters(in: .whitespacesAndNewlines),
                        !emoji.isEmpty {
                         Text(emoji)
-                            .font(.system(size: 22))
+                            .nuvioFont(size: 22, relativeTo: .caption2, weight: .regular, family: .system)
                     } else {
                         Image(systemName: "folder.fill")
-                            .font(.system(size: 18, weight: .semibold))
+                            .nuvioFont(size: 18, relativeTo: .caption2, weight: .semibold, family: .system)
                     }
                 }
                 .frame(width: 32, height: 32)
@@ -44,7 +44,7 @@ struct CollectionIdentityBadge: View {
                 .accessibilityHidden(true)
 
                 Text(folder.title)
-                    .font(.system(size: 24, weight: .semibold))
+                    .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
@@ -226,7 +226,7 @@ struct CollectionHomeContainer: View {
                                 Label(L10n.string("action_retry", fallback: "Retry"), systemImage: "arrow.clockwise")
                             }
                         }
-                        .font(.system(size: 18, weight: .medium))
+                        .nuvioFont(size: 18, relativeTo: .caption2, weight: .medium, family: .system)
                         .padding(.horizontal, 18)
                         .padding(.vertical, 12)
                         .modifier(GlassOrMaterialBackground(shape: Capsule()))

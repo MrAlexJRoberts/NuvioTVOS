@@ -269,7 +269,7 @@ struct SeekHUD: View {
 
                 HStack(spacing: 16) {
                     Image(systemName: delta >= 0 ? "forward.fill" : "backward.fill")
-                        .font(.system(size: 34, weight: .bold))
+                        .nuvioFont(size: 34, relativeTo: .headline, weight: .bold, family: .system)
                         .foregroundStyle(.white.opacity(0.9))
                     if let speedMultiplier {
                         Text("\(speedMultiplier)x")
@@ -302,7 +302,7 @@ struct SeekHUD: View {
                             .font(.system(size: 26, weight: .bold).monospacedDigit())
                             .foregroundStyle(.white)
                         Text(L10n.string("player_time_elapsed", fallback: "elapsed"))
-                            .font(.system(size: 17, weight: .medium))
+                            .nuvioFont(size: 17, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundStyle(.white.opacity(0.55))
                     }
                     Spacer()
@@ -315,7 +315,7 @@ struct SeekHUD: View {
                             .font(.system(size: 26, weight: .bold).monospacedDigit())
                             .foregroundStyle(.white)
                         Text(L10n.string("player_time_remaining", fallback: "remaining"))
-                            .font(.system(size: 17, weight: .medium))
+                            .nuvioFont(size: 17, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundStyle(.white.opacity(0.55))
                     }
                 }
@@ -409,12 +409,12 @@ struct InfuseScrubHUD: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
-                        .font(.system(size: 34, weight: .bold))
+                        .nuvioFont(size: 34, relativeTo: .headline, weight: .bold, family: .system)
                         .foregroundStyle(.white)
                         .lineLimit(1)
                     if let episodeLine, !episodeLine.isEmpty {
                         Text(episodeLine)
-                            .font(.system(size: 22, weight: .medium))
+                            .nuvioFont(size: 22, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundStyle(.white.opacity(0.85))
                             .lineLimit(1)
                     }
@@ -485,11 +485,11 @@ struct InfuseScrubHUD: View {
                     Spacer()
                     if wheelEngaged {
                         Label(L10n.string("player_seek_fine_tuning", fallback: "Fine-tuning"), systemImage: "arrow.triangle.2.circlepath")
-                            .font(.system(size: 18, weight: .medium))
+                            .nuvioFont(size: 18, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundStyle(.white.opacity(0.6))
                     } else {
                         Label(L10n.string("player_seek_click_to_seek", fallback: "Click to seek"), systemImage: "hand.tap")
-                            .font(.system(size: 18, weight: .medium))
+                            .nuvioFont(size: 18, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundStyle(.white.opacity(0.6))
                     }
                     Spacer()
@@ -567,7 +567,7 @@ struct PeekBar: View {
     ) -> some View {
         VStack(alignment: trailing ? .trailing : .leading, spacing: 1) {
             Text(caption.uppercased())
-                .font(.system(size: 13, weight: .bold))
+                .nuvioFont(size: 13, relativeTo: .caption2, weight: .bold, family: .system)
                 .kerning(1)
                 .foregroundStyle(.white.opacity(0.45))
             Text(time)

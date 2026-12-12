@@ -40,10 +40,10 @@ struct PlayerCustomGestureMakerView: View {
             VStack(spacing: 34) {
                 VStack(spacing: 8) {
                     Text(L10n.string("player_new_custom_gesture", fallback: "New custom gesture"))
-                        .font(.system(size: 44, weight: .bold))
+                        .nuvioFont(size: 44, relativeTo: .title3, weight: .bold, family: .system)
                         .foregroundColor(.white)
                     Text(L10n.string("player_draw_custom_gesture_hint", fallback: "Draw a shape on the touchpad three times, the same way each time · Back cancels"))
-                        .font(.system(size: 24, weight: .medium))
+                        .nuvioFont(size: 24, relativeTo: .caption1, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.55))
                 }
 
@@ -55,10 +55,10 @@ struct PlayerCustomGestureMakerView: View {
 
                     VStack(alignment: .leading, spacing: 22) {
                         Text(headline)
-                            .font(.system(size: 38, weight: .bold))
+                            .nuvioFont(size: 38, relativeTo: .headline, weight: .bold, family: .system)
                             .foregroundColor(.white)
                         Text(problem?.message ?? hint)
-                            .font(.system(size: 24, weight: .semibold))
+                            .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
                             .foregroundColor(problem == nil ? .white.opacity(0.6) : Self.note)
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 20) {
@@ -100,7 +100,7 @@ struct PlayerCustomGestureMakerView: View {
                     .padding(14)
             } else {
                 Text("\(index + 1)")
-                    .font(.system(size: 34, weight: .bold))
+                    .nuvioFont(size: 34, relativeTo: .headline, weight: .bold, family: .system)
                     .foregroundColor(.white.opacity(0.25))
             }
         }

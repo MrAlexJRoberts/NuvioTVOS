@@ -99,51 +99,6 @@
    "category": "Account & Profiles",
    "group": "settings_account",
    "groupText": "Account",
-   "kind": "toggle",
-   "pages": [],
-   "quickToggle": true,
-   "subtitle": "tvos_account_sync_watched_subtitle",
-   "subtitleText": "Keep watched history, resume points, and library state eligible for sync",
-   "title": "tvos_account_sync_watched",
-   "titleText": "Sync Watched State",
-   "valueDefault": true,
-   "valueKey": "nuvio.tv.settings.account.syncWatchState"
-  },
-  {
-   "category": "Account & Profiles",
-   "group": "settings_account",
-   "groupText": "Account",
-   "kind": "toggle",
-   "pages": [],
-   "subtitle": "tvos_account_icloud_sync_subtitle",
-   "subtitleText": "Sync themes, layout, player preferences, and integration keys across Apple TVs on this iCloud account",
-   "title": "tvos_account_icloud_sync",
-   "titleText": "iCloud Settings Sync"
-  },
-  {
-   "category": "Account & Profiles",
-   "group": "settings_account",
-   "groupText": "Account",
-   "kind": "action",
-   "pages": [],
-   "subtitle": "tvos_settings_icloud_sync_now_subtitle",
-   "subtitleText": "Push and pull the latest settings to and from iCloud",
-   "title": "tvos_settings_icloud_sync_now",
-   "titleText": "Sync Now"
-  },
-  {
-   "category": "Account & Profiles",
-   "group": "settings_account",
-   "groupText": "Account",
-   "kind": "info",
-   "pages": [],
-   "title": "tvos_settings_icloud_last_sync",
-   "titleText": "Last iCloud Sync"
-  },
-  {
-   "category": "Account & Profiles",
-   "group": "settings_account",
-   "groupText": "Account",
    "kind": "action",
    "pages": [],
    "subtitle": "reauth_action_subtitle",
@@ -172,6 +127,109 @@
    "subtitleText": "Connect a Nuvio account to sync profiles, add-ons, and progress",
    "title": "tvos_account_sign_in",
    "titleText": "Sign In"
+  },
+  {
+   "category": "Sync",
+   "group": "tvos_account_group",
+   "groupText": "Nuvio Account",
+   "kind": "info",
+   "pages": [],
+   "title": "tvos_account_status",
+   "titleText": "Status"
+  },
+  {
+   "category": "Sync",
+   "group": "tvos_account_group",
+   "groupText": "Nuvio Account",
+   "kind": "action",
+   "pages": [],
+   "subtitle": "tvos_settings_sync_account_now_subtitle",
+   "subtitleText": "Send this profile's changes to your Nuvio account, then fetch the latest",
+   "title": "tvos_settings_sync_account_now",
+   "titleText": "Sync Settings Now"
+  },
+  {
+   "category": "Sync",
+   "group": "tvos_account_group",
+   "groupText": "Nuvio Account",
+   "kind": "action",
+   "pages": [],
+   "subtitle": "auth_sign_in_nuvio",
+   "subtitleText": "Sign in to Nuvio",
+   "title": "reauth_action_title",
+   "titleText": "Reconnect Account"
+  },
+  {
+   "category": "Sync",
+   "group": "tvos_account_group",
+   "groupText": "Nuvio Account",
+   "kind": "toggle",
+   "pages": [],
+   "quickToggle": true,
+   "subtitle": "tvos_account_sync_watched_subtitle",
+   "subtitleText": "Keep watched history, resume points, and library state eligible for sync",
+   "title": "tvos_account_sync_watched",
+   "titleText": "Sync Watched State",
+   "valueDefault": true,
+   "valueKey": "nuvio.tv.settings.account.syncWatchState"
+  },
+  {
+   "category": "Sync",
+   "group": "tvos_account_group",
+   "groupText": "Nuvio Account",
+   "kind": "info",
+   "pages": [],
+   "title": "tvos_settings_sync_contents",
+   "titleText": "What Syncs"
+  },
+  {
+   "category": "Sync",
+   "group": "tvos_settings_icloud_sync_title",
+   "groupText": "iCloud Sync",
+   "kind": "toggle",
+   "pages": [],
+   "subtitle": "tvos_settings_icloud_sync_subtitle",
+   "subtitleText": "Sync configurations across all Apple TVs on the same iCloud account",
+   "title": "tvos_account_icloud_sync",
+   "titleText": "iCloud Settings Sync"
+  },
+  {
+   "category": "Sync",
+   "group": "tvos_settings_icloud_sync_title",
+   "groupText": "iCloud Sync",
+   "kind": "info",
+   "pages": [],
+   "title": null,
+   "titleText": "iCloud"
+  },
+  {
+   "category": "Sync",
+   "group": "tvos_settings_icloud_sync_title",
+   "groupText": "iCloud Sync",
+   "kind": "action",
+   "pages": [],
+   "subtitle": "tvos_settings_icloud_sync_now_subtitle",
+   "subtitleText": "Push and pull the latest settings to and from iCloud",
+   "title": "tvos_settings_icloud_sync_now",
+   "titleText": "Sync Now"
+  },
+  {
+   "category": "Sync",
+   "group": "tvos_settings_icloud_sync_title",
+   "groupText": "iCloud Sync",
+   "kind": "info",
+   "pages": [],
+   "title": "tvos_settings_icloud_last_saved",
+   "titleText": "Last Saved for iCloud"
+  },
+  {
+   "category": "Sync",
+   "group": "tvos_settings_icloud_sync_title",
+   "groupText": "iCloud Sync",
+   "kind": "info",
+   "pages": [],
+   "title": "tvos_settings_icloud_last_received",
+   "titleText": "Last Received from iCloud"
   },
   {
    "category": "Appearance",
@@ -388,6 +446,17 @@
    "subtitleText": "Choose your preferred font",
    "title": "appearance_font",
    "titleText": "App Font"
+  },
+  {
+   "category": "Appearance",
+   "group": "appearance_font_and_language",
+   "groupText": "Font and Language",
+   "kind": "choice",
+   "pages": [],
+   "subtitle": "appearance_text_size_subtitle_v2",
+   "subtitleText": "Automatic follows the Apple TV's text size (tvOS 27 and later). Any other choice is used instead.",
+   "title": "tvos_settings_text_size",
+   "titleText": "Text Size"
   },
   {
    "category": "Appearance",
@@ -3030,7 +3099,7 @@
    "titleText": "No rating providers found"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "subtitle_custom_fonts_add",
    "groupText": "Add Fonts",
    "kind": "toggle",
@@ -3043,7 +3112,7 @@
    "titleText": "Keep the Same Address"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "subtitle_custom_fonts_add",
    "groupText": "Add Fonts",
    "kind": "action",
@@ -3056,7 +3125,7 @@
    "titleText": "New Address"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "subtitle_custom_fonts_add",
    "groupText": "Add Fonts",
    "kind": "text",
@@ -3973,36 +4042,12 @@
    "groupText": "Player & Audio/Video",
    "kind": "option",
    "pages": [],
-   "subtitle": "tvos_settings_match_display_refresh_to_video_apple_tv__eb667d81",
-   "subtitleText": "Match display refresh to video; Apple TV Match Content must also be enabled",
-   "title": "tvos_settings_frame_rate_matching",
-   "titleText": "Frame Rate Matching",
-   "valueDefault": "Always",
-   "valueKey": "nuvio.tv.settings.playback.frameRateMatching"
-  },
-  {
-   "category": "Playback",
-   "group": "tvos_settings_player_audio_video",
-   "groupText": "Player & Audio/Video",
-   "kind": "option",
-   "pages": [],
    "subtitle": "tvos_settings_buffer_profile_aether",
    "subtitleText": "Aether stores stream segments on disk; MPV caches packet payloads on disk.",
    "title": "tvos_settings_buffer_profile",
    "titleText": "Buffer Profile",
    "valueDefault": "Auto",
    "valueKey": "nuvio.tv.settings.playback.networkCache"
-  },
-  {
-   "category": "Playback",
-   "group": "tvos_settings_player_audio_video",
-   "groupText": "Player & Audio/Video",
-   "kind": "action",
-   "pages": [],
-   "subtitle": "tvos_settings_audio_video_processing_subtitle",
-   "subtitleText": "Audio & video processing (AetherEngine only; MPVKit unsupported): spatial audio, Dolby Vision FEL, upscaling, and disk cache",
-   "title": "tvos_settings_audio_video_processing",
-   "titleText": "Audio & Video Processing"
   },
   {
    "category": "Playback",
@@ -4056,31 +4101,6 @@
    "subtitleText": "Get your API key at seekr.tv/join. Stored on this Apple TV.",
    "title": "tvos_settings_seekr_api_key",
    "titleText": "Seekr API Key"
-  },
-  {
-   "category": "Playback",
-   "group": "tvos_settings_subtitle_autosync_title",
-   "groupText": "AutoSubSync",
-   "kind": "toggle",
-   "pages": [],
-   "quickToggle": true,
-   "subtitle": "tvos_settings_subtitle_autosync_toggle_subtitle",
-   "subtitleText": "Debrid, Usenet and media servers. The original timing stays available in the player's subtitle settings.",
-   "title": "tvos_settings_subtitle_autosync",
-   "titleText": "Use AutoSubSync",
-   "valueDefault": false,
-   "valueKey": "nuvio.tv.settings.playback.subtitleAutoSync"
-  },
-  {
-   "category": "Playback",
-   "group": "tvos_settings_subtitle_autosync_title",
-   "groupText": "AutoSubSync",
-   "kind": "option",
-   "pages": [],
-   "subtitle": "tvos_settings_subtitle_autosync_tolerance_subtitle",
-   "subtitleText": "Keep the subtitle's own timing when the correction is this small or smaller.",
-   "title": "tvos_settings_subtitle_autosync_tolerance",
-   "titleText": "AutoSubSync Tolerance"
   },
   {
    "category": "Playback",
@@ -4301,7 +4321,7 @@
    "subtitleText": "Play automatic trailers in the background on detail pages",
    "title": "tvos_settings_background_trailers",
    "titleText": "Background Trailers",
-   "valueDefault": false,
+   "valueDefault": true,
    "valueKey": "nuvio.tv.settings.playback.backgroundTrailersEnabled"
   },
   {
@@ -4545,7 +4565,27 @@
    "valueKey": "nuvio.tv.settings.playback.preserveAddonStreamOrder"
   },
   {
-   "category": "Playback",
+   "category": "Subtitles & Languages",
+   "kind": "toggle",
+   "pages": [],
+   "title": "tvos_settings_generated_subtitles",
+   "titleText": "Generated Subtitles (English)"
+  },
+  {
+   "category": "Picture & Sound",
+   "group": "settings_stream_display_section",
+   "groupText": "Display",
+   "kind": "option",
+   "pages": [],
+   "subtitle": "tvos_settings_match_display_refresh_to_video_apple_tv__eb667d81",
+   "subtitleText": "Match display refresh to video; Apple TV Match Content must also be enabled",
+   "title": "tvos_settings_frame_rate_matching",
+   "titleText": "Frame Rate Matching",
+   "valueDefault": "Always",
+   "valueKey": "nuvio.tv.settings.playback.frameRateMatching"
+  },
+  {
+   "category": "Subtitles & Languages",
    "group": "tvos_playback_audio_subtitles",
    "groupText": "Audio & Subtitle Languages",
    "kind": "action",
@@ -4556,7 +4596,7 @@
    "titleText": "Preferred Audio"
   },
   {
-   "category": "Playback",
+   "category": "Subtitles & Languages",
    "group": "tvos_playback_audio_subtitles",
    "groupText": "Audio & Subtitle Languages",
    "kind": "action",
@@ -4567,7 +4607,7 @@
    "titleText": "Preferred Secondary Audio"
   },
   {
-   "category": "Playback",
+   "category": "Subtitles & Languages",
    "group": "tvos_playback_audio_subtitles",
    "groupText": "Audio & Subtitle Languages",
    "kind": "toggle",
@@ -4581,7 +4621,7 @@
    "valueKey": "nuvio.tv.settings.playback.prioritizeSecondaryAudioLanguage"
   },
   {
-   "category": "Playback",
+   "category": "Subtitles & Languages",
    "group": "tvos_playback_audio_subtitles",
    "groupText": "Audio & Subtitle Languages",
    "kind": "action",
@@ -4592,7 +4632,7 @@
    "titleText": "Preferred Subtitle"
   },
   {
-   "category": "Playback",
+   "category": "Subtitles & Languages",
    "group": "tvos_playback_audio_subtitles",
    "groupText": "Audio & Subtitle Languages",
    "kind": "toggle",
@@ -4606,7 +4646,7 @@
    "valueKey": "nuvio.tv.settings.playback.forcedSubtitles"
   },
   {
-   "category": "Playback",
+   "category": "Subtitles & Languages",
    "group": "tvos_playback_audio_subtitles",
    "groupText": "Audio & Subtitle Languages",
    "kind": "toggle",
@@ -4620,7 +4660,7 @@
    "valueKey": "nuvio.tv.settings.playback.preferExternalSubtitles"
   },
   {
-   "category": "Playback",
+   "category": "Subtitles & Languages",
    "group": "tvos_playback_audio_subtitles",
    "groupText": "Audio & Subtitle Languages",
    "kind": "choice",
@@ -4631,7 +4671,7 @@
    "titleText": "Preferred Subtitle Format"
   },
   {
-   "category": "Playback",
+   "category": "Subtitles & Languages",
    "group": "tvos_playback_audio_subtitles",
    "groupText": "Audio & Subtitle Languages",
    "kind": "option",
@@ -4644,7 +4684,7 @@
    "valueKey": "nuvio.tv.settings.playback.assOverrideMode"
   },
   {
-   "category": "Playback",
+   "category": "Subtitles & Languages",
    "group": "tvos_playback_audio_subtitles",
    "groupText": "Audio & Subtitle Languages",
    "kind": "choice",
@@ -4655,33 +4695,47 @@
    "titleText": "Secondary Subtitle Position"
   },
   {
-   "category": "Playback",
+   "category": "Subtitles & Languages",
+   "group": "tvos_settings_subtitle_autosync_title",
+   "groupText": "AutoSubSync",
    "kind": "toggle",
    "pages": [],
-   "title": "tvos_settings_generated_subtitles",
-   "titleText": "Generated Subtitles (English)"
+   "quickToggle": true,
+   "subtitle": "tvos_settings_subtitle_autosync_toggle_subtitle",
+   "subtitleText": "Debrid, Usenet and media servers. The original timing stays available in the player's subtitle settings.",
+   "title": "tvos_settings_subtitle_autosync",
+   "titleText": "Use AutoSubSync",
+   "valueDefault": false,
+   "valueKey": "nuvio.tv.settings.playback.subtitleAutoSync"
   },
   {
-   "category": "Playback",
+   "category": "Subtitles & Languages",
+   "group": "tvos_settings_subtitle_autosync_title",
+   "groupText": "AutoSubSync",
+   "kind": "option",
+   "pages": [],
+   "subtitle": "tvos_settings_subtitle_autosync_tolerance_subtitle",
+   "subtitleText": "Keep the subtitle's own timing when the correction is this small or smaller.",
+   "title": "tvos_settings_subtitle_autosync_tolerance",
+   "titleText": "AutoSubSync Tolerance"
+  },
+  {
+   "category": "Picture & Sound",
    "group": "tvos_settings_audio_processing",
    "groupText": "Audio Processing",
    "kind": "option",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "subtitle": "tvos_settings_truehd_spatial_audio_subtitle",
    "subtitleText": "Renders TrueHD Atmos and DTS:X to your speaker layout. HDMI and other direct outputs use lossless 24-bit LPCM. AirPlay uses lossy APAC. Requires tvOS 26+. Applies to the next playback.",
    "title": "tvos_settings_truehd_spatial_audio",
    "titleText": "Atmos & DTS:X Spatial Audio (Beta)"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "group": "tvos_settings_audio_processing",
    "groupText": "Audio Processing",
    "kind": "toggle",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "quickToggle": true,
    "subtitle": "tvos_settings_lossless_audio_bridge_subtitle",
    "subtitleText": "Transcodes non-streamable surround audio (TrueHD, DTS-HD MA, Opus) to 24-bit 7.1 LPCM for AVRs and eARC soundbars. Off uses 5.1 Dolby Digital Plus for ARC compatibility.",
@@ -4691,13 +4745,11 @@
    "valueKey": "nuvio.tv.settings.playback.losslessAudioBridge"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "group": "tvos_settings_audio_processing",
    "groupText": "Audio Processing",
    "kind": "toggle",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "quickToggle": true,
    "subtitle": "tvos_settings_preserve_subwoofer_bass_subtitle",
    "subtitleText": "When downmixing surround (5.1/7.1) to stereo for soundbars, headphones, or 2.1 systems, folds the LFE subwoofer channel into stereo instead of discarding it.",
@@ -4707,13 +4759,11 @@
    "valueKey": "nuvio.tv.settings.playback.preserveSubwooferBassInStereo"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "group": "tvos_settings_audio_processing",
    "groupText": "Audio Processing",
    "kind": "toggle",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "quickToggle": true,
    "subtitle": "tvos_settings_loudness_normalizer_subtitle",
    "subtitleText": "Automatically lifts quiet audio and dialogue up to +18 dB using real-time EBU R128 integrated loudness tracking without latency or distortion.",
@@ -4723,65 +4773,55 @@
    "valueKey": "nuvio.tv.settings.playback.loudnessNormalizer"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "group": "tvos_settings_audio_processing",
    "groupText": "Audio Processing",
    "kind": "option",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "subtitle": "tvos_settings_loudness_target_subtitle",
    "subtitleText": "Standard (-24 LUFS) is the broadcast reference. Night (-20 LUFS) provides extra dialogue lift for quiet environments. Boost (-16 LUFS) provides maximum gain for quiet movies.",
    "title": "tvos_settings_loudness_target",
    "titleText": "Loudness Target"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "group": "tvos_settings_audio_processing",
    "groupText": "Audio Processing",
    "kind": "option",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "subtitle": "tvos_settings_binaural_audio_subtitle",
    "subtitleText": "Renders 5.1, 7.1, and Atmos/DTS:X into 2-channel binaural HRTF stereo for headphones. Headphones Only activates automatically for standard Bluetooth or wired headphones and leaves native Spatial Audio (e.g. AirPods) untouched.",
    "title": "tvos_settings_binaural_audio",
    "titleText": "Binaural Headphone Audio (Experimental)"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "group": "tvos_settings_video_processing",
    "groupText": "Video Processing",
    "kind": "toggle",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "subtitle": "tvos_settings_prefer_dual_layer_dolby_vision_subtitle",
    "subtitleText": "When off, Profile 7 FEL uses native hardware decoding with fast single-layer conversion. Turn on for full pixel-level dual-layer composition. Applies next playback.",
    "title": "tvos_settings_prefer_dual_layer_dolby_vision",
    "titleText": "Full Dolby Vision P7 FEL (Experimental)"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "group": "tvos_settings_video_processing",
    "groupText": "Video Processing",
    "kind": "option",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "subtitle": "tvos_settings_dual_layer_route_subtitle",
    "subtitleText": "Software Host decodes both layers via CPU/Metal (default). AVPlayer Output composes over native hardware video output (lower memory).",
    "title": "tvos_settings_dual_layer_route",
    "titleText": "Dual-Layer Route"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "group": "tvos_settings_video_processing",
    "groupText": "Video Processing",
    "kind": "toggle",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "quickToggle": true,
    "subtitle": "tvos_settings_folds_dolby_vision_fel_subtitle",
    "subtitleText": "On (default) folds Profile 7 FEL enhancement-layer luma curves scene-by-scene into the Profile 8.1 RPU on the native route. Off uses plain Profile 8.1 conversion for faster seeks on 4K remuxes.",
@@ -4791,13 +4831,11 @@
    "valueKey": "nuvio.tv.settings.playback.foldsDolbyVisionFEL"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "group": "tvos_settings_video_processing",
    "groupText": "Video Processing",
    "kind": "toggle",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "quickToggle": true,
    "subtitle": "tvos_settings_profile7_hdr10_base_layer_subtitle",
    "subtitleText": "Plays Dolby Vision Profile 7 rips (UHD Blu-ray) as their HDR10 base layer while keeping Dolby Vision enabled for Profile 8.1, 8.4, 5, and 10.x titles. Applies next playback.",
@@ -4807,50 +4845,42 @@
    "valueKey": "nuvio.tv.settings.playback.profile7HDR10BaseLayer"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "group": "tvos_settings_video_processing",
    "groupText": "Video Processing",
    "kind": "option",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "title": "tvos_settings_dv_on_hdr10_displays",
    "titleText": "Dolby Vision on HDR10 Displays"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "group": "tvos_settings_video_processing",
    "groupText": "Video Processing",
    "kind": "option",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "subtitle": "tvos_settings_upscale_scaler_subtitle",
    "subtitleText": "Auto applies Anime4K to animation, MetalFX below 1080p, and Lanczos-3 for 1080p SDR movies & TV shows. You can also force a specific engine or turn upscaling off.",
    "title": "tvos_settings_upscale_scaler",
    "titleText": "Upscaling Mode"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "group": "tvos_settings_video_processing",
    "groupText": "Video Processing",
    "kind": "option",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "subtitle": "tvos_settings_hdr10_tone_mapping_subtitle",
    "subtitleText": "Requires tvOS 26+. Maps high-nit HDR10 masters to your TV's peak brightness and rewrites HDR10 metadata so the TV does not dim midtones. Skips Dolby Vision and HDR10+; uses software output (E-AC-3 Atmos plays as surround bed). Applies next playback.",
    "title": "tvos_settings_hdr10_tone_mapping",
    "titleText": "HDR10 Tone Mapping (BT.2390)"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "group": "tvos_settings_video_processing",
    "groupText": "Video Processing",
    "kind": "toggle",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "quickToggle": true,
    "subtitle": "tvos_settings_sw_path_hw_decode_subtitle",
    "subtitleText": "Uses VideoToolbox hardware decoding for H.264 and HEVC when playback takes the software path (for ASS styling, deinterlacing, or custom color processing). Falls back to CPU if unsupported. Applies next playback.",
@@ -4860,13 +4890,11 @@
    "valueKey": "nuvio.tv.settings.playback.softwarePathHardwareDecode"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "group": "tvos_settings_stream_disk_cache",
    "groupText": "Disk Cache",
    "kind": "toggle",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "quickToggle": true,
    "subtitle": "tvos_settings_hybrid_disk_cache_subtitle",
    "subtitleText": "3-tier cache to Apple TV SSD (Demand, 10-min forward fill, whole-file background archive) with instant seek and rewind.",
@@ -4876,26 +4904,22 @@
    "valueKey": "nuvio.tv.settings.playback.hybridDiskCacheEnabled"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "group": "tvos_settings_stream_disk_cache",
    "groupText": "Disk Cache",
    "kind": "option",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "subtitle": "tvos_settings_disk_cache_limit_subtitle",
    "subtitleText": "Maximum storage allocated for stream disk cache. Older titles are pruned automatically.",
    "title": "tvos_settings_disk_cache_limit",
    "titleText": "Disk Cache Limit"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "group": "tvos_settings_stream_disk_cache",
    "groupText": "Disk Cache",
    "kind": "action",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "title": "tvos_settings_clear_video_cache",
    "titleText": "Clear Video Cache"
   },
@@ -4939,7 +4963,7 @@
    "titleText": "Reset"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "subtitle_style_presets",
    "groupText": "Presets",
    "kind": "text",
@@ -4952,7 +4976,7 @@
    "titleText": "New Preset Name"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "subtitle_style_presets",
    "groupText": "Presets",
    "kind": "action",
@@ -4965,7 +4989,7 @@
    "titleText": "Save Current Style as New Preset"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "subtitle_style_presets",
    "groupText": "Presets",
    "kind": "text",
@@ -4978,7 +5002,7 @@
    "titleText": "Rename Style"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "subtitle_style_presets",
    "groupText": "Presets",
    "kind": "action",
@@ -4991,7 +5015,7 @@
    "titleText": "Reset All Styles to Defaults"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "kind": "feature",
    "pages": [],
    "subtitle": "subtitle_style_presets_subtitle",
@@ -5000,7 +5024,7 @@
    "titleText": "Presets"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "tvos_settings_text",
    "groupText": "Text",
    "kind": "option",
@@ -5011,7 +5035,7 @@
    "titleText": "Font"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "tvos_settings_text",
    "groupText": "Text",
    "kind": "action",
@@ -5022,7 +5046,7 @@
    "titleText": "Custom Fonts"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "tvos_settings_text",
    "groupText": "Text",
    "kind": "stepper",
@@ -5033,7 +5057,7 @@
    "titleText": "Text Size"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "tvos_settings_text",
    "groupText": "Text",
    "kind": "toggle",
@@ -5044,7 +5068,7 @@
    "titleText": "Bold"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "tvos_settings_text",
    "groupText": "Text",
    "kind": "stepper",
@@ -5055,7 +5079,7 @@
    "titleText": "Letter Spacing"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "tvos_settings_text",
    "groupText": "Text",
    "kind": "option",
@@ -5066,7 +5090,7 @@
    "titleText": "Text Color"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "tvos_settings_text",
    "groupText": "Text",
    "kind": "stepper",
@@ -5077,7 +5101,7 @@
    "titleText": "Text Opacity"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "tvos_settings_position",
    "groupText": "Position",
    "kind": "option",
@@ -5088,7 +5112,7 @@
    "titleText": "Screen Position"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "tvos_settings_position",
    "groupText": "Position",
    "kind": "stepper",
@@ -5099,7 +5123,7 @@
    "titleText": "Vertical Position"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "tvos_settings_position",
    "groupText": "Position",
    "kind": "stepper",
@@ -5110,7 +5134,7 @@
    "titleText": "Horizontal Margin"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "subtitle_outline",
    "groupText": "Outline",
    "kind": "toggle",
@@ -5121,7 +5145,7 @@
    "titleText": "Outline"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "subtitle_outline",
    "groupText": "Outline",
    "kind": "option",
@@ -5132,7 +5156,7 @@
    "titleText": "Outline Color"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "subtitle_outline",
    "groupText": "Outline",
    "kind": "stepper",
@@ -5143,7 +5167,7 @@
    "titleText": "Outline Thickness"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "subtitle_background",
    "groupText": "Background",
    "kind": "toggle",
@@ -5154,7 +5178,7 @@
    "titleText": "Background"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "subtitle_background",
    "groupText": "Background",
    "kind": "option",
@@ -5165,7 +5189,7 @@
    "titleText": "Background Color"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "subtitle_background",
    "groupText": "Background",
    "kind": "stepper",
@@ -5176,7 +5200,7 @@
    "titleText": "Background Opacity"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "group": "subtitle_style_reset",
    "groupText": "Reset",
    "kind": "action",
@@ -7129,6 +7153,24 @@
    "titleText": "Account"
   },
   {
+   "category": "Sync",
+   "kind": "group",
+   "pages": [],
+   "subtitle": "tvos_settings_sync_subtitle",
+   "subtitleText": "Keep this profile's settings the same on every Apple TV",
+   "title": "tvos_account_group",
+   "titleText": "Nuvio Account"
+  },
+  {
+   "category": "Sync",
+   "kind": "group",
+   "pages": [],
+   "subtitle": "tvos_settings_icloud_group_subtitle",
+   "subtitleText": "A second copy for Apple TVs on the same Apple Account. Your Nuvio account comes first while you're signed in.",
+   "title": "tvos_settings_icloud_sync_title",
+   "titleText": "iCloud Sync"
+  },
+  {
    "category": "Appearance",
    "kind": "group",
    "pages": [],
@@ -7666,7 +7708,7 @@
    "titleText": "Add-on Custom Icons"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "kind": "group",
    "pages": [
     "customFonts"
@@ -7677,7 +7719,7 @@
    "titleText": "Add Fonts"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "kind": "group",
    "pages": [
     "customFonts"
@@ -7978,15 +8020,6 @@
    "category": "Playback",
    "kind": "group",
    "pages": [],
-   "subtitle": "tvos_settings_subtitle_autosync_subtitle",
-   "subtitleText": "Lines add-on subtitles up with the timing of the subtitles embedded in the video (MKV). Only the subtitle you play is checked; it switches to the synced copy within seconds. A different intro or a cut scene gets a shift of its own.",
-   "title": "tvos_settings_subtitle_autosync_title",
-   "titleText": "AutoSubSync"
-  },
-  {
-   "category": "Playback",
-   "kind": "group",
-   "pages": [],
    "subtitle": "tvos_settings_playback_behavior_subtitle",
    "subtitleText": "Queue progression, recommendations, and player display",
    "title": "tvos_settings_playback_behavior",
@@ -8029,7 +8062,16 @@
    "titleText": "Source Filters & Sorting"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
+   "kind": "group",
+   "pages": [],
+   "subtitle": "tvos_settings_picture_display_subtitle",
+   "subtitleText": "How video is sent to your TV",
+   "title": "settings_stream_display_section",
+   "titleText": "Display"
+  },
+  {
+   "category": "Subtitles & Languages",
    "kind": "group",
    "pages": [],
    "subtitle": "tvos_playback_audio_subtitles_subtitle",
@@ -8038,33 +8080,36 @@
    "titleText": "Audio & Subtitle Languages"
   },
   {
-   "category": "Playback",
+   "category": "Subtitles & Languages",
    "kind": "group",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
+   "subtitle": "tvos_settings_subtitle_autosync_subtitle",
+   "subtitleText": "Lines add-on subtitles up with the timing of the subtitles embedded in the video (MKV). Only the subtitle you play is checked; it switches to the synced copy within seconds. A different intro or a cut scene gets a shift of its own.",
+   "title": "tvos_settings_subtitle_autosync_title",
+   "titleText": "AutoSubSync"
+  },
+  {
+   "category": "Picture & Sound",
+   "kind": "group",
+   "pages": [],
    "subtitle": "tvos_settings_audio_processing_subtitle",
    "subtitleText": "AetherEngine only (unsupported by MPVKit). Spatial audio, lossless audio bridge, bass downmixing, and loudness normalization.",
    "title": "tvos_settings_audio_processing",
    "titleText": "Audio Processing"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "kind": "group",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "subtitle": "tvos_settings_video_processing_subtitle",
    "subtitleText": "AetherEngine only (unsupported by MPVKit). Profile 7 Dolby Vision FEL, HDR tone mapping, and intelligent upscaling.",
    "title": "tvos_settings_video_processing",
    "titleText": "Video Processing"
   },
   {
-   "category": "Playback",
+   "category": "Picture & Sound",
    "kind": "group",
-   "pages": [
-    "audioVideoProcessing"
-   ],
+   "pages": [],
    "subtitle": "tvos_settings_stream_disk_cache_subtitle",
    "subtitleText": "Persistent stream cache on Apple TV SSD for instant seeks and rewinds",
    "title": "tvos_settings_stream_disk_cache",
@@ -8093,7 +8138,7 @@
    "titleText": "InSight Sections"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "kind": "group",
    "pages": [
     "subtitlePresets"
@@ -8104,7 +8149,7 @@
    "titleText": "Presets"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "kind": "group",
    "pages": [],
    "subtitle": "tvos_settings_size_weight_spacing_color_and_opacity_of_4755001d",
@@ -8113,7 +8158,7 @@
    "titleText": "Text"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "kind": "group",
    "pages": [],
    "subtitle": "tvos_settings_where_captions_sit_on_screen",
@@ -8122,7 +8167,7 @@
    "titleText": "Position"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "kind": "group",
    "pages": [],
    "subtitle": "tvos_settings_border_drawn_around_the_text_for_readability",
@@ -8131,7 +8176,7 @@
    "titleText": "Outline"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "kind": "group",
    "pages": [],
    "subtitle": "tvos_settings_subtitle_background_subtitle",
@@ -8140,7 +8185,7 @@
    "titleText": "Background"
   },
   {
-   "category": "Subtitle Style",
+   "category": "Subtitles & Languages",
    "kind": "group",
    "pages": [],
    "subtitle": "tvos_settings_restore_the_default_subtitle_appearance",
@@ -8632,11 +8677,6 @@
    "kind": "action",
    "title": "settings_anime_integrations",
    "titleText": "Anime Integrations"
-  },
-  "audioVideoProcessing": {
-   "kind": "action",
-   "title": "tvos_settings_audio_video_processing",
-   "titleText": "Audio & Video Processing"
   },
   "collections": {
    "kind": "feature",

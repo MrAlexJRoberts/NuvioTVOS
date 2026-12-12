@@ -541,12 +541,12 @@ struct TVLoadingCatalogRow: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center, spacing: 14) {
                 Text(title)
-                    .font(.appFont(size: 30, weight: .bold))
+                    .nuvioFont(size: 30, relativeTo: .callout, weight: .bold)
                     .foregroundColor(.white)
 
                 if showAddonName, let addonName = addonName, !addonName.isEmpty {
                     Text(addonName)
-                        .font(.appFont(size: 16, weight: .semibold))
+                        .nuvioFont(size: 16, relativeTo: .caption2, weight: .semibold)
                         .foregroundColor(SettingsAccent.color(for: theme))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
@@ -808,12 +808,12 @@ struct TVCatalogRow: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .center, spacing: 14) {
                         Text(title)
-                            .font(.appFont(size: 30, weight: .bold))
+                            .nuvioFont(size: 30, relativeTo: .callout, weight: .bold)
                             .foregroundColor(.white)
 
                         if showAddonName, let addonName = addonName, !addonName.isEmpty {
                             Text(addonName)
-                                .font(.appFont(size: 16, weight: .semibold))
+                                .nuvioFont(size: 16, relativeTo: .caption2, weight: .semibold)
                                 .foregroundColor(SettingsAccent.color(for: theme))
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
@@ -1507,12 +1507,12 @@ struct TVHomeCatalogGridSection: View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .center, spacing: 14) {
                 Text(section.title)
-                    .font(.appFont(size: 30, weight: .bold))
+                    .nuvioFont(size: 30, relativeTo: .callout, weight: .bold)
                     .foregroundColor(.white)
 
                 if showAddonName, let addonName = section.addonName, !addonName.isEmpty {
                     Text(addonName)
-                        .font(.appFont(size: 16, weight: .semibold))
+                        .nuvioFont(size: 16, relativeTo: .caption2, weight: .semibold)
                         .foregroundColor(SettingsAccent.color(for: theme))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
@@ -1603,11 +1603,11 @@ struct TVHomeSeeAllCard: View {
         Button(action: action) {
             VStack(spacing: 18) {
                 Image(systemName: "rectangle.grid.3x2.fill")
-                    .font(.system(size: 48, weight: .medium))
+                    .nuvioFont(size: 48, relativeTo: .title3, weight: .medium, family: .system)
                 Text(L10n.string("action_see_all", fallback: "See All"))
-                    .font(.system(size: 24, weight: .bold))
+                    .nuvioFont(size: 24, relativeTo: .caption1, weight: .bold, family: .system)
                 Text(title)
-                    .font(.system(size: 17, weight: .medium))
+                    .nuvioFont(size: 17, relativeTo: .caption2, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.58))
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
@@ -1716,11 +1716,11 @@ struct TVHomeCatalogBrowseView: View {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(section.title)
-                        .font(.system(size: 42, weight: .bold))
+                        .nuvioFont(size: 42, relativeTo: .headline, weight: .bold, family: .system)
                         .foregroundColor(.white)
                         .lineLimit(1)
                     Text(L10n.string("collection_catalog_count_one", fallback: "1 catalog"))
-                        .font(.system(size: 20, weight: .medium))
+                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.55))
                 }
                 .padding(.horizontal, 128)
@@ -2101,7 +2101,7 @@ struct TVCollectionFolderRow: View {
             if showsSectionTitle {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(title)
-                        .font(.appFont(size: 30, weight: .bold))
+                        .nuvioFont(size: 30, relativeTo: .callout, weight: .bold)
                         .foregroundColor(.white)
                         .padding(.leading, TVLayout.rowLeading)
                         .offset(y: 8)
@@ -2422,11 +2422,11 @@ struct TVCollectionFolderCard: View {
             if showPosterLabels && !folder.hideTitle {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(displayTitle)
-                        .font(.system(size: 20, weight: .semibold))
+                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                         .foregroundColor(.white.opacity(0.86))
                         .lineLimit(1)
                     Text(subtitle)
-                        .font(.system(size: 16, weight: .medium))
+                        .nuvioFont(size: 16, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.45))
                         .lineLimit(1)
                 }
@@ -2544,7 +2544,7 @@ struct TVCollectionFolderCard: View {
                 .font(.system(size: emojiFontSize))
         } else {
             Image(systemName: "folder")
-                .font(.system(size: 40))
+                .nuvioFont(size: 40, relativeTo: .headline, weight: .regular, family: .system)
                 .foregroundColor(.white.opacity(0.25))
         }
     }

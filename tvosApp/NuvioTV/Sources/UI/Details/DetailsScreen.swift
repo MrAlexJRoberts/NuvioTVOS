@@ -5162,7 +5162,8 @@ struct TvDetailsContent: View {
 
     private func isBackgroundTrailerAllowed(hasHandoff: Bool = false) -> Bool {
         guard trailersEnabled && backgroundTrailersEnabled && !didStopTrailerManually && isEnabled else { return false }
-        return true
+        // Off when tvOS's Auto-Play Video Previews accessibility setting is off.
+        return UIAccessibility.isVideoAutoplayEnabled
     }
 
     private func scheduleBackgroundTrailer(for meta: NuvioMeta, skipDelay: Bool = false) {
@@ -7690,7 +7691,7 @@ private struct TvDetailsPoster: View {
         ZStack {
             Color.white.opacity(0.07)
             Image(systemName: "photo")
-                .font(.system(size: 42, weight: .regular))
+                .nuvioFont(size: 42, relativeTo: .headline, weight: .regular, family: .system)
                 .foregroundColor(.white.opacity(0.28))
         }
     }
@@ -7716,7 +7717,7 @@ private struct TvDetailsLogo: View {
                                     .scaledToFit()
                                     .frame(maxHeight: 84, alignment: alignment)
                                 Text(nameBelow)
-                                    .font(.appFont(size: 26, weight: .semibold))
+                                    .nuvioFont(size: 26, relativeTo: .caption1, weight: .semibold)
                                     .foregroundColor(.white.opacity(0.92))
                                     .lineLimit(2)
                                     .minimumScaleFactor(0.75)
@@ -8412,7 +8413,7 @@ private struct TvDetailsActionButton: View {
                     // Always present, so it widens and fades with the capsule. Added and removed
                     // instead, it showed at the circle's edge for a few frames before the capsule grew.
                     Text(title)
-                        .font(.appFont(size: 32, weight: .medium))
+                        .nuvioFont(size: 32, relativeTo: .callout, weight: .medium)
                         .lineLimit(1)
                         // A shown title is never cut short ("Watching 5/12", never "A…").
                         .fixedSize(horizontal: true, vertical: false)
@@ -8540,7 +8541,7 @@ private struct TvDetailsSummary: View {
         VStack(alignment: .leading, spacing: 0) {
             if let creatorLine {
                 Text(creatorLine)
-                    .font(.appFont(size: 28, weight: .regular))
+                    .nuvioFont(size: 28, relativeTo: .body, weight: .regular)
                     .foregroundColor(.white.opacity(contrast.secondaryTextOpacity(0.65)))
                     .padding(.bottom, 24)
             }
@@ -8552,7 +8553,7 @@ private struct TvDetailsSummary: View {
 
             if let description = meta.description, !description.isEmpty {
                 Text(description)
-                    .font(.appFont(size: 30, weight: .regular))
+                    .nuvioFont(size: 30, relativeTo: .callout, weight: .regular)
                     .foregroundColor(.white)
                     .lineSpacing(8)
                     .lineLimit(5)
@@ -8564,7 +8565,7 @@ private struct TvDetailsSummary: View {
                 VStack(alignment: .leading, spacing: 16) {
                     if !primaryMetaItems.isEmpty {
                         Text(primaryMetaItems.joined(separator: "  •  "))
-                            .font(.appFont(size: 27, weight: .medium))
+                            .nuvioFont(size: 27, relativeTo: .body, weight: .medium)
                             .foregroundColor(.white.opacity(contrast.secondaryTextOpacity(0.60)))
                             .lineLimit(2)
                     }
@@ -8575,7 +8576,7 @@ private struct TvDetailsSummary: View {
                                 HStack(spacing: 10) {
                                     if let certificationLabel {
                                         Text(certificationLabel)
-                                            .font(.appFont(size: 22, weight: .semibold))
+                                            .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold)
                                             .foregroundColor(.white.opacity(0.88))
                                     }
 
@@ -8587,7 +8588,7 @@ private struct TvDetailsSummary: View {
 
                                     if let statusLabel {
                                         Text(statusLabel)
-                                            .font(.appFont(size: 22, weight: .semibold))
+                                            .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold)
                                             .foregroundColor(.white.opacity(0.88))
                                     }
                                 }
@@ -8601,7 +8602,7 @@ private struct TvDetailsSummary: View {
 
                             if !secondaryMetaItems.isEmpty {
                                 Text(((certificationLabel != nil || statusLabel != nil) ? "•  " : "") + secondaryMetaItems.joined(separator: "  •  "))
-                                    .font(.appFont(size: 24, weight: .medium))
+                                    .nuvioFont(size: 24, relativeTo: .caption1, weight: .medium)
                                     .foregroundColor(.white.opacity(0.88))
                                     .lineLimit(1)
                             }
@@ -8694,7 +8695,7 @@ private struct TvDetailsRatingsRow: View {
                         TvRatingIcon(visual: badge.visual, height: 38)
 
                         Text(badge.formattedValue)
-                            .font(.appFont(size: 28, weight: .semibold))
+                            .nuvioFont(size: 28, relativeTo: .body, weight: .semibold)
                             .foregroundColor(.white.opacity(0.62))
                     }
                 }
@@ -8721,7 +8722,7 @@ private struct TvDetailsParentalGuideSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             Text(L10n.string("details_parental_guide", fallback: "Parental Guide"))
-                .font(.system(size: 34, weight: .semibold))
+                .nuvioFont(size: 34, relativeTo: .headline, weight: .semibold, family: .system)
                 .foregroundColor(.white.opacity(0.9))
 
             TvDetailsParentalGuideLayout(
@@ -8772,12 +8773,12 @@ private struct TvDetailsParentalGuidePill: View {
                     .frame(width: 11, height: 11)
 
                 Text(warning.localizedCategoryLabel)
-                    .font(.appFont(size: 22, weight: .semibold))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold)
                     .foregroundColor(.white.opacity(showsFocusedAppearance ? 1 : 0.92))
                     .lineLimit(1)
 
                 Text(warning.localizedSeverityLabel)
-                    .font(.appFont(size: 22, weight: .regular))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .regular)
                     .foregroundColor(.white.opacity(showsFocusedAppearance ? 0.80 : 0.60))
                     .lineLimit(1)
             }
@@ -8989,7 +8990,7 @@ private struct TvDetailsCastAndTrailer: View {
                     .disabled(focusRequestID != nil)
 
                     Text("|")
-                        .font(.system(size: 36, weight: .medium))
+                        .nuvioFont(size: 36, relativeTo: .headline, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.38))
 
                     TvDetailsSectionButton(
@@ -9110,7 +9111,7 @@ private struct TvDetailsSectionButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 36, weight: .semibold))
+                .nuvioFont(size: 36, relativeTo: .headline, weight: .semibold, family: .system)
                 .foregroundColor(.white.opacity(isFocused || isSelected ? 1 : 0.48))
                 .padding(.horizontal, isSelected ? 0 : 4)
                 .frame(height: 64)
@@ -9175,7 +9176,7 @@ private struct TvDetailsRelatedRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             Text(title)
-                .font(.system(size: 34, weight: .semibold))
+                .nuvioFont(size: 34, relativeTo: .headline, weight: .semibold, family: .system)
                 .foregroundColor(.white.opacity(0.9))
 
             TVCAStrip(index: scrollIndex, step: step, animated: smoothFocus) {
@@ -9292,7 +9293,7 @@ private struct TvDetailsProductionRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             Text(title)
-                .font(.system(size: 34, weight: .semibold))
+                .nuvioFont(size: 34, relativeTo: .headline, weight: .semibold, family: .system)
                 .foregroundColor(.white.opacity(0.9))
 
             TVCAStrip(index: scrollIndex, step: step, animated: smoothFocus) {
@@ -9388,7 +9389,7 @@ private struct TvDetailsCompanyCard: View {
                                     .padding(16)
                             } else {
                                 Text(company.name)
-                                    .font(.system(size: 20, weight: .semibold))
+                                    .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                                     .foregroundColor(.black)
                                     .multilineTextAlignment(.center)
                                     .padding(12)
@@ -9396,7 +9397,7 @@ private struct TvDetailsCompanyCard: View {
                         }
                     } else {
                         Text(company.name)
-                            .font(.system(size: 20, weight: .semibold))
+                            .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                             .foregroundColor(.black)
                             .multilineTextAlignment(.center)
                             .padding(12)
@@ -9425,7 +9426,7 @@ private struct TvDetailsCompanyCard: View {
                 )
 
                 Text(company.name)
-                    .font(.system(size: 20, weight: .medium))
+                    .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.75))
                     .lineLimit(2)
                     // Reserve room for the longest label so one-line names do
@@ -9489,7 +9490,7 @@ private struct TvDetailsCommentsRow: View {
                         .frame(height: 34)
                 }
                 Text(title ?? L10n.string("details_top_comments", fallback: "Top Comments"))
-                    .font(.system(size: 34, weight: .semibold))
+                    .nuvioFont(size: 34, relativeTo: .headline, weight: .semibold, family: .system)
                     .foregroundColor(.white.opacity(0.9))
             }
 
@@ -9535,24 +9536,24 @@ private struct TvDetailsCommentCard: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 12) {
                     Text(comment.author)
-                        .font(.system(size: 22, weight: .semibold))
+                        .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold, family: .system)
                         .foregroundColor(.white)
                         .lineLimit(1)
                     Spacer(minLength: 8)
                     if let score = comment.scoreText {
                         Text(score)
-                            .font(.system(size: 20, weight: .bold))
+                            .nuvioFont(size: 20, relativeTo: .caption2, weight: .bold, family: .system)
                             .foregroundColor(.white.opacity(0.85))
                     }
                     if comment.likes > 0 {
                         Label("\(comment.likes)", systemImage: "heart.fill")
-                            .font(.system(size: 18, weight: .medium))
+                            .nuvioFont(size: 18, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundColor(.white.opacity(0.55))
                     }
                 }
 
                 Text(comment.spoiler ? L10n.string("details_spoiler_notice", fallback: "Spoiler — select to read") : (comment.summary ?? comment.comment))
-                    .font(.system(size: 22, weight: .regular))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .regular, family: .system)
                     .foregroundColor(.white.opacity(comment.spoiler ? 0.45 : 0.82))
                     .lineLimit(5)
                     .multilineTextAlignment(.leading)
@@ -9561,7 +9562,7 @@ private struct TvDetailsCommentCard: View {
                 let footer = [comment.displayDate, comment.tag].compactMap { $0 }.joined(separator: " · ")
                 if !footer.isEmpty {
                     Text(footer)
-                        .font(.system(size: 18, weight: .medium))
+                        .nuvioFont(size: 18, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.4))
                         .lineLimit(1)
                 }
@@ -9667,19 +9668,19 @@ private struct CommentDetailOverlay: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(comment.author)
-                            .font(.system(size: 36, weight: .bold))
+                            .nuvioFont(size: 36, relativeTo: .headline, weight: .bold, family: .system)
                             .foregroundColor(.white)
                         let line = [comment.scoreText, comment.tag, comment.displayDate].compactMap { $0 }.joined(separator: " · ")
                         if !line.isEmpty {
                             Text(line)
-                                .font(.system(size: 24, weight: .medium))
+                                .nuvioFont(size: 24, relativeTo: .caption1, weight: .medium, family: .system)
                                 .foregroundColor(.white.opacity(0.5))
                         }
                     }
                     Spacer()
                     Button(action: onDismiss) {
                         Text(L10n.string("action_close", fallback: "Close"))
-                            .font(.system(size: 22, weight: .semibold))
+                            .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold, family: .system)
                             .foregroundColor(focus == .close ? .black : .white)
                             .padding(.horizontal, 26)
                             .frame(height: 54)
@@ -9699,7 +9700,7 @@ private struct CommentDetailOverlay: View {
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
                             Text(part)
-                                .font(.system(size: 28, weight: .regular))
+                                .nuvioFont(size: 28, relativeTo: .body, weight: .regular, family: .system)
                                 .foregroundColor(.white.opacity(0.92))
                                 .lineSpacing(8)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -9719,7 +9720,7 @@ private struct CommentDetailOverlay: View {
 
                 if comment.likes > 0 {
                     Label(L10n.format("details_likes_count", fallback: "%d likes", comment.likes), systemImage: "heart.fill")
-                        .font(.system(size: 22, weight: .medium))
+                        .nuvioFont(size: 22, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.55))
                 }
             }
@@ -10030,7 +10031,7 @@ struct AVPlayerFullscreenOverlay: View {
                         .scaleEffect(1.4)
                         .tint(.white)
                     Text(L10n.string("trailer_loading", fallback: "Loading trailer..."))
-                        .font(.system(size: 22, weight: .medium))
+                        .nuvioFont(size: 22, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.85))
                 }
                 .padding(32)
@@ -10187,29 +10188,29 @@ struct AVPlayerFullscreenOverlay: View {
             if isLive {
                 if let subtitle = liveProgrammeSubtitle {
                     Text(subtitle)
-                        .font(.system(size: 21, weight: .medium))
+                        .nuvioFont(size: 21, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.76))
                         .lineLimit(1)
                 }
             } else {
                 HStack(spacing: 8) {
                     Text(L10n.string("details_trailer", fallback: "Trailer"))
-                        .font(.system(size: 21, weight: .medium))
+                        .nuvioFont(size: 21, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.76))
 
                     if let year {
                         Text("•")
-                            .font(.system(size: 21, weight: .medium))
+                            .nuvioFont(size: 21, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundColor(.white.opacity(0.48))
                         Text(String(year))
-                            .font(.system(size: 21, weight: .medium))
+                            .nuvioFont(size: 21, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundColor(.white.opacity(0.76))
                     }
                 }
             }
 
             Text(title)
-                .font(.system(size: 38, weight: .bold))
+                .nuvioFont(size: 38, relativeTo: .headline, weight: .bold, family: .system)
                 .foregroundColor(.white)
                 .lineLimit(1)
         }
@@ -10377,7 +10378,7 @@ struct AVPlayerFullscreenOverlay: View {
 
                         let isForward = pendingSeekDelta >= 0
                         Image(systemName: isForward ? "goforward.10" : "gobackward.10")
-                            .font(.system(size: 20, weight: .semibold))
+                            .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                             .foregroundColor(.white)
                     }
                     .position(x: targetX, y: 14)
@@ -11068,7 +11069,7 @@ private struct TvDetailsPersonCard: View {
                                 .clipShape(Circle())
                         } else {
                             Text(initials)
-                                .font(.system(size: 44, weight: .medium))
+                                .nuvioFont(size: 44, relativeTo: .title3, weight: .medium, family: .system)
                                 .foregroundColor(showsFocusedAppearance ? .black : .white)
                         }
                     }
@@ -11095,7 +11096,7 @@ private struct TvDetailsPersonCard: View {
 
                 if let role = person.displayRole {
                     Text(role)
-                        .font(.system(size: 20, weight: .regular))
+                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(showsFocusedAppearance ? 0.82 : 0.55))
                         .lineLimit(1)
                         .frame(width: 210)
@@ -11777,7 +11778,7 @@ private struct TvDetailsEpisodes: View {
                 L10n.string("party_choose_episode_prompt", fallback: "Choose an episode for your Watch Party"),
                 systemImage: "person.2.fill"
             )
-                .font(.system(size: 23, weight: .semibold))
+                .nuvioFont(size: 23, relativeTo: .caption2, weight: .semibold, family: .system)
                 .foregroundStyle(.white)
             Spacer()
             Button(L10n.string("action_cancel", fallback: "Cancel"), action: onCancelWatchPartySelection)
@@ -11913,7 +11914,7 @@ private struct TvDetailsEpisodes: View {
                 } icon: {
                     Image(systemName: "checkmark.circle.fill")
                 }
-                .font(.system(size: 24, weight: .semibold))
+                .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
                 .foregroundColor(.white.opacity(0.84))
 
                 ProgressView(value: summary.progress, total: 1)
@@ -12308,10 +12309,10 @@ private struct TvDetailsEpisodes: View {
         } else {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(seasonTitle(selectedSeason))
-                    .font(.system(size: 32, weight: .semibold))
+                    .nuvioFont(size: 32, relativeTo: .callout, weight: .semibold, family: .system)
                 if let detail = seasonDetail(selectedSeason) {
                     Text(detail)
-                        .font(.system(size: 24, weight: .medium))
+                        .nuvioFont(size: 24, relativeTo: .caption1, weight: .medium, family: .system)
                         .opacity(0.6)
                 }
             }
@@ -12577,10 +12578,10 @@ private struct TvSeasonPill: View {
         Button(action: action) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(title)
-                    .font(.system(size: 30, weight: .semibold))
+                    .nuvioFont(size: 30, relativeTo: .callout, weight: .semibold, family: .system)
                 if let detail {
                     Text(detail)
-                        .font(.system(size: 23, weight: .medium))
+                        .nuvioFont(size: 23, relativeTo: .caption2, weight: .medium, family: .system)
                         .opacity(0.6)
                 }
             }
@@ -12740,7 +12741,7 @@ private struct TvEpisodeCard: View {
 
                 VStack(alignment: .leading, spacing: 14) {
                     Text(L10n.format("details_episode_number", fallback: "EPISODE %d", video.episode))
-                        .font(.system(size: 20, weight: .bold))
+                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .bold, family: .system)
                         .foregroundColor(.white)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 8)
@@ -12762,7 +12763,7 @@ private struct TvEpisodeCard: View {
                     if let overview = video.overview, !overview.isEmpty {
                         if hideUnwatchedEpisodeDescriptions && shouldApplySpoilerProtection {
                             Text(L10n.string("details_spoiler_hidden_description", fallback: "Description hidden to avoid spoilers."))
-                                .font(.system(size: 22, weight: .regular))
+                                .nuvioFont(size: 22, relativeTo: .caption2, weight: .regular, family: .system)
                                 .foregroundColor(.white.opacity(0.48))
                                 .italic()
                                 .lineSpacing(4)
@@ -12771,7 +12772,7 @@ private struct TvEpisodeCard: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         } else {
                             Text(overview)
-                                .font(.system(size: 22, weight: .regular))
+                                .nuvioFont(size: 22, relativeTo: .caption2, weight: .regular, family: .system)
                                 .foregroundColor(.white.opacity(0.78))
                                 .lineSpacing(4)
                                 .lineLimit(3)
@@ -12793,12 +12794,12 @@ private struct TvEpisodeCard: View {
                                         .frame(height: 20)
                                 } else {
                                     Text(item.displayName)
-                                        .font(.system(size: 20, weight: .bold))
+                                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .bold, family: .system)
                                         .foregroundColor(.white.opacity(0.78))
                                 }
 
                                 Text(item.valueText)
-                                    .font(.system(size: 20, weight: .bold))
+                                    .nuvioFont(size: 20, relativeTo: .caption2, weight: .bold, family: .system)
                                     .foregroundColor(item.color)
                             }
                         }
@@ -12807,7 +12808,7 @@ private struct TvEpisodeCard: View {
 
                         if let dateText {
                             Text(dateText)
-                                .font(.system(size: 20, weight: .medium))
+                                .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                                 .foregroundColor(.white.opacity(0.62))
                         }
                     }
@@ -12973,7 +12974,7 @@ private struct TvEpisodeCard: View {
         ZStack {
             Color.white.opacity(0.06)
             Image(systemName: "film")
-                .font(.system(size: 52, weight: .regular))
+                .nuvioFont(size: 52, relativeTo: .title2, weight: .regular, family: .system)
                 .foregroundColor(.white.opacity(0.28))
         }
     }
@@ -12984,7 +12985,7 @@ private struct TvEpisodeCard: View {
 
             if let overview = video.overview, !overview.isEmpty {
                 Text(overview)
-                    .font(.system(size: 22, weight: .regular))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .regular, family: .system)
                     .foregroundColor(.white.opacity(0.6))
                     .lineSpacing(4)
                     .lineLimit(3)
@@ -13007,12 +13008,12 @@ private struct TvEpisodeCard: View {
                                 .frame(height: 20)
                         } else {
                             Text(item.displayName)
-                                .font(.system(size: 20, weight: .bold))
+                                .nuvioFont(size: 20, relativeTo: .caption2, weight: .bold, family: .system)
                                 .foregroundColor(.white.opacity(0.78))
                         }
 
                         Text(item.valueText)
-                            .font(.system(size: 20, weight: .bold))
+                            .nuvioFont(size: 20, relativeTo: .caption2, weight: .bold, family: .system)
                             .foregroundColor(item.color)
                     }
                 }
@@ -13021,7 +13022,7 @@ private struct TvEpisodeCard: View {
 
                 if let dateText {
                     Text(dateText)
-                        .font(.system(size: 20, weight: .medium))
+                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.5))
                 }
             }
@@ -13878,17 +13879,17 @@ private struct TvStreamPickerOverlay: View {
                 if let episode {
                     let title = revealedEpisodeTitle(for: episode) ?? ""
                     (Text(L10n.format("details_season_episode", fallback: "Season %1$d · Episode %2$d", episode.season, episode.episode))
-                        .font(.system(size: 34, weight: .semibold))
+                        .nuvioFont(size: 34, relativeTo: .headline, weight: .semibold, family: .system)
                         .foregroundColor(.white)
                     + Text(title.isEmpty ? "" : "  ·  " + title)
-                        .font(.system(size: 34, weight: .regular))
+                        .nuvioFont(size: 34, relativeTo: .headline, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.75)))
                         .lineLimit(1)
                 }
 
                 if !summaryItems.isEmpty {
                     Text(summaryItems.joined(separator: "  •  "))
-                        .font(.system(size: 24, weight: .medium))
+                        .nuvioFont(size: 24, relativeTo: .caption1, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.6))
                         .lineLimit(1)
                 }
@@ -13908,12 +13909,12 @@ private struct TvStreamPickerOverlay: View {
             if let episode {
                 VStack(spacing: 12) {
                     Text(AniListMetaBuilder.episodeHeading(episode))
-                        .font(.system(size: 36, weight: .semibold))
+                        .nuvioFont(size: 36, relativeTo: .headline, weight: .semibold, family: .system)
                         .foregroundColor(.white)
                         .multilineTextAlignment(.center)
 
                     Text(displayEpisodeTitle(for: episode))
-                        .font(.system(size: 30, weight: .regular))
+                        .nuvioFont(size: 30, relativeTo: .callout, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.7))
                         .lineSpacing(6)
                         .multilineTextAlignment(.center)
@@ -13933,12 +13934,12 @@ private struct TvStreamPickerOverlay: View {
                                             .frame(height: 22)
                                     } else {
                                         Text(item.displayName)
-                                            .font(.system(size: 22, weight: .bold))
+                                            .nuvioFont(size: 22, relativeTo: .caption2, weight: .bold, family: .system)
                                             .foregroundColor(.white.opacity(0.78))
                                     }
 
                                     Text(item.valueText)
-                                        .font(.system(size: 22, weight: .bold))
+                                        .nuvioFont(size: 22, relativeTo: .caption2, weight: .bold, family: .system)
                                         .foregroundColor(item.color)
                                 }
                             }
@@ -13949,7 +13950,7 @@ private struct TvStreamPickerOverlay: View {
                 .frame(width: contentWidth, alignment: .center)
             } else if !summaryItems.isEmpty {
                 Text(summaryItems.joined(separator: "  •  "))
-                    .font(.system(size: 34, weight: .medium))
+                    .nuvioFont(size: 34, relativeTo: .headline, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.68))
                     .lineSpacing(8)
                     .multilineTextAlignment(.center)
@@ -14240,7 +14241,7 @@ private struct TvStreamPickerOverlay: View {
                         .scaleEffect(1.6)
 
                     Text(L10n.string("details_finding_streams", fallback: "Finding streams"))
-                        .font(.system(size: 30, weight: .semibold))
+                        .nuvioFont(size: 30, relativeTo: .callout, weight: .semibold, family: .system)
                         .foregroundColor(.white.opacity(0.74))
                 }
             } else if !hasPickerCards {
@@ -14250,21 +14251,21 @@ private struct TvStreamPickerOverlay: View {
                             .progressViewStyle(CircularProgressViewStyle(tint: .white))
                             .scaleEffect(1.4)
                         Text(L10n.format("details_checking_addon", fallback: "Checking %@…", selectedGroupName))
-                            .font(.system(size: 30, weight: .semibold))
+                            .nuvioFont(size: 30, relativeTo: .callout, weight: .semibold, family: .system)
                             .foregroundColor(.white.opacity(0.74))
                     } else {
                         Image(systemName: "play.slash")
-                            .font(.system(size: 54, weight: .semibold))
+                            .nuvioFont(size: 54, relativeTo: .title2, weight: .semibold, family: .system)
                             .foregroundColor(.white.opacity(0.64))
 
                         Text(emptyPanelTitle)
-                            .font(.system(size: 32, weight: .semibold))
+                            .nuvioFont(size: 32, relativeTo: .callout, weight: .semibold, family: .system)
                             .foregroundColor(.white.opacity(0.78))
                             .multilineTextAlignment(.center)
 
                         if let detail = emptyPanelDetail {
                             Text(detail)
-                                .font(.system(size: 26, weight: .regular))
+                                .nuvioFont(size: 26, relativeTo: .caption1, weight: .regular, family: .system)
                                 .foregroundColor(.white.opacity(0.55))
                                 .multilineTextAlignment(.center)
                         }
@@ -14312,7 +14313,7 @@ private struct TvStreamPickerOverlay: View {
                                     Text(selectedAddonId == nil
                                          ? L10n.string("stream_recommendation_all_addons", fallback: "Among available results from all add-ons")
                                          : L10n.string("stream_recommendation_selected_addon", fallback: "Among results from the selected add-on"))
-                                        .font(.system(size: 16))
+                                        .nuvioFont(size: 16, relativeTo: .caption2, weight: .regular, family: .system)
                                         .foregroundColor(.white.opacity(0.65))
                                     if let recommendedStream, recommendedStream.id != lastPlayedID {
                                         TvStreamRecommendationCard(
@@ -14329,7 +14330,7 @@ private struct TvStreamPickerOverlay: View {
                                         .id("recommended::overall")
                                     }
                                     Text(L10n.string("stream_recommended_criteria", fallback: "Based on reported resolution, HDR, release, audio, codec, availability and size"))
-                                        .font(.system(size: 18))
+                                        .nuvioFont(size: 18, relativeTo: .caption2, weight: .regular, family: .system)
                                         .foregroundColor(.white.opacity(0.65))
                                     // The overall pick already has its own card; its resolution's card
                                     // would repeat the same source.
@@ -14390,7 +14391,7 @@ private struct TvStreamPickerOverlay: View {
                                         .progressViewStyle(CircularProgressViewStyle(tint: .white))
                                         .scaleEffect(1.0)
                                     Text(L10n.format("details_showing_sources_format", fallback: "Showing %1$d of %2$d sources…", streamsToShow.count, totalCount))
-                                        .font(.system(size: 24, weight: .medium))
+                                        .nuvioFont(size: 24, relativeTo: .caption1, weight: .medium, family: .system)
                                         .foregroundColor(.white.opacity(0.60))
                                 }
                                 .frame(maxWidth: .infinity, alignment: .center)
@@ -14404,7 +14405,7 @@ private struct TvStreamPickerOverlay: View {
                                     ProgressView()
                                         .progressViewStyle(CircularProgressViewStyle(tint: .white))
                                     Text(L10n.string("details_checking_more_addons", fallback: "Checking more add-ons…"))
-                                        .font(.system(size: 26, weight: .medium))
+                                        .nuvioFont(size: 26, relativeTo: .caption1, weight: .medium, family: .system)
                                         .foregroundColor(.white.opacity(0.62))
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -14436,13 +14437,13 @@ private struct TvStreamPickerOverlay: View {
                         .scaleEffect(1.6)
 
                     Text(L10n.string("details_preparing_stream", fallback: "Preparing stream"))
-                        .font(.system(size: 30, weight: .semibold))
+                        .nuvioFont(size: 30, relativeTo: .callout, weight: .semibold, family: .system)
                         .foregroundColor(.white.opacity(0.74))
 
                     if TorrentEngineManager.shared.isStreaming,
                        let stage = TorrentEngineManager.shared.startupStage {
                         Text(stage)
-                            .font(.system(size: 18, weight: .medium, design: .monospaced))
+                            .nuvioFont(size: 18, relativeTo: .caption2, weight: .medium, family: .system, design: .monospaced)
                             .foregroundColor(.white.opacity(0.65))
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 40)
@@ -14738,7 +14739,7 @@ private struct TvStreamRecommendationCard: View {
                     }
                     if let description = stream.description, !description.isEmpty {
                         Text(description.replacingOccurrences(of: "\n", with: " · "))
-                            .font(.system(size: 19))
+                            .nuvioFont(size: 19, relativeTo: .caption2, weight: .regular, family: .system)
                             .lineLimit(prominent ? 2 : 1)
                     }
                     HStack(spacing: 12) {
@@ -14752,7 +14753,7 @@ private struct TvStreamRecommendationCard: View {
                             Text(addon)
                         }
                     }
-                    .font(.system(size: 18, weight: .medium))
+                    .nuvioFont(size: 18, relativeTo: .caption2, weight: .medium, family: .system)
                     .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -14796,7 +14797,7 @@ private struct TvStreamIconButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: 26, weight: .semibold))
+                .nuvioFont(size: 26, relativeTo: .caption1, weight: .semibold, family: .system)
                 .foregroundColor(isFocused ? .black : .white.opacity(0.85))
                 .rotationEffect(.degrees(isSpinning ? 360 : 0))
                 .animation(
@@ -14837,7 +14838,7 @@ private struct TvStreamFilterButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 26, weight: .medium))
+                .nuvioFont(size: 26, relativeTo: .caption1, weight: .medium, family: .system)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .foregroundColor(isSelected || isFocused ? .black : .white.opacity(0.85))
@@ -14991,16 +14992,16 @@ struct StreamListPreview: View {
     private func summary(width: CGFloat) -> some View {
         VStack(spacing: 30) {
             Text(Self.title)
-                .font(.appFont(size: 58, weight: .bold))
+                .nuvioFont(size: 58, relativeTo: .title2, weight: .bold)
                 .foregroundColor(.white)
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
             VStack(spacing: 12) {
                 Text(Self.episodeLine)
-                    .font(.system(size: 36, weight: .semibold))
+                    .nuvioFont(size: 36, relativeTo: .headline, weight: .semibold, family: .system)
                     .foregroundColor(.white)
                 Text(Self.episodeTitle)
-                    .font(.system(size: 30, weight: .regular))
+                    .nuvioFont(size: 30, relativeTo: .callout, weight: .regular, family: .system)
                     .foregroundColor(.white.opacity(0.7))
             }
             .multilineTextAlignment(.center)
@@ -15011,7 +15012,7 @@ struct StreamListPreview: View {
     private var header: some View {
         HStack(spacing: 36) {
             Text(Self.title)
-                .font(.appFont(size: 52, weight: .bold))
+                .nuvioFont(size: 52, relativeTo: .title2, weight: .bold)
                 .foregroundColor(.white)
             Rectangle()
                 .fill(Color.white.opacity(0.22))
@@ -15019,15 +15020,15 @@ struct StreamListPreview: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 0) {
                     Text(Self.episodeLine)
-                        .font(.system(size: 34, weight: .semibold))
+                        .nuvioFont(size: 34, relativeTo: .headline, weight: .semibold, family: .system)
                         .foregroundColor(.white)
                     Text("  ·  \(Self.episodeTitle)")
-                        .font(.system(size: 34, weight: .regular))
+                        .nuvioFont(size: 34, relativeTo: .headline, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.75))
                 }
                 .lineLimit(1)
                 Text("Crime  •  Drama  •  Thriller  •  2013")
-                    .font(.system(size: 24, weight: .medium))
+                    .nuvioFont(size: 24, relativeTo: .caption1, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.6))
             }
             Spacer(minLength: 0)
@@ -15040,7 +15041,7 @@ struct StreamListPreview: View {
             ForEach(["All", "Torrentio"], id: \.self) { name in
                 let selected = name == "All"
                 Text(name)
-                    .font(.system(size: 26, weight: .medium))
+                    .nuvioFont(size: 26, relativeTo: .caption1, weight: .medium, family: .system)
                     .foregroundColor(selected ? .black : .white)
                     .padding(.horizontal, 26)
                     .frame(height: 58)

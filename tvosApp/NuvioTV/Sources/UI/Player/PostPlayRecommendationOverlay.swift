@@ -182,7 +182,7 @@ struct PostPlayRecommendationOverlay: View {
         VStack(alignment: .leading, spacing: 14) {
             // Header tag
             Text(headerText)
-                .font(.system(size: 20, weight: .bold))
+                .nuvioFont(size: 20, relativeTo: .caption2, weight: .bold, family: .system)
                 .foregroundColor(.white.opacity(0.65))
                 .textCase(.uppercase)
                 .tracking(1.5)
@@ -209,36 +209,36 @@ struct PostPlayRecommendationOverlay: View {
             if !recommendation.metadataLine.isEmpty {
                 HStack(spacing: 12) {
                     Text(recommendation.metadataLine)
-                        .font(.system(size: 24, weight: .medium))
+                        .nuvioFont(size: 24, relativeTo: .caption1, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.8))
                         .lineLimit(1)
 
                     if let rating = recommendation.rating, rating > 0 {
                         Text("•")
-                            .font(.system(size: 22, weight: .bold))
+                            .nuvioFont(size: 22, relativeTo: .caption2, weight: .bold, family: .system)
                             .foregroundColor(.white.opacity(0.4))
 
                         HStack(spacing: 5) {
                             Image(systemName: "star.fill")
-                                .font(.system(size: 18))
+                                .nuvioFont(size: 18, relativeTo: .caption2, weight: .regular, family: .system)
                                 .foregroundColor(Color(red: 0.96, green: 0.77, blue: 0.09))
                             Text(String(format: "%.1f", rating))
-                                .font(.system(size: 22, weight: .bold))
+                                .nuvioFont(size: 22, relativeTo: .caption2, weight: .bold, family: .system)
                                 .foregroundColor(.white)
                         }
                     }
 
                     if let tmdbRating = recommendation.tmdbRating, tmdbRating > 0, recommendation.rating == nil {
                         Text("•")
-                            .font(.system(size: 22, weight: .bold))
+                            .nuvioFont(size: 22, relativeTo: .caption2, weight: .bold, family: .system)
                             .foregroundColor(.white.opacity(0.4))
 
                         HStack(spacing: 5) {
                             Text("TMDB")
-                                .font(.system(size: 16, weight: .black))
+                                .nuvioFont(size: 16, relativeTo: .caption2, weight: .black, family: .system)
                                 .foregroundColor(Color(red: 0.00, green: 0.71, blue: 0.89))
                             Text(String(format: "%.1f", tmdbRating))
-                                .font(.system(size: 22, weight: .bold))
+                                .nuvioFont(size: 22, relativeTo: .caption2, weight: .bold, family: .system)
                                 .foregroundColor(.white)
                         }
                     }
@@ -248,7 +248,7 @@ struct PostPlayRecommendationOverlay: View {
             // Synopsis
             if let desc = recommendation.description, !desc.isEmpty {
                 Text(desc)
-                    .font(.system(size: 22, weight: .regular))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .regular, family: .system)
                     .foregroundColor(.white.opacity(0.85))
                     .lineLimit(state.isTrailerPlaying ? 2 : 3)
                     .lineSpacing(4)
@@ -292,11 +292,11 @@ struct PostPlayRecommendationOverlay: View {
             } label: {
                 HStack(spacing: 14) {
                     Image(systemName: recommendation.isSeries ? "info.circle.fill" : "play.fill")
-                        .font(.system(size: 26, weight: .bold))
+                        .nuvioFont(size: 26, relativeTo: .caption1, weight: .bold, family: .system)
                     Text(recommendation.isSeries
                         ? L10n.string("action_details", fallback: "Details")
                         : L10n.string("action_play", fallback: "Play"))
-                        .font(.system(size: 26, weight: .semibold))
+                        .nuvioFont(size: 26, relativeTo: .caption1, weight: .semibold, family: .system)
                 }
                 .foregroundColor(.black)
                 .padding(.horizontal, 38)
@@ -340,9 +340,9 @@ struct PostPlayRecommendationOverlay: View {
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: state.isTrailerPlaying ? "stop.fill" : "play.rectangle.fill")
-                            .font(.system(size: 24, weight: .semibold))
+                            .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
                         Text(trailerButtonLabel)
-                            .font(.system(size: 24, weight: .semibold))
+                            .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
                     }
                     .foregroundColor(isTrailerFocused ? .black : .white)
                     .padding(.horizontal, 30)
@@ -557,12 +557,12 @@ private struct SynopsisSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             Text(title)
-                .font(.system(size: 38, weight: .bold))
+                .nuvioFont(size: 38, relativeTo: .headline, weight: .bold, family: .system)
                 .foregroundColor(.white)
 
             ScrollView {
                 Text(description)
-                    .font(.system(size: 24, weight: .regular))
+                    .nuvioFont(size: 24, relativeTo: .caption1, weight: .regular, family: .system)
                     .foregroundColor(.white.opacity(0.85))
                     .lineSpacing(6)
             }
@@ -603,11 +603,11 @@ struct PostPlayPreviewCard: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(headerText.uppercased())
-                    .font(.system(size: 16, weight: .semibold))
+                    .nuvioFont(size: 16, relativeTo: .caption2, weight: .semibold, family: .system)
                     .foregroundColor(.white.opacity(0.7))
                     .lineLimit(1)
                 Text(recommendation.title)
-                    .font(.system(size: 26, weight: .bold))
+                    .nuvioFont(size: 26, relativeTo: .caption1, weight: .bold, family: .system)
                     .foregroundColor(.white)
                     .lineLimit(1)
             }

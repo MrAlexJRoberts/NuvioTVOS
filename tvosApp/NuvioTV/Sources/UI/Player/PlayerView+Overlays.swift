@@ -95,9 +95,9 @@ extension PlayerView {
                         Spacer()
                         HStack(spacing: 8) {
                             Image(systemName: "arrow.up.left.and.arrow.down.right")
-                                .font(.system(size: 16, weight: .bold))
+                                .nuvioFont(size: 16, relativeTo: .caption2, weight: .bold, family: .system)
                             Text(L10n.string("player_return_to_video", fallback: "Return to Video"))
-                                .font(.system(size: 16, weight: .semibold))
+                                .nuvioFont(size: 16, relativeTo: .caption2, weight: .semibold, family: .system)
                         }
                         .foregroundColor(.black)
                         .padding(.horizontal, 16)
@@ -213,19 +213,19 @@ struct PlaybackErrorOverlayView: View {
         VStack(spacing: 24) {
             // Icon
             Image(systemName: diagnostic.badgeIconName)
-                .font(.system(size: 48, weight: .medium))
+                .nuvioFont(size: 48, relativeTo: .title3, weight: .medium, family: .system)
                 .foregroundColor(badgeForegroundColor(for: diagnostic.origin))
                 .shadow(color: badgeForegroundColor(for: diagnostic.origin).opacity(0.3), radius: 12)
 
             // Title & Description
             VStack(spacing: 10) {
                 Text(diagnostic.title)
-                    .font(.system(size: 30, weight: .bold))
+                    .nuvioFont(size: 30, relativeTo: .callout, weight: .bold, family: .system)
                     .foregroundColor(.white)
                     .multilineTextAlignment(.center)
 
                 Text(diagnostic.message)
-                    .font(.system(size: 18, weight: .regular))
+                    .nuvioFont(size: 18, relativeTo: .caption2, weight: .regular, family: .system)
                     .foregroundColor(Color.white.opacity(0.75))
                     .multilineTextAlignment(.center)
                     .lineSpacing(3)
@@ -235,19 +235,19 @@ struct PlaybackErrorOverlayView: View {
             if let supportReport {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(L10n.string("player_support_details_header", fallback: "SUPPORT DETAILS"))
-                        .font(.system(size: 12, weight: .bold))
+                        .nuvioFont(size: 12, relativeTo: .caption2, weight: .bold, family: .system)
                         .foregroundColor(Color.white.opacity(0.65))
 
                     Text(supportReport.statusLine)
-                        .font(.system(size: 16, weight: .semibold))
+                        .nuvioFont(size: 16, relativeTo: .caption2, weight: .semibold, family: .system)
                         .foregroundColor(.white)
 
                     Text(supportReport.playbackLine)
-                        .font(.system(size: 14, weight: .regular))
+                        .nuvioFont(size: 14, relativeTo: .caption2, weight: .regular, family: .system)
                         .foregroundColor(Color.white.opacity(0.82))
 
                     Text(supportReport.sharingPrompt)
-                        .font(.system(size: 13, weight: .regular))
+                        .nuvioFont(size: 13, relativeTo: .caption2, weight: .regular, family: .system)
                         .foregroundColor(Color.white.opacity(0.68))
                 }
                 .frame(maxWidth: 620, alignment: .leading)
@@ -264,9 +264,9 @@ struct PlaybackErrorOverlayView: View {
                     Button(action: onSources) {
                         HStack(spacing: 8) {
                             Image(systemName: "list.bullet.rectangle.portrait")
-                                .font(.system(size: 15, weight: .bold))
+                                .nuvioFont(size: 15, relativeTo: .caption2, weight: .bold, family: .system)
                             Text(L10n.string("player_sources_title", fallback: "Other Sources"))
-                                .font(.system(size: 16, weight: .semibold))
+                                .nuvioFont(size: 16, relativeTo: .caption2, weight: .semibold, family: .system)
                         }
                         .foregroundColor(isSourcesFocused ? .black : .white)
                         .padding(.horizontal, 20)
@@ -285,9 +285,9 @@ struct PlaybackErrorOverlayView: View {
                 Button(action: onRetry) {
                     HStack(spacing: 8) {
                         Image(systemName: "arrow.clockwise")
-                            .font(.system(size: 15, weight: .bold))
+                            .nuvioFont(size: 15, relativeTo: .caption2, weight: .bold, family: .system)
                         Text(L10n.string("common_retry", fallback: "Retry"))
-                            .font(.system(size: 16, weight: .semibold))
+                            .nuvioFont(size: 16, relativeTo: .caption2, weight: .semibold, family: .system)
                     }
                     .foregroundColor(isRetryFocused ? .black : .white)
                     .padding(.horizontal, 20)
@@ -306,9 +306,9 @@ struct PlaybackErrorOverlayView: View {
                 Button(action: onClose) {
                     HStack(spacing: 8) {
                         Image(systemName: "xmark")
-                            .font(.system(size: 15, weight: .bold))
+                            .nuvioFont(size: 15, relativeTo: .caption2, weight: .bold, family: .system)
                         Text(L10n.string("common_close", fallback: "Close"))
-                            .font(.system(size: 16, weight: .semibold))
+                            .nuvioFont(size: 16, relativeTo: .caption2, weight: .semibold, family: .system)
                     }
                     .foregroundColor(isCloseFocused ? .black : .white)
                     .padding(.horizontal, 20)
@@ -433,15 +433,15 @@ private struct ContentWarningsOverlayView: View {
     private func warningRow(_ warning: PlayerContentWarning) -> some View {
         HStack(spacing: 4) {
             Text(L10n.string(warning.category.localizationKey, fallback: warning.category.fallbackLabel))
-                .font(.system(size: 18, weight: .semibold))
+                .nuvioFont(size: 18, relativeTo: .caption2, weight: .semibold, family: .system)
                 .foregroundColor(.white.opacity(0.85))
             Text("·")
-                .font(.system(size: 18))
+                .nuvioFont(size: 18, relativeTo: .caption2, weight: .regular, family: .system)
                 .foregroundColor(.white.opacity(0.4))
             Text(warning.severityLocalizationKey.map {
                 L10n.string($0, fallback: warning.severity.capitalized)
             } ?? warning.severity.capitalized)
-                .font(.system(size: 18))
+                .nuvioFont(size: 18, relativeTo: .caption2, weight: .regular, family: .system)
                 .foregroundColor(.white.opacity(0.5))
         }
         .fixedSize(horizontal: true, vertical: false)
@@ -506,7 +506,7 @@ private struct PlayerRebufferProgressPill: View {
                 ProgressView()
                     .progressViewStyle(CircularProgressViewStyle(tint: .white))
                 Text(labelText)
-                    .font(.system(size: 22, weight: .semibold, design: .rounded))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold, family: .system, design: .rounded)
                     .monospacedDigit()
                     .foregroundColor(.white)
             }

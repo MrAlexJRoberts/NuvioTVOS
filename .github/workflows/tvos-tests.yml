@@ -21,8 +21,9 @@ jobs:
           test -f Vendor/LibTorrent/Package.swift || { echo 'Missing Vendor/LibTorrent: include the local package and its binary inputs in the checkout.'; exit 1; }
           test -f MPVKit/Package.swift
 
+      # The Tuist version pinned in mise.toml, as for local builds.
       - name: Install Tuist
-        run: brew install tuist
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
       - name: Generate Xcode project
         run: tuist generate --path tvosApp --no-open

@@ -8,6 +8,7 @@
 import Combine
 import CoreText
 import Foundation
+import Observation
 import SwiftUI
 import UIKit
 
@@ -286,7 +287,6 @@ final class AppLocaleManager: ObservableObject {
 
 /// Lightweight string table backed by `AppLanguageCatalog.json` (ported from Android).
 enum L10n {
-    private static var catalog: [String: [String: String]] = loadCatalog()
     private static var activeTag: String?
     private static var explicitLanguageTag: String?
     private static var activeTable: [String: String] = [:]
@@ -302,14 +302,14 @@ enum L10n {
         formatTemplates.removeAllObjects()
         activeTag = languageTag
         explicitLanguageTag = languageTag
-        let english = catalog["en"] ?? [:]
+        let english = L10nCatalogStore.english
         let selected: [String: String]
-        if let tag = languageTag, let table = catalog[tag] {
+        if let tag = languageTag, let table = L10nCatalogStore.table(for: tag) {
             selected = table
         } else if let preferred = Locale.preferredLanguages.first {
             // System: pick best matching catalog entry.
             let match = resolveCatalogTag(for: preferred)
-            selected = catalog[match] ?? english
+            selected = L10nCatalogStore.table(for: match) ?? english
             activeTag = match
         } else {
             selected = english
@@ -337,7 +337,7 @@ enum L10n {
 
     /// The English text of `key`, whatever the app's language (Search in Settings matches both).
     static func englishString(_ key: String, fallback: String) -> String {
-        if let value = catalog["en"]?[key], !value.isEmpty {
+        if let value = L10nCatalogStore.english[key], !value.isEmpty {
             return value
         }
         return fallback
@@ -520,7 +520,8 @@ enum L10n {
 
     private static func resolveCatalogTag(for preferred: String) -> String {
         let preferred = preferred.replacingOccurrences(of: "_", with: "-")
-        if catalog[preferred] != nil { return preferred }
+        let catalogTags = L10nCatalogStore.availableTags
+        if catalogTags.contains(preferred) { return preferred }
         // Try language-region variants used by Android.
         let lower = preferred.lowercased()
         if lower.hasPrefix("zh-hant") || lower.hasPrefix("zh-tw") || lower == "zh-hk" {
@@ -552,13 +553,73 @@ enum L10n {
             return "sr-Latn"
         }
         let lang = String(preferred.split(separator: "-").first ?? Substring(preferred))
-        if catalog[lang] != nil { return lang }
+        if catalogTags.contains(lang) { return lang }
         // Indonesian stored as "in" in Android resources.
-        if lang == "id", catalog["in"] != nil { return "in" }
+        if lang == "id", catalogTags.contains("in") { return "in" }
         return "en"
     }
+}
 
-    private static func loadCatalog() -> [String: [String: String]] {
+/// The app's strings, one file per language.
+///
+/// `AppLanguageCatalog.json` (all 38 languages, about 15 MB) stays the source the
+/// translation scripts edit, but it is no longer shipped. At build time the
+/// "Generate Language Tables" phase (`Scripts/generate_language_tables.py`) writes
+/// `Languages/index.json` and one `Languages/lang-<tag>.json` per language into the
+/// app. At run time only English and the language in use are read, when first needed.
+///
+/// A build made without that phase still works if the full catalog is in the bundle.
+enum L10nCatalogStore {
+    private static let lock = NSLock()
+    private static var tables: [String: [String: String]] = [:]
+
+    /// Every language the app has strings for.
+    static let availableTags: Set<String> = {
+        if let tags = L10nCatalogStore.readIndex() { return tags }
+        return Set(L10nCatalogStore.fullCatalogFallback.keys)
+    }()
+
+    /// English, which every other language falls back to.
+    static var english: [String: String] {
+        table(for: "en") ?? [:]
+    }
+
+    static func table(for tag: String) -> [String: String]? {
+        guard availableTags.contains(tag) else { return nil }
+        lock.lock()
+        defer { lock.unlock() }
+        if let table = tables[tag] { return table }
+        let table = readTable(tag) ?? fullCatalogFallback[tag]
+        if let table { tables[tag] = table }
+        return table
+    }
+
+    /// The file name the build phase gives `tag`'s table (letters, digits and "-" kept).
+    static func fileName(for tag: String) -> String {
+        let safe = tag.map { $0.isLetter || $0.isNumber || $0 == "-" ? $0 : "_" }
+        return "lang-\(String(safe))"
+    }
+
+    private static func readIndex() -> Set<String>? {
+        guard let url = Bundle.main.url(forResource: "index", withExtension: "json", subdirectory: "Languages"),
+              let data = try? Data(contentsOf: url),
+              let tags = try? JSONDecoder().decode([String].self, from: data),
+              !tags.isEmpty else {
+            return nil
+        }
+        return Set(tags)
+    }
+
+    private static func readTable(_ tag: String) -> [String: String]? {
+        guard let url = Bundle.main.url(forResource: fileName(for: tag), withExtension: "json", subdirectory: "Languages"),
+              let data = try? Data(contentsOf: url) else {
+            return nil
+        }
+        return try? JSONDecoder().decode([String: String].self, from: data)
+    }
+
+    /// Only read when the generated tables are missing from the bundle.
+    private static let fullCatalogFallback: [String: [String: String]] = {
         let candidates: [URL?] = [
             Bundle.main.url(forResource: "AppLanguageCatalog", withExtension: "json"),
             Bundle.main.url(forResource: "AppLanguageCatalog", withExtension: "json", subdirectory: "Resources"),
@@ -570,7 +631,7 @@ enum L10n {
             }
         }
         return [:]
-    }
+    }()
 }
 
 // MARK: - SwiftUI helpers
@@ -595,14 +656,17 @@ extension View {
 
 private struct AppLocaleViewModifier: ViewModifier {
     @ObservedObject private var manager = AppLocaleManager.shared
-    @ObservedObject private var fontManager = AppFontManager.shared
+    private let fontManager = AppFontManager.shared
 
     func body(content: Content) -> some View {
         content
             .environment(\.locale, manager.locale)
             .environment(\.layoutDirection, layoutDirection(for: manager.language))
             .environment(\.appLocale, manager.locale)
-            .id("\(manager.revision)-\(fontManager.revision)")
+            // A new language still rebuilds the tree: L10n strings are not observable.
+            // Font and Text Size changes redraw in place instead (see AppFontManager).
+            .id(manager.revision)
+            .modifier(NuvioTextSizeModifier(preference: fontManager.textSize))
     }
 
     private func layoutDirection(for language: AppLanguage) -> LayoutDirection {
@@ -645,17 +709,29 @@ enum AppFont: String, CaseIterable, Identifiable, Hashable {
     }
 }
 
-final class AppFontManager: ObservableObject {
+/// The app font and Text Size of the active profile.
+///
+/// Observed with the Observation framework: a view redraws when it reads
+/// `currentFont` (every `appFont`/`nuvioFont` does) or `textSize` (the root does)
+/// and that value changes. Nothing is rebuilt, so navigation, focus, scrolling
+/// and playback carry on. Not actor-isolated: `Font.appFont` is called from
+/// non-view helpers too, so isolating this would ripple through those callers.
+@Observable
+final class AppFontManager {
     static let shared = AppFontManager()
     static let storageKey = SettingsKey.font
+    static let textSizeKey = SettingsKey.textSize
 
-    @Published private(set) var currentFont: AppFont
-    @Published private(set) var revision: UInt = 0
+    private(set) var currentFont: AppFont
+    private(set) var textSize: TextSizePreference
+    /// Bumped on every font change, for code that caches font-dependent layout.
+    private(set) var revision: UInt = 0
 
     private init() {
         let stored = ProfileSettings.current.string(forKey: Self.storageKey)
             ?? UserDefaults.standard.string(forKey: Self.storageKey)
         currentFont = AppFont.fromStored(stored)
+        textSize = Self.storedTextSize(in: ProfileSettings.current)
     }
 
     func setFont(_ next: AppFont, persist: Bool = true) {
@@ -670,15 +746,38 @@ final class AppFontManager: ObservableObject {
         revision &+= 1
     }
 
+    func setTextSize(_ next: TextSizePreference, persist: Bool = true) {
+        if persist {
+            ProfileSettings.current.set(next.rawValue, forKey: Self.textSizeKey)
+            UserDefaults.standard.set(next.rawValue, forKey: Self.textSizeKey)
+            ProfileSettings.notifySettingsChanged()
+        }
+        guard next != textSize else { return }
+        textSize = next
+    }
+
     func reloadFromProfileStore() {
         let stored = ProfileSettings.current.string(forKey: Self.storageKey)
         setFont(AppFont.fromStored(stored), persist: false)
+        setTextSize(Self.storedTextSize(in: ProfileSettings.current), persist: false)
     }
 
-    func font(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
+    private static func storedTextSize(in store: UserDefaults) -> TextSizePreference {
+        TextSizePreference(stored: store.object(forKey: textSizeKey)
+            ?? UserDefaults.standard.object(forKey: textSizeKey))
+    }
+
+    /// `boldText`: the Bold Text accessibility setting. System fonts follow it on
+    /// their own; Inter is drawn one weight heavier instead.
+    func font(
+        size: CGFloat,
+        weight: Font.Weight = .regular,
+        design: Font.Design = .default,
+        boldText: Bool = false
+    ) -> Font {
         switch currentFont {
         case .inter:
-            return Self.inter(size: size, weight: weight)
+            return Self.inter(size: size, weight: boldText ? Self.boldTextWeight(for: weight) : weight)
         case .system:
             return .system(size: size, weight: weight, design: design == .default ? .default : design)
         case .rounded:
@@ -710,6 +809,18 @@ final class AppFontManager: ObservableObject {
     static let wghtAxis = 0x7767_6874
 
     private static var interCache: [String: Font] = [:]
+
+    /// One step heavier, as the system draws its own fonts with Bold Text on.
+    static func boldTextWeight(for weight: Font.Weight) -> Font.Weight {
+        switch weight {
+        case .ultraLight, .thin, .light: return .regular
+        case .medium: return .semibold
+        case .semibold: return .bold
+        case .bold: return .heavy
+        case .heavy, .black: return .black
+        default: return .semibold
+        }
+    }
 
     /// Inter's weight-axis value for a SwiftUI weight (100 Thin ... 900 Black).
     static func interWeight(for weight: Font.Weight) -> CGFloat {

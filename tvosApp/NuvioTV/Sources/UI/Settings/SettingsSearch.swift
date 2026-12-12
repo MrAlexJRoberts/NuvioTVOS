@@ -27,7 +27,6 @@ enum SettingsSearchPage: String, CaseIterable, Codable, Sendable {
     case plugins
     case playerButtons
     case inSightSections
-    case audioVideoProcessing
     case customFonts
     case subtitlePresets
     case sideloadUpdates

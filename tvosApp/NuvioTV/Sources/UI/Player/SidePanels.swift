@@ -30,7 +30,7 @@ struct PlayerSidePanelChrome<Content: View>: View {
 
             VStack(alignment: .leading, spacing: 20) {
                 Text(title)
-                    .font(.system(size: 34, weight: .bold))
+                    .nuvioFont(size: 34, relativeTo: .headline, weight: .bold, family: .system)
                     .foregroundStyle(.white)
 
                 content
@@ -76,13 +76,13 @@ struct PlayerPanelRow: View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
-                    .font(.system(size: 24, weight: .semibold))
+                    .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
                     .foregroundStyle(isFocused ? .black : .white)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                 if let subtitle, !subtitle.isEmpty {
                     Text(subtitle)
-                        .font(.system(size: 18, weight: .medium))
+                        .nuvioFont(size: 18, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundStyle(isFocused ? .black.opacity(0.55) : .white.opacity(0.55))
                         .lineLimit(4)
                         .fixedSize(horizontal: false, vertical: true)
@@ -223,13 +223,13 @@ struct PlayerEpisodesPanel: View {
                 L10n.string("player_shuffle_on", fallback: "Shuffle On"),
                 systemImage: "shuffle"
             )
-            .font(.system(size: 26, weight: .bold))
+            .nuvioFont(size: 26, relativeTo: .caption1, weight: .bold, family: .system)
             .foregroundColor(.white)
             Text(L10n.string(
                 "player_shuffle_on_subtitle",
                 fallback: "Episodes play in random order. None repeats until every episode has played."
             ))
-            .font(.system(size: 20))
+            .nuvioFont(size: 20, relativeTo: .caption2, weight: .regular, family: .system)
             .foregroundColor(.white.opacity(0.7))
             if let next = viewModel.nextEpisode {
                 Text(L10n.format(
@@ -238,7 +238,7 @@ struct PlayerEpisodesPanel: View {
                     next.season,
                     next.episode
                 ))
-                .font(.system(size: 20, weight: .semibold))
+                .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                 .foregroundColor(.white.opacity(0.85))
             }
         }
@@ -350,16 +350,16 @@ struct PlayerEpisodesPanel: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("S\(episode.season) E\(episode.episode)")
-                    .font(.system(size: 17, weight: .semibold))
+                    .nuvioFont(size: 17, relativeTo: .caption2, weight: .semibold, family: .system)
                     .foregroundStyle(isFocused ? .black.opacity(0.55) : .white.opacity(0.55))
                 Text(displayTitle)
-                    .font(.system(size: 24, weight: .semibold))
+                    .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
                     .foregroundStyle(isFocused ? .black : .white)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                 if isCurrent {
                     Text(L10n.string("player_now_playing", fallback: "Now Playing"))
-                        .font(.system(size: 16, weight: .bold))
+                        .nuvioFont(size: 16, relativeTo: .caption2, weight: .bold, family: .system)
                         .foregroundStyle(isFocused ? .black.opacity(0.65) : .white.opacity(0.75))
                 }
             }
@@ -367,7 +367,7 @@ struct PlayerEpisodesPanel: View {
             Spacer(minLength: 4)
             if isCurrent {
                 Image(systemName: "checkmark")
-                    .font(.system(size: 22, weight: .bold))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .bold, family: .system)
                     .foregroundStyle(isFocused ? .black : .white)
             }
         }
@@ -528,22 +528,22 @@ struct PlayerSourcesPanel: View {
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: prioritizeSecondaryAudioLanguage && resolvedLanguage != nil ? "line.3.horizontal.decrease.circle.fill" : "arrow.up.arrow.down.circle")
-                    .font(.system(size: 22, weight: .semibold))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold, family: .system)
                     .foregroundStyle(isFocused ? .black : .white.opacity(0.85))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(orderTitle)
-                        .font(.system(size: 21, weight: .bold))
+                        .nuvioFont(size: 21, relativeTo: .caption2, weight: .bold, family: .system)
                         .foregroundStyle(isFocused ? .black : .white)
                         .lineLimit(1)
                     Text(statusSubtitle)
-                        .font(.system(size: 17, weight: .medium))
+                        .nuvioFont(size: 17, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundStyle(isFocused ? .black.opacity(0.72) : .white.opacity(0.6))
                         .lineLimit(1)
                 }
                 Spacer(minLength: 12)
                 if !trailingHint.isEmpty {
                     Text(trailingHint)
-                        .font(.system(size: 18, weight: .semibold))
+                        .nuvioFont(size: 18, relativeTo: .caption2, weight: .semibold, family: .system)
                         .foregroundStyle(isFocused ? .black.opacity(0.75) : .white.opacity(0.72))
                         .lineLimit(1)
                 }
@@ -580,7 +580,7 @@ struct PlayerSourcesPanel: View {
                                 "player_secondary_audio_panel_subtitle",
                                 fallback: "Choose another source to play its audio track automatically synced with the current video."
                             ))
-                                .font(.system(size: 20, weight: .medium))
+                                .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                                 .foregroundStyle(.white.opacity(0.65))
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.bottom, 2)
@@ -594,7 +594,7 @@ struct PlayerSourcesPanel: View {
                                         .progressViewStyle(.circular)
                                         .tint(focusedID == "loading" ? .black : .white)
                                     Text(L10n.string("player_searching_sources", fallback: "Searching sources…"))
-                                        .font(.system(size: 22, weight: .medium))
+                                        .nuvioFont(size: 22, relativeTo: .caption2, weight: .medium, family: .system)
                                         .foregroundStyle(focusedID == "loading" ? .black : .white.opacity(0.8))
                                 }
                                 .padding(.horizontal, 22)
@@ -662,7 +662,7 @@ struct PlayerSourcesPanel: View {
                                         .progressViewStyle(.circular)
                                         .tint(.white)
                                     Text(L10n.format("details_showing_sources_format", fallback: "Showing %1$d of %2$d sources…", displayedCount, totalCount))
-                                        .font(.system(size: 20, weight: .medium))
+                                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                                         .foregroundStyle(.white.opacity(0.6))
                                 }
                                 .frame(maxWidth: .infinity, alignment: .center)
@@ -676,7 +676,7 @@ struct PlayerSourcesPanel: View {
                                         .progressViewStyle(.circular)
                                         .tint(.white)
                                     Text(L10n.string("player_searching_sources", fallback: "Searching sources…"))
-                                        .font(.system(size: 22, weight: .medium))
+                                        .nuvioFont(size: 22, relativeTo: .caption2, weight: .medium, family: .system)
                                         .foregroundStyle(.white.opacity(0.8))
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -27,7 +27,7 @@ struct PauseOverlayView: View {
                 Spacer()
 
                 Text(L10n.string("player_pause_youre_watching", fallback: "YOU'RE WATCHING"))
-                    .font(.system(size: 22, weight: .semibold))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold, family: .system)
                     .foregroundStyle(.white.opacity(0.5))
                     .kerning(2)
 
@@ -51,14 +51,14 @@ struct PauseOverlayView: View {
 
                 if let episodeLine, !episodeLine.isEmpty {
                     Text(episodeLine)
-                        .font(.system(size: 28, weight: .semibold))
+                        .nuvioFont(size: 28, relativeTo: .body, weight: .semibold, family: .system)
                         .foregroundStyle(.white)
                         .lineLimit(2)
                 }
 
                 if let description, !description.isEmpty {
                     Text(description)
-                        .font(.system(size: 24))
+                        .nuvioFont(size: 24, relativeTo: .caption1, weight: .regular, family: .system)
                         .foregroundStyle(.white.opacity(0.72))
                         .lineLimit(3)
                         .frame(maxWidth: 950, alignment: .leading)
@@ -67,7 +67,7 @@ struct PauseOverlayView: View {
 
                 if !cast.isEmpty {
                     Text(L10n.string("details_cast", fallback: "Cast").uppercased())
-                        .font(.system(size: 18, weight: .semibold))
+                        .nuvioFont(size: 18, relativeTo: .caption2, weight: .semibold, family: .system)
                         .foregroundStyle(.white.opacity(0.45))
                         .kerning(2)
                         .padding(.top, 18)
@@ -75,7 +75,7 @@ struct PauseOverlayView: View {
                     HStack(spacing: 12) {
                         ForEach(cast.prefix(6), id: \.self) { member in
                             Text(member)
-                                .font(.system(size: 20, weight: .medium))
+                                .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 18)
                                 .padding(.vertical, 10)
@@ -96,7 +96,7 @@ struct PauseOverlayView: View {
 
     private var titleText: some View {
         Text(title)
-            .font(.system(size: 52, weight: .heavy))
+            .nuvioFont(size: 52, relativeTo: .title2, weight: .heavy, family: .system)
             .foregroundStyle(.white)
             .lineLimit(2)
     }
@@ -106,7 +106,7 @@ struct PauseOverlayView: View {
         let parts = [year.map(String.init), episodeCode].compactMap { $0 }.filter { !$0.isEmpty }
         if !parts.isEmpty {
             Text(parts.joined(separator: "  •  "))
-                .font(.system(size: 24, weight: .medium))
+                .nuvioFont(size: 24, relativeTo: .caption1, weight: .medium, family: .system)
                 .foregroundStyle(.white.opacity(0.7))
         }
     }
@@ -151,7 +151,7 @@ private struct PauseClock: View {
 
     var body: some View {
         Text(now, style: .time)
-            .font(.system(size: 40, weight: .regular))
+            .nuvioFont(size: 40, relativeTo: .headline, weight: .regular, family: .system)
             .foregroundStyle(.white.opacity(0.95))
             .onReceive(timer) { now = $0 }
     }

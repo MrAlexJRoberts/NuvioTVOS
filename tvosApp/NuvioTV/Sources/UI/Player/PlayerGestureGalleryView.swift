@@ -19,10 +19,10 @@ struct PlayerGestureGalleryView: View {
             VStack(alignment: .leading, spacing: 26) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(L10n.string("player_gesture_overview", fallback: "Gesture overview"))
-                        .font(.system(size: 40, weight: .bold))
+                        .nuvioFont(size: 40, relativeTo: .headline, weight: .bold, family: .system)
                         .foregroundColor(.white)
                     Text(L10n.string("player_gesture_overview_hint", fallback: "Pick a card to see all its variants below and what each does during playback now · Back closes"))
-                        .font(.system(size: 21, weight: .medium))
+                        .nuvioFont(size: 21, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.5))
                 }
 
@@ -64,7 +64,7 @@ struct PlayerGestureGalleryView: View {
                 AnimatedGestureFamilyPad(family: family, offset: offset)
                     .frame(width: 130, height: 130 * RemotePadCanvas.aspect + 28)
                 Text(family.title)
-                    .font(.system(size: 24, weight: .bold))
+                    .nuvioFont(size: 24, relativeTo: .caption1, weight: .bold, family: .system)
                     .foregroundColor(.white)
                     .lineLimit(1)
             }
@@ -92,13 +92,13 @@ struct PlayerGestureGalleryView: View {
                 let meaning = PlayerGestureMeaning(of: gesture, in: bindings)
                 HStack(spacing: 12) {
                     Text(gesture.title)
-                        .font(.system(size: 21, weight: .semibold))
+                        .nuvioFont(size: 21, relativeTo: .caption2, weight: .semibold, family: .system)
                         .foregroundColor(.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     Spacer(minLength: 8)
                     Text(meaning.title)
-                        .font(.system(size: 19, weight: .bold))
+                        .nuvioFont(size: 19, relativeTo: .caption2, weight: .bold, family: .system)
                         .foregroundColor(color(of: meaning))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)

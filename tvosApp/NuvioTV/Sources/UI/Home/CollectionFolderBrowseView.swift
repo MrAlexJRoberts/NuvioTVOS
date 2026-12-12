@@ -229,10 +229,10 @@ struct CollectionFolderBrowseView: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(heading)
-                    .font(.appFont(size: 42, weight: .bold))
+                    .nuvioFont(size: 42, relativeTo: .headline, weight: .bold)
                     .foregroundColor(.white)
                 Text(subtitleLine)
-                    .font(.appFont(size: 20, weight: .medium))
+                    .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium)
                     .foregroundColor(.white.opacity(0.55))
             }
             Spacer()
@@ -535,7 +535,7 @@ private struct CollectionFolderTabButton: View {
     var body: some View {
         Button(action: action) {
             Text(label)
-                .font(.system(size: 20, weight: .semibold))
+                .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                 .foregroundColor(textColor)
                 .padding(.horizontal, 22)
                 .frame(height: 48)
@@ -635,7 +635,7 @@ struct CollectionFolderResultCard: View {
                     ZStack {
                         Rectangle().fill(Color.white.opacity(0.07))
                         Image(systemName: meta.type == "series" ? "tv" : "film")
-                            .font(.system(size: 40))
+                            .nuvioFont(size: 40, relativeTo: .headline, weight: .regular, family: .system)
                             .foregroundColor(.white.opacity(0.25))
                     }
                 }
@@ -672,7 +672,7 @@ struct CollectionFolderResultCard: View {
                         MarqueeText(meta.name, size: 20, weight: .semibold,
                                     color: focused ? .white : .white.opacity(0.78), isActive: focused)
                         Text(subtitle)
-                            .font(.system(size: 16, weight: .medium))
+                            .nuvioFont(size: 16, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundColor(.white.opacity(0.45))
                             .lineLimit(1)
                     }

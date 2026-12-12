@@ -183,7 +183,7 @@ struct AmbientModeOverlay: View {
                     Text(slide.title)
                 }
             }
-            .font(.system(size: 48, weight: .bold))
+            .nuvioFont(size: 48, relativeTo: .title3, weight: .bold, family: .system)
             .foregroundColor(.white)
             .shadow(radius: 12)
             .padding(.leading, 90)

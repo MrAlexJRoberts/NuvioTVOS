@@ -123,7 +123,7 @@ struct PlayerWatchPartyPanel: View {
                 Text(service.membershipOutcomeUncertain
                      ? L10n.string("party_uncertain_outcome_message", fallback: "Check the room status before trying again.")
                      : L10n.string("party_panel_create_room_hint", fallback: "Create a room for this title. To join a room, use Watch Party in the sidebar."))
-                    .font(.system(size: 18, weight: .medium))
+                    .nuvioFont(size: 18, relativeTo: .caption2, weight: .medium, family: .system)
                     .foregroundStyle(.white.opacity(0.72))
                     .fixedSize(horizontal: false, vertical: true)
                 createRoomButton
@@ -185,17 +185,17 @@ struct PlayerWatchPartyPanel: View {
             HStack(spacing: 18) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(party.code)
-                        .font(.system(size: 32, weight: .bold, design: .rounded))
+                        .nuvioFont(size: 32, relativeTo: .callout, weight: .bold, family: .system, design: .rounded)
                         .tracking(2.5)
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                     Text(connectionText(room.connection))
-                        .font(.system(size: 16, weight: .medium))
+                        .nuvioFont(size: 16, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundStyle(.white.opacity(0.7))
                     if !party.media.title.isEmpty {
                         Text(party.media.title)
-                            .font(.system(size: 17, weight: .semibold))
+                            .nuvioFont(size: 17, relativeTo: .caption2, weight: .semibold, family: .system)
                             .foregroundStyle(.white.opacity(0.88))
                             .lineLimit(2)
                     }
@@ -238,25 +238,25 @@ struct PlayerWatchPartyPanel: View {
                                     memberAvatar(member)
                                     if canRemove {
                                         Image(systemName: "xmark.circle.fill")
-                                            .font(.system(size: 18, weight: .bold))
+                                            .nuvioFont(size: 18, relativeTo: .caption2, weight: .bold, family: .system)
                                             .foregroundStyle(isFocused ? Color.red : Color.white.opacity(0.78))
                                             .offset(x: 4, y: -3)
                                     }
                                 }
                                 Text(member.displayName)
-                                    .font(.system(size: 17, weight: .semibold))
+                                    .nuvioFont(size: 17, relativeTo: .caption2, weight: .semibold, family: .system)
                                     .foregroundStyle(isFocused ? .black : .white)
                                     .lineLimit(1)
                                     .frame(maxWidth: 112)
                                 Text(memberStatus(room.presence[member.id]?.status))
-                                    .font(.system(size: 14, weight: .medium))
+                                    .nuvioFont(size: 14, relativeTo: .caption2, weight: .medium, family: .system)
                                     .foregroundStyle(isFocused ? Color.black.opacity(0.65) : Color.white.opacity(0.65))
                                     .lineLimit(1)
                                 if isYou || isRoomHost {
                                     Text(isYou && isRoomHost
                                         ? L10n.string("party_badge_you_host", fallback: "You · Host")
                                         : (isYou ? L10n.string("party_badge_you", fallback: "You") : L10n.string("party_badge_host", fallback: "Host")))
-                                        .font(.system(size: 13, weight: .bold))
+                                        .nuvioFont(size: 13, relativeTo: .caption2, weight: .bold, family: .system)
                                         .foregroundStyle(isFocused ? Color.black.opacity(0.72) : Color.white.opacity(0.8))
                                         .lineLimit(1)
                                 }
@@ -283,7 +283,7 @@ struct PlayerWatchPartyPanel: View {
             .frame(height: 154, alignment: .top)
             if room.members.count > 3 {
                 Text(L10n.string("party_panel_browse_members_hint", fallback: "← / → to browse members"))
-                    .font(.system(size: 12, weight: .medium))
+                    .nuvioFont(size: 12, relativeTo: .caption2, weight: .medium, family: .system)
                     .foregroundStyle(.white.opacity(0.62))
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
@@ -385,7 +385,7 @@ struct PlayerWatchPartyPanel: View {
                     Text(party.hostOnly
                         ? L10n.string("party_panel_host_only_guest_desc", fallback: "Playback control is limited to the host.")
                         : L10n.string("party_panel_shared_guest_desc", fallback: "Playback control is shared with the room."))
-                        .font(.system(size: 16, weight: .medium))
+                        .nuvioFont(size: 16, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundStyle(.white.opacity(0.72))
                         .padding(.horizontal, 12)
                         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
@@ -547,13 +547,13 @@ struct PlayerWatchPartyPanel: View {
         VStack(alignment: .leading, spacing: 9) {
             HStack(alignment: .firstTextBaseline) {
                 Text(title)
-                    .font(.system(size: 15, weight: .heavy))
+                    .nuvioFont(size: 15, relativeTo: .caption2, weight: .heavy, family: .system)
                     .foregroundStyle(.white)
                     .tracking(1.2)
                 Spacer(minLength: 8)
                 if let trailingHeader {
                     Text(trailingHeader)
-                        .font(.system(size: 14, weight: .medium))
+                        .nuvioFont(size: 14, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundStyle(.white.opacity(0.65))
                         .lineLimit(1)
                 }
@@ -581,21 +581,21 @@ struct PlayerWatchPartyPanel: View {
     ) -> some View {
         HStack(spacing: 11) {
             Image(systemName: symbol)
-                .font(.system(size: 21, weight: .semibold))
+                .nuvioFont(size: 21, relativeTo: .caption2, weight: .semibold, family: .system)
                 .frame(width: 26)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.system(size: 16, weight: .semibold))
+                    .nuvioFont(size: 16, relativeTo: .caption2, weight: .semibold, family: .system)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Text(subtitle)
-                    .font(.system(size: 12, weight: .medium))
+                    .nuvioFont(size: 12, relativeTo: .caption2, weight: .medium, family: .system)
                     .lineLimit(1)
             }
             Spacer(minLength: 2)
             if let value {
                 Text(value)
-                    .font(.system(size: 13, weight: .bold))
+                    .nuvioFont(size: 13, relativeTo: .caption2, weight: .bold, family: .system)
                     .lineLimit(1)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 5)
@@ -616,7 +616,7 @@ struct PlayerWatchPartyPanel: View {
                     ProgressView()
                     Text(L10n.string("party_contacting_room", fallback: "Contacting room…"))
                 }
-                .font(.system(size: 14, weight: .medium))
+                .nuvioFont(size: 14, relativeTo: .caption2, weight: .medium, family: .system)
                 .foregroundStyle(.white.opacity(0.82))
             } else if let message {
                 statusText(message)
@@ -636,7 +636,7 @@ struct PlayerWatchPartyPanel: View {
 
     private func statusText(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 13, weight: .medium))
+            .nuvioFont(size: 13, relativeTo: .caption2, weight: .medium, family: .system)
             .foregroundStyle(.white.opacity(0.8))
             .lineLimit(2)
             .fixedSize(horizontal: false, vertical: true)
@@ -770,12 +770,12 @@ private struct WatchPartyStreamRiskSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             Label(L10n.string("party_share_stream_title", fallback: "Share your stream? · EXPERIMENTAL BETA"), systemImage: "exclamationmark.shield.fill")
-                .font(.system(size: 30, weight: .bold))
+                .nuvioFont(size: 30, relativeTo: .callout, weight: .bold, family: .system)
             Text(L10n.string("party_share_url_warning", fallback: "This shares your current playback URL and required HTTP headers with room members. The URL may contain Debrid tokens or other private access information. Guests may copy or reuse it. Stopping sharing cannot revoke a link already received, and your provider may restrict simultaneous use."))
-                .font(.system(size: 21))
+                .nuvioFont(size: 21, relativeTo: .caption2, weight: .regular, family: .system)
                 .fixedSize(horizontal: false, vertical: true)
             Text(L10n.string("party_share_trust_warning", fallback: "Only share with people you trust. The link is not end-to-end encrypted by this feature. Some sources may fail on another device."))
-                .font(.system(size: 18, weight: .medium))
+                .nuvioFont(size: 18, relativeTo: .caption2, weight: .medium, family: .system)
                 .foregroundStyle(.secondary)
             Toggle(L10n.string("party_share_stream_hide_warning", fallback: "Don't show this warning again"), isOn: $hideWarningNextTime)
             HStack(spacing: 20) {

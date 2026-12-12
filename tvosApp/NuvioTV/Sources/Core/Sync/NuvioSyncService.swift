@@ -268,6 +268,12 @@ final class NuvioSyncManager: ObservableObject {
     /// outside the view tree. Weak so the root owning it stays authoritative.
     @MainActor static private(set) weak var current: NuvioSyncManager?
 
+    /// Whether settings sync through a signed-in Nuvio account. The account is the
+    /// primary sync: iCloud then only keeps a copy and does not apply its own.
+    var isAccountSyncActive: Bool {
+        AuthConfig.isConfigured && authManager?.isAuthenticated == true
+    }
+
     func attach(authManager: AuthManager, profileViewModel: ProfileViewModel) {
         // Never attach the live app's sync manager to a signed-in account during
         // XCTest runs, where unit tests mutate UserDefaults / ProfileSettings on

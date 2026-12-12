@@ -20,7 +20,7 @@ struct RatingBadge: View {
         HStack(spacing: 4) {
             Image(systemName: "star.fill")
                 .foregroundColor(Color(red: 1.0, green: 0.72, blue: 0.0))
-                .font(.system(size: 14))
+                .nuvioFont(size: 14, relativeTo: .caption2, weight: .regular, family: .system)
 
             Text(String(format: "%.1f", rating))
                 .foregroundColor(Color(red: 1.0, green: 0.72, blue: 0.0))

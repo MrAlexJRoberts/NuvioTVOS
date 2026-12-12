@@ -3,11 +3,12 @@ import XCTest
 @testable import NuvioTV
 
 final class CatalogPlaceholderTests: XCTestCase {
+    /// The source catalog: the app ships it split per language (Languages/ in the bundle).
     private func catalog() throws -> [String: [String: String]] {
-        let url = try XCTUnwrap(
-            Bundle.main.url(forResource: "AppLanguageCatalog", withExtension: "json")
-                ?? Bundle.main.url(forResource: "AppLanguageCatalog", withExtension: "json", subdirectory: "Resources")
-        )
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("NuvioTV/Resources/AppLanguageCatalog.json")
         return try JSONDecoder().decode([String: [String: String]].self, from: Data(contentsOf: url))
     }
 

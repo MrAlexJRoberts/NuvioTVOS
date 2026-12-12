@@ -206,7 +206,7 @@ struct PlayerSubtitleOverlay: View {
                                     ProgressView()
                                         .controlSize(.mini)
                                 }
-                                .font(.system(size: 13, weight: .bold))
+                                .nuvioFont(size: 13, relativeTo: .caption2, weight: .bold, family: .system)
                                 .foregroundStyle(.white.opacity(0.72))
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
@@ -500,7 +500,7 @@ struct MPVSubtitleOverlay: View {
                             Text("AI")
                             ProgressView().controlSize(.mini)
                         }
-                        .font(.system(size: 13, weight: .bold))
+                        .nuvioFont(size: 13, relativeTo: .caption2, weight: .bold, family: .system)
                         .foregroundStyle(.white.opacity(0.72))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)

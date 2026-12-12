@@ -426,7 +426,7 @@ struct PlayerLoadingOverlay: View {
                 if showLoadingStatus && !message.isEmpty {
                     VStack(spacing: 12) {
                         Text(message)
-                            .font(.system(size: 22, weight: .medium))
+                            .nuvioFont(size: 22, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundColor(Color.white.opacity(0.85))
                             .shadow(color: .black.opacity(0.6), radius: 8, y: 2)
 
@@ -435,9 +435,9 @@ struct PlayerLoadingOverlay: View {
                                 let elapsed = max(0, timeline.date.timeIntervalSince(effectiveStartTime))
                                 HStack(spacing: 6) {
                                     Image(systemName: "timer")
-                                        .font(.system(size: 14, weight: .semibold))
+                                        .nuvioFont(size: 14, relativeTo: .caption2, weight: .semibold, family: .system)
                                     Text(Self.formattedElapsedTime(elapsed))
-                                        .font(.system(size: 16, weight: .semibold, design: .monospaced))
+                                        .nuvioFont(size: 16, relativeTo: .caption2, weight: .semibold, family: .system, design: .monospaced)
                                 }
                                 .foregroundColor(Color.white.opacity(0.75))
                                 .padding(.horizontal, 14)
@@ -462,35 +462,35 @@ struct PlayerLoadingOverlay: View {
                         HStack(spacing: 12) {
                             HStack(spacing: 5) {
                                 Image(systemName: "arrow.down.circle.fill")
-                                    .font(.system(size: 13))
+                                    .nuvioFont(size: 13, relativeTo: .caption2, weight: .regular, family: .system)
                                     .foregroundColor(.green)
                                 Text(stats.downloadRateFormatted)
-                                    .font(.system(size: 14, weight: .semibold, design: .monospaced))
+                                    .nuvioFont(size: 14, relativeTo: .caption2, weight: .semibold, family: .system, design: .monospaced)
                             }
 
                             Text("•")
-                                .font(.system(size: 11))
+                                .nuvioFont(size: 11, relativeTo: .caption2, weight: .regular, family: .system)
                                 .foregroundColor(.white.opacity(0.4))
 
                             HStack(spacing: 4) {
                                 Text("\(stats.connectedSeeds)")
-                                    .font(.system(size: 14, weight: .bold, design: .monospaced))
+                                    .nuvioFont(size: 14, relativeTo: .caption2, weight: .bold, family: .system, design: .monospaced)
                                     .foregroundColor(.green)
                                 Text(L10n.string("player_torrent_seeds", fallback: "seeds"))
-                                    .font(.system(size: 12, weight: .medium))
+                                    .nuvioFont(size: 12, relativeTo: .caption2, weight: .medium, family: .system)
                                     .foregroundColor(.white.opacity(0.7))
                             }
 
                             Text("•")
-                                .font(.system(size: 11))
+                                .nuvioFont(size: 11, relativeTo: .caption2, weight: .regular, family: .system)
                                 .foregroundColor(.white.opacity(0.4))
 
                             HStack(spacing: 4) {
                                 Text("\(stats.connectedPeers)")
-                                    .font(.system(size: 14, weight: .bold, design: .monospaced))
+                                    .nuvioFont(size: 14, relativeTo: .caption2, weight: .bold, family: .system, design: .monospaced)
                                     .foregroundColor(.blue)
                                 Text(L10n.string("player_torrent_peers", fallback: "peers"))
-                                    .font(.system(size: 12, weight: .medium))
+                                    .nuvioFont(size: 12, relativeTo: .caption2, weight: .medium, family: .system)
                                     .foregroundColor(.white.opacity(0.7))
                             }
                         }
@@ -509,7 +509,7 @@ struct PlayerLoadingOverlay: View {
 
                         if let stage = torrentManager.startupStage, !stage.isEmpty {
                             Text(stage)
-                                .font(.system(size: 14, weight: .medium, design: .monospaced))
+                                .nuvioFont(size: 14, relativeTo: .caption2, weight: .medium, family: .system, design: .monospaced)
                                 .foregroundColor(.white.opacity(0.65))
                                 .shadow(color: .black.opacity(0.6), radius: 4, y: 1)
                         }
@@ -521,44 +521,44 @@ struct PlayerLoadingOverlay: View {
                     HStack(spacing: 12) {
                         HStack(spacing: 5) {
                             Image(systemName: "arrow.down.circle.fill")
-                                .font(.system(size: 13))
+                                .nuvioFont(size: 13, relativeTo: .caption2, weight: .regular, family: .system)
                                 .foregroundColor(.green)
                             Text(stats.downloadRateFormatted)
-                                .font(.system(size: 14, weight: .semibold, design: .monospaced))
+                                .nuvioFont(size: 14, relativeTo: .caption2, weight: .semibold, family: .system, design: .monospaced)
                         }
 
                         Text("•")
-                            .font(.system(size: 11))
+                            .nuvioFont(size: 11, relativeTo: .caption2, weight: .regular, family: .system)
                             .foregroundColor(.white.opacity(0.4))
 
                         HStack(spacing: 4) {
                             Text(stats.connectionsText)
-                                .font(.system(size: 14, weight: .bold, design: .monospaced))
+                                .nuvioFont(size: 14, relativeTo: .caption2, weight: .bold, family: .system, design: .monospaced)
                                 .foregroundColor(.green)
                             Text(L10n.string("player_usenet_connections", fallback: "connections"))
-                                .font(.system(size: 12, weight: .medium))
+                                .nuvioFont(size: 12, relativeTo: .caption2, weight: .medium, family: .system)
                                 .foregroundColor(.white.opacity(0.7))
                         }
 
                         Text("•")
-                            .font(.system(size: 11))
+                            .nuvioFont(size: 11, relativeTo: .caption2, weight: .regular, family: .system)
                             .foregroundColor(.white.opacity(0.4))
 
                         HStack(spacing: 4) {
                             Text(stats.bufferedFormatted)
-                                .font(.system(size: 14, weight: .bold, design: .monospaced))
+                                .nuvioFont(size: 14, relativeTo: .caption2, weight: .bold, family: .system, design: .monospaced)
                                 .foregroundColor(.blue)
                             Text(L10n.string("player_usenet_buffered", fallback: "buffered"))
-                                .font(.system(size: 12, weight: .medium))
+                                .nuvioFont(size: 12, relativeTo: .caption2, weight: .medium, family: .system)
                                 .foregroundColor(.white.opacity(0.7))
                         }
 
                         if stats.missingArticles > 0 {
                             Text("•")
-                                .font(.system(size: 11))
+                                .nuvioFont(size: 11, relativeTo: .caption2, weight: .regular, family: .system)
                                 .foregroundColor(.white.opacity(0.4))
                             Text(L10n.format("player_usenet_missing", fallback: "%d missing", stats.missingArticles))
-                                .font(.system(size: 12, weight: .semibold))
+                                .nuvioFont(size: 12, relativeTo: .caption2, weight: .semibold, family: .system)
                                 .foregroundColor(.orange)
                         }
                     }
@@ -623,7 +623,7 @@ struct PlayerLoadingOverlay: View {
     private var fallbackTitleView: some View {
         if let title, !title.isEmpty {
             Text(title)
-                .font(.system(size: 44, weight: .bold))
+                .nuvioFont(size: 44, relativeTo: .title3, weight: .bold, family: .system)
                 .foregroundColor(.white)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)

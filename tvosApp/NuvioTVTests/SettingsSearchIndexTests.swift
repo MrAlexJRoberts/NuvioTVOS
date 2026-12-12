@@ -92,7 +92,8 @@ final class SettingsSearchIndexTests: XCTestCase {
     func testTheRealListFindsASettingByItsEnglishName() throws {
         let results = SettingsSearchEngine.results(for: "ass ssa", in: try bundledIndex())
         XCTAssertEqual(results.first?.entry.titleText, "ASS/SSA Override")
-        XCTAssertEqual(results.first?.entry.settingsCategory, .playback)
+        // In Subtitles & Languages since Settings has ten categories.
+        XCTAssertEqual(results.first?.entry.settingsCategory, .subtitles)
     }
 
     // MARK: Matching

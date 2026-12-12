@@ -80,7 +80,7 @@ struct SceneDetailView: View {
                     if let detail {
                         if personRails.isEmpty {
                             Text(L10n.format("details_no_titles_found_for_person", fallback: "No movies or series found for %@", detail.name))
-                                .font(.system(size: 30, weight: .medium))
+                                .nuvioFont(size: 30, relativeTo: .callout, weight: .medium, family: .system)
                                 .foregroundColor(.white.opacity(0.7))
                                 .frame(maxWidth: .infinity, minHeight: 260)
                         } else {
@@ -121,11 +121,11 @@ struct SceneDetailView: View {
         HStack(alignment: .bottom, spacing: 50) {
             VStack(alignment: .leading, spacing: 12) {
                 Text(categoryLabel(actor: actor))
-                    .font(.system(size: 32, weight: .medium))
+                    .nuvioFont(size: 32, relativeTo: .callout, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.72))
                 
                 Text(detail?.name ?? actor.name)
-                    .font(.system(size: 64, weight: .bold))
+                    .nuvioFont(size: 64, relativeTo: .title2, weight: .bold, family: .system)
                     .foregroundColor(.white)
                     .lineLimit(2)
                 
@@ -136,14 +136,14 @@ struct SceneDetailView: View {
                 
                 if !metaParts.isEmpty {
                     Text(metaParts.joined(separator: " • "))
-                        .font(.system(size: 26, weight: .regular))
+                        .nuvioFont(size: 26, relativeTo: .caption1, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.68))
                         .lineLimit(2)
                 }
                 
                 if let bio = detail?.biography, !bio.isEmpty {
                     Text(bio)
-                        .font(.system(size: 20, weight: .regular))
+                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.82))
                         .lineSpacing(4)
                         .lineLimit(4)
@@ -281,22 +281,22 @@ struct SceneDetailView: View {
             
             VStack(alignment: .leading, spacing: 10) {
                 Text(song.title)
-                    .font(.system(size: 34, weight: .bold))
+                    .nuvioFont(size: 34, relativeTo: .headline, weight: .bold, family: .system)
                     .foregroundColor(.white)
                 
                 Text(song.artist)
-                    .font(.system(size: 24, weight: .medium))
+                    .nuvioFont(size: 24, relativeTo: .caption1, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.75))
                 
                 if let desc = song.sceneDescription, !desc.isEmpty {
                     Text(desc)
-                        .font(.system(size: 19, weight: .regular))
+                        .nuvioFont(size: 19, relativeTo: .caption2, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.85))
                         .lineLimit(3)
                         .padding(.top, 2)
                 } else if let genre = song.genres.first {
                     Text(genre)
-                        .font(.system(size: 19, weight: .medium))
+                        .nuvioFont(size: 19, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.6))
                 }
                 
@@ -311,7 +311,7 @@ struct SceneDetailView: View {
                                 Image(systemName: "applelogo")
                                 Text(L10n.string("scene_open_in_music", fallback: "Open in Music"))
                             }
-                            .font(.system(size: 20, weight: .semibold))
+                            .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                             .padding(.horizontal, 20)
                             .padding(.vertical, 12)
                         }
@@ -322,7 +322,7 @@ struct SceneDetailView: View {
                     
                     Button(action: onDismiss) {
                         Text(L10n.string("tvos_common_done", fallback: "Done"))
-                            .font(.system(size: 20, weight: .semibold))
+                            .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                             .frame(minWidth: 140)
                             .padding(.vertical, 12)
                     }

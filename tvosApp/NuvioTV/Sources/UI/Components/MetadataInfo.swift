@@ -85,7 +85,7 @@ struct TvMetadataInfo: View {
         VStack(alignment: .leading, spacing: 24) {
             // Title with larger typography for TV
             Text(meta.name)
-                .font(.system(size: 48, weight: .bold))
+                .nuvioFont(size: 48, relativeTo: .title3, weight: .bold, family: .system)
                 .foregroundColor(.primary)
 
             // Info row with larger spacing for TV

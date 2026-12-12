@@ -315,12 +315,12 @@ struct ScenePanelView: View {
     private var noAvailableSectionsState: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text(L10n.string("tvos_settings_no_insight_sections_available", fallback: "No InSight sections are available for this playback"))
-                .font(.system(size: 24, weight: .semibold))
+                .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
                 .foregroundColor(.white.opacity(0.84))
 
             Button(action: onDismiss) {
                 Text(L10n.string("action_close", fallback: "Close InSight"))
-                    .font(.system(size: 20, weight: .semibold))
+                    .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                     .foregroundColor(focusedEmptyClose ? .black : .white)
                     .padding(.horizontal, 28)
                     .frame(height: 56)
@@ -478,24 +478,24 @@ struct ScenePanelView: View {
                     .scaleEffect(1.2)
                     .padding(.bottom, 6)
                 Text(viewModel.isAnime ? "Loading cast…" : "Scanning scene…")
-                    .font(.system(size: 16, weight: .medium))
+                    .nuvioFont(size: 16, relativeTo: .caption2, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.7))
             case .unavailable(let reason):
                 Image(systemName: "person.crop.circle.badge.questionmark")
-                    .font(.system(size: 38))
+                    .nuvioFont(size: 38, relativeTo: .headline, weight: .regular, family: .system)
                     .foregroundColor(.white.opacity(0.35))
                     .padding(.bottom, 4)
                 Text(reason.isEmpty ? (viewModel.isAnime ? "No cast available" : "No actors in this shot") : reason)
-                    .font(.system(size: 15, weight: .medium))
+                    .nuvioFont(size: 15, relativeTo: .caption2, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.6))
                     .multilineTextAlignment(.center)
             default:
                 Image(systemName: "person.crop.circle.badge.questionmark")
-                    .font(.system(size: 38))
+                    .nuvioFont(size: 38, relativeTo: .headline, weight: .regular, family: .system)
                     .foregroundColor(.white.opacity(0.35))
                     .padding(.bottom, 4)
                 Text(viewModel.isAnime ? "No cast for this episode" : "No actors in this shot")
-                    .font(.system(size: 15, weight: .medium))
+                    .nuvioFont(size: 15, relativeTo: .caption2, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.6))
                     .multilineTextAlignment(.center)
             }
@@ -573,7 +573,7 @@ struct ScenePanelView: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.system(size: 15, weight: .heavy))
+                .nuvioFont(size: 15, relativeTo: .caption2, weight: .heavy, family: .system)
                 .foregroundColor(.white)
                 .tracking(1.2)
             
@@ -608,7 +608,7 @@ struct ScenePanelView: View {
                 SpeedSparkline(samples: samples, peak: peak)
                     .frame(height: 64)
                 Text(String(format: "peak %.1f Mbit/s", peak))
-                    .font(.system(size: 13, weight: .medium))
+                    .nuvioFont(size: 13, relativeTo: .caption2, weight: .medium, family: .system)
                     .foregroundColor(Color.white.opacity(0.65))
             }
         }
@@ -617,7 +617,7 @@ struct ScenePanelView: View {
     private func infoRow(label: String, value: String, lineLimit: Int = 1) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 14) {
             Text(label)
-                .font(.system(size: 15, weight: .regular))
+                .nuvioFont(size: 15, relativeTo: .caption2, weight: .regular, family: .system)
                 .foregroundColor(Color.white.opacity(0.65))
                 .lineLimit(1)
                 .frame(minWidth: 90, alignment: .leading)
@@ -625,7 +625,7 @@ struct ScenePanelView: View {
             Spacer(minLength: 12)
             
             Text(value)
-                .font(.system(size: 15, weight: .semibold))
+                .nuvioFont(size: 15, relativeTo: .caption2, weight: .semibold, family: .system)
                 .foregroundColor(.white)
                 .lineLimit(lineLimit)
                 .truncationMode(.tail)
@@ -668,22 +668,22 @@ struct ScenePanelView: View {
                         
                         VStack(alignment: .leading, spacing: 8) {
                             Text(L10n.string("scene_up_next", fallback: "Up Next"))
-                                .font(.system(size: 14, weight: .bold))
+                                .nuvioFont(size: 14, relativeTo: .caption2, weight: .bold, family: .system)
                                 .foregroundColor(isNextFocused ? Color(red: 0.0, green: 0.45, blue: 0.85) : Color(red: 0.10, green: 0.68, blue: 1.0))
                                 .textCase(.uppercase)
                             
                             Text("S\(next.season) · E\(next.episode): \(next.title)")
-                                .font(.system(size: 24, weight: .bold))
+                                .nuvioFont(size: 24, relativeTo: .caption1, weight: .bold, family: .system)
                                 .foregroundColor(isNextFocused ? .black : .white)
                                 .lineLimit(1)
                             
                             if !isPlayable {
                                 Text(airDateText)
-                                    .font(.system(size: 16, weight: .medium))
+                                    .nuvioFont(size: 16, relativeTo: .caption2, weight: .medium, family: .system)
                                     .foregroundColor(isNextFocused ? Color.black.opacity(0.7) : Color.white.opacity(0.7))
                             } else if let overview = next.overview, !overview.isEmpty {
                                 Text(overview)
-                                    .font(.system(size: 16, weight: .regular))
+                                    .nuvioFont(size: 16, relativeTo: .caption2, weight: .regular, family: .system)
                                     .foregroundColor(isNextFocused ? Color.black.opacity(0.7) : Color.white.opacity(0.7))
                                     .lineLimit(2)
                             }
@@ -694,12 +694,12 @@ struct ScenePanelView: View {
                                         .progressViewStyle(CircularProgressViewStyle(tint: isNextFocused && isPlayable ? .black : .white))
                                         .scaleEffect(0.8)
                                     Text(L10n.string("player_starting", fallback: "Starting…"))
-                                        .font(.system(size: 16, weight: .semibold))
+                                        .nuvioFont(size: 16, relativeTo: .caption2, weight: .semibold, family: .system)
                                 } else {
                                     Image(systemName: isPlayable ? "play.fill" : "calendar")
-                                        .font(.system(size: 14))
+                                        .nuvioFont(size: 14, relativeTo: .caption2, weight: .regular, family: .system)
                                     Text(isPlayable ? L10n.string("tvos_play_next_episode", fallback: "Play Next Episode") : L10n.string("player_not_yet", fallback: "Not Yet"))
-                                        .font(.system(size: 16, weight: .semibold))
+                                        .nuvioFont(size: 16, relativeTo: .caption2, weight: .semibold, family: .system)
                                 }
                             }
                             .foregroundColor(isNextFocused && isPlayable ? .black : .white)
@@ -734,7 +734,7 @@ struct ScenePanelView: View {
                 .padding(.top, 16)
             } else {
                 Text(L10n.string("scene_no_upcoming_episode", fallback: "No upcoming episode"))
-                    .font(.system(size: 20, weight: .medium))
+                    .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.6))
                     .padding(.horizontal, 60)
                     .padding(.top, 24)

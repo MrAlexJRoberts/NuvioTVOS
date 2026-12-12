@@ -58,32 +58,32 @@ struct SceneSongCard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 8) {
                         Image(systemName: "music.note")
-                            .font(.system(size: 15, weight: .bold))
+                            .nuvioFont(size: 15, relativeTo: .caption2, weight: .bold, family: .system)
                             .foregroundColor(isCardFocused ? Color(red: 0.0, green: 0.45, blue: 0.85) : .blue)
                         Text("Music")
-                            .font(.system(size: 13, weight: .semibold))
+                            .nuvioFont(size: 13, relativeTo: .caption2, weight: .semibold, family: .system)
                             .foregroundColor(isCardFocused ? Color.black.opacity(0.6) : Color.white.opacity(0.6))
                             .textCase(.uppercase)
                     }
                     
                     Text(song.title)
-                        .font(.system(size: 21, weight: .bold))
+                        .nuvioFont(size: 21, relativeTo: .caption2, weight: .bold, family: .system)
                         .foregroundColor(isCardFocused ? .black : .white.opacity(0.95))
                         .lineLimit(2)
                     
                     Text(song.artist)
-                        .font(.system(size: 17, weight: .medium))
+                        .nuvioFont(size: 17, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(isCardFocused ? Color.black.opacity(0.75) : Color.white.opacity(0.75))
                         .lineLimit(1)
                     
                     if let desc = song.sceneDescription, !desc.isEmpty {
                         Text(desc)
-                            .font(.system(size: 13, weight: .regular))
+                            .nuvioFont(size: 13, relativeTo: .caption2, weight: .regular, family: .system)
                             .foregroundColor(isCardFocused ? Color.black.opacity(0.65) : Color.white.opacity(0.65))
                             .lineLimit(1)
                     } else if let genre = song.genres.first, !genre.isEmpty {
                         Text(genre)
-                            .font(.system(size: 14, weight: .medium))
+                            .nuvioFont(size: 14, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundColor(isCardFocused ? Color.black.opacity(0.55) : Color.white.opacity(0.5))
                             .lineLimit(1)
                     }

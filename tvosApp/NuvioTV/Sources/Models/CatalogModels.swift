@@ -14036,6 +14036,10 @@ enum ProfileSettings {
         // watch-state stores have been scoped, because it inspects this
         // profile's Trakt/Simkl credentials.
         TraktSettingsStore.migrateWatchProgressSourceIfNeeded(in: suite)
+        // Numbered settings migrations (SettingsMigrations.swift): the profile's own
+        // settings, and the shared ones.
+        SettingsMigrator.migrate(suite)
+        SettingsMigrator.migrate(.standard)
     }
 
     static func clearActiveProfile() {

@@ -16,13 +16,17 @@ enum AppFocusOutline {
     static let emphasizedWidth: CGFloat = 6
 }
 
+/// The ten Settings pages, in sidebar order. `rawValue` is the stable identity the
+/// search list uses; titles are localized.
 enum SettingsCategory: String, CaseIterable, Identifiable {
     case account = "Account & Profiles"
+    case sync = "Sync"
     case appearance = "Appearance"
     case layout = "Layout & Discovery"
-    case integrations = "Integrations"
     case playback = "Playback"
-    case subtitles = "Subtitle Style"
+    case pictureSound = "Picture & Sound"
+    case subtitles = "Subtitles & Languages"
+    case integrations = "Integrations"
     case advanced = "Advanced"
     case about = "About"
 
@@ -33,6 +37,8 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         switch self {
         case .account:
             return L10n.string("settings_account", fallback: "Account")
+        case .sync:
+            return L10n.string("tvos_settings_sync_title", fallback: "Sync")
         case .appearance:
             return L10n.string("appearance_title", fallback: "Appearance")
         case .layout:
@@ -41,8 +47,10 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
             return L10n.string("settings_integration", fallback: "Integrations")
         case .playback:
             return L10n.string("settings_playback", fallback: "Playback")
+        case .pictureSound:
+            return L10n.string("tvos_settings_category_picture_sound", fallback: "Picture & Sound")
         case .subtitles:
-            return L10n.string("tvos_settings_subtitle_style", fallback: "Subtitle Style")
+            return L10n.string("tvos_settings_category_subtitles_languages", fallback: "Subtitles & Languages")
         case .advanced:
             return L10n.string("settings_advanced", fallback: "Advanced")
         case .about:
@@ -56,6 +64,11 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
             return L10n.string(
                 "settings_account_subtitle",
                 fallback: "Account and sync status"
+            )
+        case .sync:
+            return L10n.string(
+                "tvos_settings_sync_subtitle",
+                fallback: "Keep this profile's settings the same on every Apple TV"
             )
         case .appearance:
             return L10n.string(
@@ -74,13 +87,18 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
             )
         case .playback:
             return L10n.string(
-                "settings_playback_subtitle",
-                fallback: "Player, subtitles, and auto-play"
+                "settings_playback_subtitle_v2",
+                fallback: "Player, sources, skipping and auto-play"
+            )
+        case .pictureSound:
+            return L10n.string(
+                "tvos_settings_category_picture_sound_subtitle",
+                fallback: "Frame rate, HDR, Dolby Vision, audio and upscaling for this Apple TV"
             )
         case .subtitles:
             return L10n.string(
-                "tvos_settings_subtitle_style_subtitle",
-                fallback: "How subtitles look on every video you watch"
+                "tvos_settings_category_subtitles_languages_subtitle",
+                fallback: "Audio and subtitle languages, timing and style"
             )
         case .advanced:
             return L10n.string(
@@ -98,10 +116,12 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     var iconName: String {
         switch self {
         case .account: return "person.crop.circle"
+        case .sync: return "arrow.triangle.2.circlepath"
         case .appearance: return "paintpalette"
         case .layout: return "rectangle.grid.2x2"
         case .integrations: return "link"
         case .playback: return "play.circle"
+        case .pictureSound: return "tv.and.hifispeaker.fill"
         case .subtitles: return "captions.bubble"
         case .advanced: return "wrench.and.screwdriver"
         case .about: return "info.circle"
@@ -138,9 +158,9 @@ enum SettingsPageGroup: String, CaseIterable, Identifiable {
 
     var categories: [SettingsCategory] {
         switch self {
-        case .you: return [.account]
+        case .you: return [.account, .sync]
         case .look: return [.appearance, .layout]
-        case .media: return [.playback, .subtitles]
+        case .media: return [.playback, .pictureSound, .subtitles]
         case .services: return [.integrations]
         case .system: return [.advanced, .about]
         }
@@ -162,6 +182,8 @@ enum SettingsKey {
     static let theme = "nuvio.tv.settings.appearance.theme"
     static let bodyColor = "nuvio.tv.settings.appearance.bodyColor"
     static let font = "nuvio.tv.settings.appearance.font"
+    /// Text Size: a `TextSizePreference` raw value ("automatic" by default). Profile-scoped, synced.
+    static let textSize = "nuvio.tv.settings.appearance.textSize"
     static let language = "nuvio.tv.settings.appearance.language"
     static let amoled = "nuvio.tv.settings.appearance.amoled"
     static let amoledSurfaces = "nuvio.tv.settings.appearance.amoledSurfaces"
@@ -560,11 +582,11 @@ enum SettingsKey {
     static let all = [
         profileName, profilePinEnabled, profileAutoSelectLast, profileRequireSelectionAfterBackground,
         accountSyncWatchState,
-        theme, bodyColor, font, language, amoled, amoledSurfaces, reduceMotion,
+        theme, bodyColor, font, textSize, language, amoled, amoledSurfaces, reduceMotion, ambientMode,
         homeLayout, sidebarClockFormat, gridRows, gridItemsPerRow, catalogAutoRefreshInterval, homeCatalogShowType, followAddonCatalogOrder, heroEnabled, heroCatalogs, fullscreenHeroBackdrop, homeHeroRatingSource, homeHeroRatingsEnabled, posterLabels, continueWatchingLabels, catalogAddonNames, landscapePosters, customPosterURLPattern, customPosterEnabledScreens, discoverLocation,
         searchStyle, preferAddonArtworkInSearch,
         continueWatchingVisible, continueWatchingLandscape, continueWatchingSort, upNextFromFurthestEpisode, showUnairedNextUp, continueWatchingEpisodeRatings, continueWatchingBlurNextUp,
-        showCalendarTab, showSurpriseMeTab, surpriseMeUseTMDB, surpriseMeUseTrackers, surpriseMeContent, surpriseMeAIProvider, surpriseMeAIModel, aiCatalogMovies, aiCatalogSeries, aiCatalogAnimeMovies, aiCatalogAnimeSeries, showWatchPartyTab, useTopNavigation, homeCalendarToday, calendarFilter, calendarHideSpoilers, calendarCheckAvailability, calendarTvmazeTimes, calendarAniList, calendarAniListPlanning,
+        showCalendarTab, showSurpriseMeTab, surpriseMeUseTMDB, surpriseMeUseTrackers, surpriseMeContent, surpriseMeAIProvider, surpriseMeAIModel, aiCatalogMovies, aiCatalogSeries, aiCatalogAnimeMovies, aiCatalogAnimeSeries, showWatchPartyTab, partyChatToastsEnabled, useTopNavigation, homeCalendarToday, calendarFilter, calendarHideSpoilers, calendarCheckAvailability, calendarTvmazeTimes, calendarAniList, calendarAniListPlanning,
         cardCornerRadius, cardSize, liquidGlassCards,
         hideUnreleased, showFullDates, detailsActionsBelowInfo, detailsFocusedButtonTitle, detailsShowPoster, detailsShowParentalGuide,
         detailsSectionOrder, detailsSectionDisabled,
@@ -606,7 +628,7 @@ enum SettingsKey {
         playerEngine, trueHDSpatialAudio, trueHDSpatialAudioLayout, preferDualLayerDolbyVision, dualLayerRoute, foldsDolbyVisionFEL, profile7HDR10BaseLayer, dolbyVisionOnHDR10Mode, softwarePathHardwareDecode, preferHDR10Plus, lowResUpscaling, upscaleScaler, hdr10ToneMapTargetPeakNits, losslessAudioBridge, preserveSubwooferBassInStereo, loudnessNormalizer, loudnessTargetPreset, binauralAudio, trickplayServer, externalPlayer, smartStreamSelection, reuseLastLink, reuseLastLinkCacheHours, rememberLastSourceFocus, smartStreamUseTopResult, smartStreamQuality, smartSubtitleMatching,
         backgroundStreamPreFetch,
         cachedOnlyStreams, preferHardwareDecodedStreams, preferAV1Sources, preserveAddonStreamOrder, streamSortOption, streamBadgeRules, showFileSizeBadges, showAddonLogo, streamNuvioBadges, streamBadgePlacement,
-        streamListTextScale, streamListCardSize, streamListWidth, streamListNameLines, streamListDescriptionLines, streamListEpisodeHeader, streamListExpandFocused, streamListHideFileSize,
+        recommendedStreamSort, streamListTextScale, streamListCardSize, streamListWidth, streamListNameLines, streamListDescriptionLines, streamListEpisodeHeader, streamListExpandFocused, streamListHideFileSize,
         streamListHideAddonName, streamListHideTitle, streamListHideDescription, streamListSymbolIcons,
         streamListTitleSize, streamListTitleWeight, streamListDetailSize, streamListBadgeSize, streamListBadgeSpacing, streamListLogoSize, streamListSpacing, streamListHeight,
         autoPlayNext, autoPlayNextCountdown, autoSkipIntro, autoSkipRecap, autoSkipOutro, autoSkipMovieCredits, streamAutoPlayPreferBingeGroup, streamAutoPlayReuseBingeGroup, postPlayRecommendationsEnabled, trailersEnabled, backgroundTrailersEnabled, trailerPreviewSound, trailerSound, trailerDelay, trailerSource, trailerLanguage,
@@ -627,1134 +649,7 @@ enum SettingsKey {
 
 // MARK: - Subtitle styling (applied to every MPV playback session)
 
-/// Typeface options available for subtitle rendering.
-enum SubtitleFontOption: String, CaseIterable, Identifiable {
-    case system = "System"
-    case rounded = "Rounded"
-    case serif = "Serif"
-    case monospaced = "Monospaced"
-    case trebuchetMS = "Trebuchet MS"
-    case helveticaNeue = "Helvetica Neue"
-    case futura = "Futura"
-    case avenirNext = "Avenir Next"
-    case georgia = "Georgia"
-    case menlo = "Menlo"
-    case courierNew = "Courier New"
-
-    var id: String { rawValue }
-
-    var displayName: String {
-        switch self {
-        case .system: return "System"
-        case .rounded: return "Rounded"
-        case .serif: return "Serif"
-        case .monospaced: return "Monospace"
-        case .trebuchetMS: return "Trebuchet MS"
-        case .helveticaNeue: return "Helvetica Neue"
-        case .futura: return "Futura"
-        case .avenirNext: return "Avenir Next"
-        case .georgia: return "Georgia"
-        case .menlo: return "Menlo"
-        case .courierNew: return "Courier New"
-        }
-    }
-
-    var mpvFontName: String {
-        switch self {
-        case .system: return ""
-        case .rounded: return "Arial Rounded MT Bold"
-        case .serif: return "Times New Roman"
-        case .monospaced: return "Courier"
-        default: return rawValue
-        }
-    }
-}
-
-/// Screen placement options for subtitles.
-enum SubtitleVerticalPosition: String, CaseIterable, Identifiable {
-    case bottom = "Bottom"
-    case top = "Top"
-
-    var id: String { rawValue }
-}
-
-enum SubtitleStyleKey {
-    static let fontName = "nuvio.tv.settings.subtitleStyle.fontName"
-    static let textSize = "nuvio.tv.settings.subtitleStyle.textSize"
-    static let bold = "nuvio.tv.settings.subtitleStyle.bold"
-    static let verticalAlignment = "nuvio.tv.settings.subtitleStyle.verticalAlignment"
-    static let bottomOffset = "nuvio.tv.settings.subtitleStyle.bottomOffset"
-    static let horizontalMargin = "nuvio.tv.settings.subtitleStyle.horizontalMargin"
-    static let letterSpacing = "nuvio.tv.settings.subtitleStyle.letterSpacing"
-    static let textColor = "nuvio.tv.settings.subtitleStyle.textColor"
-    static let textOpacity = "nuvio.tv.settings.subtitleStyle.textOpacity"
-    static let outlineEnabled = "nuvio.tv.settings.subtitleStyle.outlineEnabled"
-    static let outlineColor = "nuvio.tv.settings.subtitleStyle.outlineColor"
-    static let outlineWidth = "nuvio.tv.settings.subtitleStyle.outlineWidth"
-    static let backgroundEnabled = "nuvio.tv.settings.subtitleStyle.backgroundEnabled"
-    static let backgroundColor = "nuvio.tv.settings.subtitleStyle.backgroundColor"
-    static let backgroundOpacity = "nuvio.tv.settings.subtitleStyle.backgroundOpacity"
-    static let selectedPresetID = "nuvio.tv.settings.subtitleStyle.selectedPresetID"
-    static let customPresets = "nuvio.tv.settings.subtitleStyle.customPresets"
-
-    static let all = [
-        fontName, textSize, bold, verticalAlignment, bottomOffset, horizontalMargin, letterSpacing,
-        textColor, textOpacity, outlineEnabled, outlineColor, outlineWidth,
-        backgroundEnabled, backgroundColor, backgroundOpacity, selectedPresetID, customPresets
-    ]
-}
-
-enum SubtitleStyleDefaults {
-    static let fontName = SubtitleFontOption.system.rawValue
-    static let textSize = 100        // percent, 5...220
-    static let bold = false
-    static let verticalAlignment = SubtitleVerticalPosition.bottom.rawValue
-    static let bottomOffset = 20     // Positive raises bottom-aligned captions; negative lowers them.
-    // Cancel the base 22-point margin at the minimum without moving text offscreen.
-    static let bottomOffsetRange = -22...160
-    static let horizontalMargin = 25 // 0...200, left+right inset (mpv default is 25)
-    static let letterSpacing = 0     // -8...40, negative squeezes, positive opens the text
-    static let textColor = "#FFFFFF"
-    static let textOpacity = 100     // percent, 20...100
-    static let outlineEnabled = true
-    static let outlineColor = "#000000"
-    static let outlineWidth = 2      // 1...8 pt
-    static let backgroundEnabled = false
-    static let backgroundColor = "#000000"
-    static let backgroundOpacity = 65
-}
-
-/// Curated swatch palette shared by the text-color and outline-color pickers.
-enum SubtitlePalette {
-    static let colors: [String] = [
-        "#FFFFFF", "#F2C94C", "#56CCF2", "#EB5757", "#6FCF97",
-        "#9B51E0", "#F2994A", "#27AE60", "#2F80ED", "#000000"
-    ]
-}
-
-/// Snapshot of the persisted subtitle appearance. Read by the player to style
-/// every libmpv session and by the settings live preview. Defaults mirror
-/// `SubtitleStyleDefaults` so a fresh install renders white, outlined captions.
-struct SubtitleStyle: Codable, Equatable, Hashable, Sendable {
-    var fontName: String = SubtitleStyleDefaults.fontName
-    var textSize: Int = SubtitleStyleDefaults.textSize
-    var bold: Bool = SubtitleStyleDefaults.bold
-    var verticalAlignment: String = SubtitleStyleDefaults.verticalAlignment
-    var bottomOffset: Int = SubtitleStyleDefaults.bottomOffset
-    var horizontalMargin: Int = SubtitleStyleDefaults.horizontalMargin
-    var letterSpacing: Int = SubtitleStyleDefaults.letterSpacing
-    var textColorHex: String = SubtitleStyleDefaults.textColor
-    var textOpacity: Int = SubtitleStyleDefaults.textOpacity
-    var outlineEnabled: Bool = SubtitleStyleDefaults.outlineEnabled
-    var outlineColorHex: String = SubtitleStyleDefaults.outlineColor
-    var outlineWidth: Int = SubtitleStyleDefaults.outlineWidth
-    var backgroundEnabled: Bool = SubtitleStyleDefaults.backgroundEnabled
-    var backgroundColorHex: String = SubtitleStyleDefaults.backgroundColor
-    var backgroundOpacity: Int = SubtitleStyleDefaults.backgroundOpacity
-
-    func applyToDefaults(_ defaults: UserDefaults = ProfileSettings.current) {
-        defaults.set(fontName, forKey: SubtitleStyleKey.fontName)
-        defaults.set(textSize, forKey: SubtitleStyleKey.textSize)
-        defaults.set(bold, forKey: SubtitleStyleKey.bold)
-        defaults.set(verticalAlignment, forKey: SubtitleStyleKey.verticalAlignment)
-        defaults.set(bottomOffset, forKey: SubtitleStyleKey.bottomOffset)
-        defaults.set(horizontalMargin, forKey: SubtitleStyleKey.horizontalMargin)
-        defaults.set(letterSpacing, forKey: SubtitleStyleKey.letterSpacing)
-        defaults.set(textColorHex, forKey: SubtitleStyleKey.textColor)
-        defaults.set(textOpacity, forKey: SubtitleStyleKey.textOpacity)
-        defaults.set(outlineEnabled, forKey: SubtitleStyleKey.outlineEnabled)
-        defaults.set(outlineColorHex, forKey: SubtitleStyleKey.outlineColor)
-        defaults.set(outlineWidth, forKey: SubtitleStyleKey.outlineWidth)
-        defaults.set(backgroundEnabled, forKey: SubtitleStyleKey.backgroundEnabled)
-        defaults.set(backgroundColorHex, forKey: SubtitleStyleKey.backgroundColor)
-        defaults.set(backgroundOpacity, forKey: SubtitleStyleKey.backgroundOpacity)
-    }
-
-    func matches(_ other: SubtitleStyle) -> Bool {
-        fontName == other.fontName
-            && textSize == other.textSize
-            && bold == other.bold
-            && verticalAlignment == other.verticalAlignment
-            && bottomOffset == other.bottomOffset
-            && horizontalMargin == other.horizontalMargin
-            && letterSpacing == other.letterSpacing
-            && textColorHex.caseInsensitiveCompare(other.textColorHex) == .orderedSame
-            && textOpacity == other.textOpacity
-            && outlineEnabled == other.outlineEnabled
-            && outlineColorHex.caseInsensitiveCompare(other.outlineColorHex) == .orderedSame
-            && outlineWidth == other.outlineWidth
-            && backgroundEnabled == other.backgroundEnabled
-            && backgroundColorHex.caseInsensitiveCompare(other.backgroundColorHex) == .orderedSame
-            && backgroundOpacity == other.backgroundOpacity
-    }
-
-    static var current: SubtitleStyle {
-        let defaults = ProfileSettings.current
-        func intValue(_ key: String, _ fallback: Int) -> Int {
-            defaults.object(forKey: key) == nil ? fallback : defaults.integer(forKey: key)
-        }
-        func boolValue(_ key: String, _ fallback: Bool) -> Bool {
-            defaults.object(forKey: key) == nil ? fallback : defaults.bool(forKey: key)
-        }
-        func stringValue(_ key: String, _ fallback: String) -> String {
-            defaults.string(forKey: key) ?? fallback
-        }
-        return SubtitleStyle(
-            fontName: stringValue(SubtitleStyleKey.fontName, SubtitleStyleDefaults.fontName),
-            textSize: min(220, max(5, intValue(SubtitleStyleKey.textSize, SubtitleStyleDefaults.textSize))),
-            bold: boolValue(SubtitleStyleKey.bold, SubtitleStyleDefaults.bold),
-            verticalAlignment: stringValue(SubtitleStyleKey.verticalAlignment, SubtitleStyleDefaults.verticalAlignment),
-            bottomOffset: min(SubtitleStyleDefaults.bottomOffsetRange.upperBound,
-                              max(SubtitleStyleDefaults.bottomOffsetRange.lowerBound,
-                                  intValue(SubtitleStyleKey.bottomOffset, SubtitleStyleDefaults.bottomOffset))),
-            horizontalMargin: intValue(SubtitleStyleKey.horizontalMargin, SubtitleStyleDefaults.horizontalMargin),
-            letterSpacing: intValue(SubtitleStyleKey.letterSpacing, SubtitleStyleDefaults.letterSpacing),
-            textColorHex: stringValue(SubtitleStyleKey.textColor, SubtitleStyleDefaults.textColor),
-            textOpacity: intValue(SubtitleStyleKey.textOpacity, SubtitleStyleDefaults.textOpacity),
-            outlineEnabled: boolValue(SubtitleStyleKey.outlineEnabled, SubtitleStyleDefaults.outlineEnabled),
-            outlineColorHex: stringValue(SubtitleStyleKey.outlineColor, SubtitleStyleDefaults.outlineColor),
-            outlineWidth: min(8, max(1, intValue(SubtitleStyleKey.outlineWidth, SubtitleStyleDefaults.outlineWidth))),
-            backgroundEnabled: boolValue(SubtitleStyleKey.backgroundEnabled, SubtitleStyleDefaults.backgroundEnabled),
-            backgroundColorHex: stringValue(SubtitleStyleKey.backgroundColor, SubtitleStyleDefaults.backgroundColor),
-            backgroundOpacity: intValue(SubtitleStyleKey.backgroundOpacity, SubtitleStyleDefaults.backgroundOpacity)
-        )
-    }
-
-    func font(size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        switch fontName {
-        case "Rounded":
-            return .system(size: size, weight: weight, design: .rounded)
-        case "Serif":
-            return .system(size: size, weight: weight, design: .serif)
-        case "Monospace", "Monospaced":
-            return .system(size: size, weight: weight, design: .monospaced)
-        case "Helvetica Neue", "Trebuchet MS", "Futura", "Avenir Next", "Georgia", "Menlo", "Courier New":
-            return .custom(fontName, size: size).weight(weight)
-        default:
-            // A family from Custom Fonts: by its regular face, a family name alone isn't a font name.
-            if let face = SubtitleFontFaces.regularFaceName(family: fontName) {
-                return .custom(face, size: size).weight(weight)
-            }
-            return .system(size: size, weight: weight, design: .default)
-        }
-    }
-
-    var mpvFontName: String {
-        switch fontName {
-        case "System": return ""
-        case "Rounded": return "Arial Rounded MT Bold"
-        case "Serif": return "Times New Roman"
-        case "Monospace", "Monospaced": return "Courier"
-        default: return fontName
-        }
-    }
-
-    // MARK: libmpv property mapping
-
-    /// `sub-scale` — relative subtitle text size.
-    var subScale: Double { min(max(Double(textSize) / 100.0, 0.05), 3.0) }
-    /// Shared vertical margin for mpv and host-rendered captions. Negative
-    /// adjustments reduce the existing 22-point base margin down to zero.
-    var subMarginY: Int {
-        22 + min(max(bottomOffset, SubtitleStyleDefaults.bottomOffsetRange.lowerBound),
-                 SubtitleStyleDefaults.bottomOffsetRange.upperBound)
-    }
-    /// `sub-margin-x` — left+right screen inset in scaled pixels.
-    var subMarginX: Int { min(max(horizontalMargin, 0), 200) }
-    /// `sub-spacing` — extra letter spacing; negative squeezes, positive opens.
-    var subSpacing: Int { min(max(letterSpacing, -8), 40) }
-    /// `sub-outline-size` — 0 collapses the border entirely.
-    var subOutlineSize: Double {
-        guard outlineEnabled else { return 0.0 }
-        return Double(min(max(outlineWidth, 1), 8)) * 1.5
-    }
-    /// `sub-color` — `#AARRGGBB`, alpha carries Text Opacity.
-    var subColor: String { Self.mpvColor(hex: textColorHex, opacity: textOpacity) }
-    /// `sub-outline-color` — always fully opaque.
-    var subOutlineColor: String { Self.mpvColor(hex: outlineColorHex, opacity: 100) }
-    /// `sub-back-color` — used by libmpv's background-box border style.
-    var subBackgroundColor: String { Self.mpvColor(hex: backgroundColorHex, opacity: backgroundOpacity) }
-
-    /// mpv expects colors as `#AARRGGBB`. Opacity is a 0–100 percentage.
-    static func mpvColor(hex: String, opacity: Int) -> String {
-        let raw = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
-        let rgb = raw.count >= 6 ? String(raw.prefix(6)) : "FFFFFF"
-        let alpha = Int((Double(min(max(opacity, 0), 100)) / 100.0 * 255.0).rounded())
-        return String(format: "#%02X%@", alpha, rgb.uppercased())
-    }
-}
-
-// MARK: - Subtitle Style Presets (Apple TV Built-in & Custom)
-
-struct SubtitleStylePreset: Identifiable, Codable, Equatable, Hashable, Sendable {
-    let id: String
-    var name: String
-    var isBuiltIn: Bool
-    var style: SubtitleStyle
-
-    init(id: String, name: String, isBuiltIn: Bool = false, style: SubtitleStyle) {
-        self.id = id
-        self.name = name
-        self.isBuiltIn = isBuiltIn
-        self.style = style
-    }
-}
-
-extension SubtitleStylePreset {
-    static let transparentBackground = SubtitleStylePreset(
-        id: "appletv.transparentBackground",
-        name: L10n.string("subtitle_style_transparent_bg", fallback: "Transparent Background"),
-        isBuiltIn: true,
-        style: SubtitleStyle(
-            fontName: "System",
-            textSize: 100,
-            bold: false,
-            verticalAlignment: "Bottom",
-            bottomOffset: 20,
-            horizontalMargin: 25,
-            letterSpacing: 0,
-            textColorHex: "#FFFFFF",
-            textOpacity: 100,
-            outlineEnabled: false,
-            outlineColorHex: "#000000",
-            outlineWidth: 2,
-            backgroundEnabled: true,
-            backgroundColorHex: "#000000",
-            backgroundOpacity: 55
-        )
-    )
-
-    static let largeText = SubtitleStylePreset(
-        id: "appletv.largeText",
-        name: L10n.string("subtitle_style_large_text", fallback: "Large Text"),
-        isBuiltIn: true,
-        style: SubtitleStyle(
-            fontName: "System",
-            textSize: 135,
-            bold: true,
-            verticalAlignment: "Bottom",
-            bottomOffset: 20,
-            horizontalMargin: 25,
-            letterSpacing: 0,
-            textColorHex: "#FFFFFF",
-            textOpacity: 100,
-            outlineEnabled: false,
-            outlineColorHex: "#000000",
-            outlineWidth: 2,
-            backgroundEnabled: true,
-            backgroundColorHex: "#000000",
-            backgroundOpacity: 60
-        )
-    )
-
-    static let classic = SubtitleStylePreset(
-        id: "appletv.classic",
-        name: L10n.string("subtitle_style_classic", fallback: "Classic"),
-        isBuiltIn: true,
-        style: SubtitleStyle(
-            fontName: "System",
-            textSize: 100,
-            bold: false,
-            verticalAlignment: "Bottom",
-            bottomOffset: 20,
-            horizontalMargin: 25,
-            letterSpacing: 0,
-            textColorHex: "#FFFFFF",
-            textOpacity: 100,
-            outlineEnabled: true,
-            outlineColorHex: "#000000",
-            outlineWidth: 2,
-            backgroundEnabled: false,
-            backgroundColorHex: "#000000",
-            backgroundOpacity: 0
-        )
-    )
-
-    static let outlineText = SubtitleStylePreset(
-        id: "appletv.outlineText",
-        name: L10n.string("subtitle_style_outline_text", fallback: "Outline Text"),
-        isBuiltIn: true,
-        style: SubtitleStyle(
-            fontName: "System",
-            textSize: 105,
-            bold: true,
-            verticalAlignment: "Bottom",
-            bottomOffset: 20,
-            horizontalMargin: 25,
-            letterSpacing: 0,
-            textColorHex: "#F2C94C",
-            textOpacity: 100,
-            outlineEnabled: true,
-            outlineColorHex: "#000000",
-            outlineWidth: 4,
-            backgroundEnabled: false,
-            backgroundColorHex: "#000000",
-            backgroundOpacity: 0
-        )
-    )
-
-    static let yellowOnBlack = SubtitleStylePreset(
-        id: "appletv.yellowOnBlack",
-        name: L10n.string("subtitle_style_yellow_on_black", fallback: "Yellow on Black"),
-        isBuiltIn: true,
-        style: SubtitleStyle(
-            fontName: "System",
-            textSize: 100,
-            bold: true,
-            verticalAlignment: "Bottom",
-            bottomOffset: 20,
-            horizontalMargin: 25,
-            letterSpacing: 0,
-            textColorHex: "#F2C94C",
-            textOpacity: 100,
-            outlineEnabled: false,
-            outlineColorHex: "#000000",
-            outlineWidth: 2,
-            backgroundEnabled: true,
-            backgroundColorHex: "#000000",
-            backgroundOpacity: 75
-        )
-    )
-
-    static let solidBlack = SubtitleStylePreset(
-        id: "appletv.solidBlack",
-        name: L10n.string("subtitle_style_solid_black", fallback: "Solid Black"),
-        isBuiltIn: true,
-        style: SubtitleStyle(
-            fontName: "System",
-            textSize: 100,
-            bold: false,
-            verticalAlignment: "Bottom",
-            bottomOffset: 20,
-            horizontalMargin: 25,
-            letterSpacing: 0,
-            textColorHex: "#FFFFFF",
-            textOpacity: 100,
-            outlineEnabled: false,
-            outlineColorHex: "#000000",
-            outlineWidth: 2,
-            backgroundEnabled: true,
-            backgroundColorHex: "#000000",
-            backgroundOpacity: 100
-        )
-    )
-
-    static let appleTVPresets: [SubtitleStylePreset] = [
-        .transparentBackground,
-        .largeText,
-        .classic,
-        .outlineText,
-        .yellowOnBlack,
-        .solidBlack
-    ]
-}
-
-final class SubtitleStylePresetStore: @unchecked Sendable {
-    static let shared = SubtitleStylePresetStore()
-
-    static let presetsChangedNotification = Notification.Name("SubtitleStylePresetStore.presetsChangedNotification")
-    private static let defaultsSeededKey = "nuvio.subtitle_presets.defaults_seeded.v1"
-
-    func savedPresetID(defaults: UserDefaults = ProfileSettings.current) -> String? {
-        defaults.string(forKey: SubtitleStyleKey.selectedPresetID)
-    }
-
-    func savePresets(_ presets: [SubtitleStylePreset], defaults: UserDefaults = ProfileSettings.current) {
-        if let encoded = try? JSONEncoder().encode(presets) {
-            defaults.set(encoded, forKey: SubtitleStyleKey.customPresets)
-        }
-        NotificationCenter.default.post(name: Self.presetsChangedNotification, object: nil)
-    }
-
-    func allPresets(defaults: UserDefaults = ProfileSettings.current) -> [SubtitleStylePreset] {
-        if !defaults.bool(forKey: Self.defaultsSeededKey) {
-            var seeded = SubtitleStylePreset.appleTVPresets
-            if let data = defaults.data(forKey: SubtitleStyleKey.customPresets),
-               let existing = try? JSONDecoder().decode([SubtitleStylePreset].self, from: data) {
-                for item in existing where !seeded.contains(where: { $0.id == item.id }) {
-                    seeded.append(item)
-                }
-            }
-            savePresets(seeded, defaults: defaults)
-            defaults.set(true, forKey: Self.defaultsSeededKey)
-            return seeded
-        }
-
-        guard let data = defaults.data(forKey: SubtitleStyleKey.customPresets),
-              let presets = try? JSONDecoder().decode([SubtitleStylePreset].self, from: data) else {
-            return SubtitleStylePreset.appleTVPresets
-        }
-        return presets
-    }
-
-    func customPresets(defaults: UserDefaults = ProfileSettings.current) -> [SubtitleStylePreset] {
-        allPresets(defaults: defaults)
-    }
-
-    func activePreset(for style: SubtitleStyle, defaults: UserDefaults = ProfileSettings.current) -> SubtitleStylePreset? {
-        let presets = allPresets(defaults: defaults)
-        if let exact = presets.first(where: { $0.style.matches(style) }) {
-            return exact
-        }
-        if let savedID = savedPresetID(defaults: defaults),
-           let saved = presets.first(where: { $0.id == savedID }) {
-            return saved
-        }
-        return nil
-    }
-
-    func activePresetTitle(for style: SubtitleStyle, defaults: UserDefaults = ProfileSettings.current) -> String {
-        let presets = allPresets(defaults: defaults)
-        if let exact = presets.first(where: { $0.style.matches(style) }) {
-            return exact.name
-        }
-        if let savedID = savedPresetID(defaults: defaults),
-           let saved = presets.first(where: { $0.id == savedID }) {
-            return saved.name
-        }
-        return L10n.string("subtitle_style_custom", fallback: "Custom")
-    }
-
-    func applyPreset(_ preset: SubtitleStylePreset, defaults: UserDefaults = ProfileSettings.current) {
-        defaults.set(preset.id, forKey: SubtitleStyleKey.selectedPresetID)
-        preset.style.applyToDefaults(defaults)
-    }
-
-    func suggestedCustomPresetName(defaults: UserDefaults = ProfileSettings.current) -> String {
-        let existing = allPresets(defaults: defaults)
-        let nextIndex = existing.count + 1
-        return "\(L10n.string("subtitle_style_custom", fallback: "Custom Style")) \(nextIndex)"
-    }
-
-    @discardableResult
-    func saveCurrentAsPreset(name: String? = nil, defaults: UserDefaults = ProfileSettings.current) -> SubtitleStylePreset {
-        var existing = allPresets(defaults: defaults)
-        let resolvedName: String
-        if let name = name?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
-            resolvedName = name
-        } else {
-            resolvedName = suggestedCustomPresetName(defaults: defaults)
-        }
-        let newPreset = SubtitleStylePreset(
-            id: "custom-\(UUID().uuidString)",
-            name: resolvedName,
-            isBuiltIn: false,
-            style: SubtitleStyle.current
-        )
-        existing.append(newPreset)
-        savePresets(existing, defaults: defaults)
-        defaults.set(newPreset.id, forKey: SubtitleStyleKey.selectedPresetID)
-        return newPreset
-    }
-
-    func updateCustomPresetStyle(
-        id: String,
-        style: SubtitleStyle,
-        newName: String? = nil,
-        defaults: UserDefaults = ProfileSettings.current
-    ) {
-        var existing = allPresets(defaults: defaults)
-        guard let index = existing.firstIndex(where: { $0.id == id }) else { return }
-        existing[index].style = style
-        if let newName = newName?.trimmingCharacters(in: .whitespacesAndNewlines), !newName.isEmpty {
-            existing[index].name = newName
-        }
-        savePresets(existing, defaults: defaults)
-        defaults.set(id, forKey: SubtitleStyleKey.selectedPresetID)
-        style.applyToDefaults(defaults)
-    }
-
-    func renameCustomPreset(id: String, newName: String, defaults: UserDefaults = ProfileSettings.current) {
-        var existing = allPresets(defaults: defaults)
-        guard let index = existing.firstIndex(where: { $0.id == id }) else { return }
-        let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        existing[index].name = trimmed
-        savePresets(existing, defaults: defaults)
-    }
-
-    func deleteCustomPreset(id: String, defaults: UserDefaults = ProfileSettings.current) {
-        var existing = allPresets(defaults: defaults)
-        existing.removeAll { $0.id == id }
-        savePresets(existing, defaults: defaults)
-        if savedPresetID(defaults: defaults) == id {
-            if let first = existing.first {
-                applyPreset(first, defaults: defaults)
-            } else {
-                defaults.removeObject(forKey: SubtitleStyleKey.selectedPresetID)
-            }
-        }
-    }
-
-    func movePreset(at index: Int, up: Bool, defaults: UserDefaults = ProfileSettings.current) {
-        var existing = allPresets(defaults: defaults)
-        let targetIndex = up ? index - 1 : index + 1
-        guard existing.indices.contains(index), existing.indices.contains(targetIndex) else { return }
-        existing.swapAt(index, targetIndex)
-        savePresets(existing, defaults: defaults)
-    }
-
-    func resetToDefaults(defaults: UserDefaults = ProfileSettings.current) {
-        defaults.removeObject(forKey: Self.defaultsSeededKey)
-        defaults.removeObject(forKey: SubtitleStyleKey.customPresets)
-        let seeded = allPresets(defaults: defaults)
-        if let first = seeded.first {
-            applyPreset(first, defaults: defaults)
-        }
-    }
-}
-
-enum SubtitleLanguagePreferences {
-    static let disabledValues = ["System", "None"]
-    static let supportedLanguages = [
-        "English", "Albanian", "Arabic", "Bengali", "Bosnian", "Bulgarian",
-        "Chinese", "Croatian", "Czech", "Danish", "Dutch", "Finnish", "French",
-        "German", "Greek", "Hebrew", "Hindi", "Hungarian", "Indonesian",
-        "Italian", "Japanese", "Korean", "Lithuanian", "Norwegian", "Polish",
-        "Portuguese", "Romanian", "Russian", "Serbian", "Slovak", "Slovenian",
-        "Spanish", "Swedish", "Tamil", "Thai", "Turkish", "Ukrainian",
-        "Vietnamese"
-    ]
-    static let settingsOptions = ["System"] + supportedLanguages
-    static let audioSettingsOptions = ["System", "Original"] + supportedLanguages
-    static let secondaryAudioDefaultOption = "Preferred Audio"
-    static let secondaryAudioSettingsOptions = [secondaryAudioDefaultOption] + supportedLanguages
-
-    private static let languageCodes: [String: [String]] = [
-        "Albanian": ["alb", "sqi", "sq"],
-        "Arabic": ["ara", "ar"],
-        "Bengali": ["ben", "bn"],
-        "Bosnian": ["bos", "bs"],
-        "Bulgarian": ["bul", "bg"],
-        "Chinese": ["chi", "zho", "zh", "cn"],
-        "Croatian": ["hrv", "hr"],
-        "Czech": ["cze", "ces", "cs"],
-        "Danish": ["dan", "da"],
-        "Dutch": ["dut", "nld", "nl"],
-        "English": ["eng", "en"],
-        "Finnish": ["fin", "fi"],
-        "French": ["fre", "fra", "fr"],
-        "German": ["ger", "deu", "de"],
-        "Greek": ["gre", "ell", "el"],
-        "Hebrew": ["heb", "he"],
-        "Hindi": ["hin", "hi"],
-        "Hungarian": ["hun", "hu"],
-        "Indonesian": ["ind", "id"],
-        "Italian": ["ita", "it"],
-        "Japanese": ["jpn", "ja"],
-        "Korean": ["kor", "ko"],
-        "Lithuanian": ["lit", "lt"],
-        "Norwegian": ["nor", "nb", "no"],
-        "Polish": ["pol", "pl"],
-        "Portuguese": ["por", "pt", "pob", "pb"],
-        "Romanian": ["rum", "ron", "ro"],
-        "Russian": ["rus", "ru"],
-        "Serbian": ["srp", "sr"],
-        "Slovak": ["slo", "slk", "sk"],
-        "Slovenian": ["slv", "sl"],
-        "Spanish": ["spa", "es"],
-        "Swedish": ["swe", "sv"],
-        "Tamil": ["tam", "ta"],
-        "Thai": ["tha", "th"],
-        "Turkish": ["tur", "tr"],
-        "Ukrainian": ["ukr", "uk"],
-        "Vietnamese": ["vie", "vi"]
-    ]
-
-    private static let languageAliases: [String: [String]] = [
-        "Bengali": ["bangla"],
-        "Chinese": ["chinese", "mandarin", "cantonese"],
-        "Dutch": ["dutch", "nederlands"],
-        "Greek": ["greek", "ellinika"],
-        "Norwegian": ["norwegian", "norsk", "bokmal", "bokmaal"],
-        "Portuguese": ["portuguese", "portugues", "português", "brazilian", "brasil"],
-        "Russian": ["russian", "russkiy", "русский"],
-        "Spanish": ["spanish", "espanol", "español", "castellano"],
-        "Turkish": ["turkish", "turkce", "türkçe"]
-    ]
-
-    static func ordered(_ languages: [String]) -> [String] {
-        var seen: Set<String> = []
-        return languages
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { language in
-                !language.isEmpty &&
-                !isDisabled(language) &&
-                seen.insert(normalized(language)).inserted
-            }
-    }
-
-    static func ordered(primary: String, secondary: String, tertiary: String) -> [String] {
-        // System is an explicit no-filter mode. It must override stale legacy
-        // secondary/tertiary slots so every language remains visible.
-        guard primary.trimmingCharacters(in: .whitespacesAndNewlines)
-            .caseInsensitiveCompare("System") != .orderedSame else {
-            return []
-        }
-        return ordered([primary, secondary, tertiary])
-    }
-
-    /// Reads the unlimited ordered selection. A present JSON `[]` is an
-    /// intentional System choice; an absent/invalid value falls back to the
-    /// legacy three slots so existing profiles migrate without losing choices.
-    static func ordered(
-        encoded: String,
-        primary: String,
-        secondary: String,
-        tertiary: String
-    ) -> [String] {
-        if let decoded = decodedLanguages(encoded) {
-            return decoded
-        }
-        return ordered(primary: primary, secondary: secondary, tertiary: tertiary)
-    }
-
-    static func orderedFromDefaults(defaults: UserDefaults = ProfileSettings.current) -> [String] {
-        let encoded = defaults.string(forKey: SettingsKey.subtitleLanguages) ?? ""
-        if let decoded = decodedLanguages(encoded) {
-            return decoded
-        }
-        return ordered(
-            primary: defaults.string(forKey: SettingsKey.subtitleLanguage) ?? "System",
-            secondary: defaults.string(forKey: SettingsKey.subtitleLanguageSecondary) ?? "None",
-            tertiary: defaults.string(forKey: SettingsKey.subtitleLanguageTertiary) ?? "None"
-        )
-    }
-
-    static func encode(_ languages: [String]) -> String {
-        let normalizedLanguages = ordered(languages)
-        guard let data = try? JSONEncoder().encode(normalizedLanguages),
-              let value = String(data: data, encoding: .utf8) else {
-            return "[]"
-        }
-        return value
-    }
-
-    private static func decodedLanguages(_ encoded: String) -> [String]? {
-        guard !encoded.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              let data = encoded.data(using: .utf8),
-              let languages = try? JSONDecoder().decode([String].self, from: data) else {
-            return nil
-        }
-        return ordered(languages)
-    }
-
-    static func smartMatchingEnabled(defaults: UserDefaults = ProfileSettings.current) -> Bool {
-        (defaults.object(forKey: SettingsKey.smartSubtitleMatching) as? Bool) ?? true
-    }
-
-    static func matches(_ languageText: String?, target: String) -> Bool {
-        guard let languageText else { return false }
-        let text = normalized(languageText)
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let tokens = Set(trimmed.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty })
-        let codes = exactCodes(for: target)
-        if codes.contains(trimmed) { return true }
-        if let primaryCode = trimmed.components(separatedBy: CharacterSet(charactersIn: "-_")).first,
-           codes.contains(primaryCode) { return true }
-        if !tokens.isDisjoint(with: codes) { return true }
-        return aliases(for: target).contains { alias in
-            text.contains(normalized(alias))
-        }
-    }
-
-    static func exactCodes(for language: String) -> [String] {
-        languageCodes[language] ?? [normalized(language)]
-    }
-
-    static func aliases(for language: String) -> [String] {
-        [normalized(language)] + (languageAliases[language] ?? [])
-    }
-
-    static func humanLanguageName(from codeOrName: String) -> String {
-        let trimmed = codeOrName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return "" }
-
-        if let match = supportedLanguages.first(where: { matches(trimmed, target: $0) }) {
-            return match
-        }
-
-        let lower = trimmed.lowercased()
-        if let locName = Locale.current.localizedString(forLanguageCode: lower) ??
-                         Locale.current.localizedString(forIdentifier: lower) {
-            return locName.prefix(1).uppercased() + locName.dropFirst()
-        }
-
-        if let enName = Locale(identifier: "en").localizedString(forLanguageCode: lower) ??
-                        Locale(identifier: "en").localizedString(forIdentifier: lower) {
-            return enName.prefix(1).uppercased() + enName.dropFirst()
-        }
-
-        return trimmed.prefix(1).uppercased() + trimmed.dropFirst()
-    }
-
-    static func mpvLanguageList(for languages: [String]) -> String? {
-        var seen: Set<String> = []
-        let codes = languages.flatMap { exactCodes(for: $0) }
-            .filter { seen.insert($0).inserted }
-        return codes.isEmpty ? nil : codes.joined(separator: ",")
-    }
-
-    /// Expands display language names into ISO 639 codes alongside the original tag
-    /// so engines with smaller English-name synonym tables still match at first frame.
-    static func aetherLanguageTags(for languages: [String]) -> [String] {
-        var seen: Set<String> = []
-        var tags: [String] = []
-        for language in languages {
-            let trimmed = language.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty, !isDisabled(trimmed) else { continue }
-            for candidate in [trimmed] + exactCodes(for: trimmed) {
-                if seen.insert(candidate.lowercased()).inserted {
-                    tags.append(candidate)
-                }
-            }
-        }
-        return tags
-    }
-
-    static func preferredAudioLanguage(
-        meta: NuvioMeta? = nil,
-        defaults: UserDefaults = ProfileSettings.current
-    ) -> String? {
-        let preferred: String
-        if let showId = meta.flatMap({ ShowAudioLanguageStore.canonicalKey(meta: $0) }),
-           let showOverride = ShowAudioLanguageStore.getLanguage(for: showId, defaults: defaults) {
-            preferred = showOverride
-        } else {
-            preferred = defaults.string(forKey: SettingsKey.audioLanguage) ?? "System"
-        }
-        if preferred.caseInsensitiveCompare("Original") == .orderedSame {
-            if let metaLanguage = meta?.language?.trimmingCharacters(in: .whitespacesAndNewlines), !metaLanguage.isEmpty {
-                return supportedLanguages.first { matches(metaLanguage, target: $0) } ?? metaLanguage
-            }
-            if meta?.isAnime == true {
-                return "Japanese"
-            }
-            return nil
-        }
-        if !disabledValues.contains(preferred) { return preferred }
-
-        // App language is stored as a BCP-47 tag (or empty / "System" for device).
-        let appLanguage = AppLanguage.fromStored(defaults.string(forKey: SettingsKey.language))
-        if let name = appLanguage.audioLanguageName, supportedLanguages.contains(name) {
-            return name
-        }
-
-        return Locale.preferredLanguages.lazy.compactMap { identifier in
-            let normalizedIdentifier = normalized(identifier)
-            let pieces = normalizedIdentifier.components(separatedBy: CharacterSet(charactersIn: "-_"))
-            let code = pieces.first ?? normalizedIdentifier
-            return supportedLanguages.first { exactCodes(for: $0).contains(code) }
-        }.first
-    }
-
-    static func preferredSecondaryAudioLanguage(
-        meta: NuvioMeta? = nil,
-        defaults: UserDefaults = ProfileSettings.current
-    ) -> String? {
-        let configured = defaults.string(forKey: SettingsKey.secondaryAudioLanguage)?
-            .trimmingCharacters(in: .whitespacesAndNewlines) ?? secondaryAudioDefaultOption
-        if let explicit = supportedLanguages.first(where: { $0.caseInsensitiveCompare(configured) == .orderedSame }) {
-            return explicit
-        }
-        return preferredAudioLanguage(meta: meta, defaults: defaults)
-    }
-
-    static func prioritizeSecondaryAudioLanguageEnabled(
-        defaults: UserDefaults = ProfileSettings.current
-    ) -> Bool {
-        (defaults.object(forKey: SettingsKey.prioritizeSecondaryAudioLanguage) as? Bool) ?? true
-    }
-
-    private static func isDisabled(_ value: String) -> Bool {
-        disabledValues.contains { $0.caseInsensitiveCompare(value) == .orderedSame }
-    }
-
-    private static func normalized(_ value: String) -> String {
-        value
-            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
-            .lowercased()
-    }
-}
-
-enum AISubtitleProvider: String, CaseIterable, Identifiable {
-    case gemini = "Gemini"
-    case openRouter = "OpenRouter"
-
-    var id: String { rawValue }
-
-    var setupSubtitle: String {
-        switch self {
-        case .gemini:
-            return L10n.string(
-                "settings_ai_subtitles_gemini_setup_subtitle",
-                fallback: "Create a free key in Google AI Studio; it stays on this Apple TV"
-            )
-        case .openRouter:
-            return L10n.string(
-                "settings_ai_subtitles_openrouter_setup_subtitle",
-                fallback: "Use an OpenRouter API key; it stays on this Apple TV"
-            )
-        }
-    }
-
-    var apiKeyTitle: String {
-        L10n.format("settings_ai_subtitles_provider_api_key_title", fallback: "%@ API Key", rawValue)
-    }
-
-    var apiKeySubtitle: String {
-        switch self {
-        case .gemini:
-            return L10n.string(
-                "settings_ai_subtitles_gemini_api_key_subtitle",
-                fallback: "Paste a Google AI Studio API key"
-            )
-        case .openRouter:
-            return L10n.string(
-                "settings_ai_subtitles_openrouter_api_key_subtitle",
-                fallback: "Paste an OpenRouter API key"
-            )
-        }
-    }
-
-    var privacyDescription: String {
-        switch self {
-        case .gemini:
-            return L10n.string(
-                "settings_ai_subtitles_gemini_privacy_description",
-                fallback: "Gemini translates subtitle cues as they appear. Your key and subtitle text are sent directly to Google only while this feature is on."
-            )
-        case .openRouter:
-            return L10n.string(
-                "settings_ai_subtitles_openrouter_privacy_description",
-                fallback: "OpenRouter translates subtitle cues as they appear. Your key and subtitle text are sent to OpenRouter and its selected model provider only while this feature is on."
-            )
-        }
-    }
-}
-
-/// Device-local AI subtitle credentials. The non-secret enable/model
-/// preferences remain per-profile in UserDefaults, while keys stay in Keychain.
-enum AISubtitleKeyStore {
-    private static let service = "com.nuvio.tv.ai-subtitles"
-    private static let lock = NSLock()
-    private static var cachedValues: [String: String] = [:]
-    private static var missingAccounts: Set<String> = []
-
-    static func apiKey(
-        for provider: AISubtitleProvider,
-        defaults: UserDefaults = ProfileSettings.current
-    ) -> String {
-        let scope = ProfileSettings.activeProfileScope
-        if provider == .gemini {
-            return migrateLegacyKey(from: defaults, profileScope: scope)
-        }
-        return read(for: provider, profileScope: scope) ?? ""
-    }
-
-    /// Moves a legacy UserDefaults key into the named Keychain namespace. This
-    /// is internal so profile activation can migrate the pre-profile store
-    /// before its value is intentionally excluded from settings copies.
-    @discardableResult
-    static func migrateLegacyKey(from defaults: UserDefaults, profileScope: String) -> String {
-        if let secureKey = read(for: .gemini, profileScope: profileScope) {
-            if defaults.object(forKey: SettingsKey.aiSubtitlesGeminiAPIKey) != nil {
-                defaults.removeObject(forKey: SettingsKey.aiSubtitlesGeminiAPIKey)
-            }
-            return secureKey
-        }
-        let legacyKey = (defaults.string(forKey: SettingsKey.aiSubtitlesGeminiAPIKey) ?? "")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !legacyKey.isEmpty else { return "" }
-        guard save(legacyKey, for: .gemini, profileScope: profileScope) else { return "" }
-        defaults.removeObject(forKey: SettingsKey.aiSubtitlesGeminiAPIKey)
-        return legacyKey
-    }
-
-    @discardableResult
-    static func save(
-        _ key: String,
-        for provider: AISubtitleProvider,
-        profileScope: String = ProfileSettings.activeProfileScope
-    ) -> Bool {
-        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else {
-            return remove(for: provider, profileScope: profileScope)
-        }
-
-        let account = accountKey(for: provider, profileScope: profileScope)
-        let data = Data(trimmed.utf8)
-        var addQuery = keychainQuery(for: provider, profileScope: profileScope)
-        addQuery[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        addQuery[kSecValueData as String] = data
-        let status = SecItemAdd(addQuery as CFDictionary, nil)
-        let succeeded: Bool
-        if status == errSecDuplicateItem {
-            succeeded = SecItemUpdate(
-                keychainQuery(for: provider, profileScope: profileScope) as CFDictionary,
-                [kSecValueData as String: data] as CFDictionary
-            ) == errSecSuccess
-        } else {
-            succeeded = status == errSecSuccess
-        }
-        if succeeded {
-            lock.withLock {
-                cachedValues[account] = trimmed
-                missingAccounts.remove(account)
-            }
-        }
-        return succeeded
-    }
-
-    @discardableResult
-    static func remove(
-        for provider: AISubtitleProvider,
-        profileScope: String = ProfileSettings.activeProfileScope
-    ) -> Bool {
-        let account = accountKey(for: provider, profileScope: profileScope)
-        let status = SecItemDelete(keychainQuery(for: provider, profileScope: profileScope) as CFDictionary)
-        let succeeded = status == errSecSuccess || status == errSecItemNotFound
-        if succeeded {
-            lock.withLock {
-                cachedValues.removeValue(forKey: account)
-                missingAccounts.insert(account)
-            }
-        }
-        return succeeded
-    }
-
-    @discardableResult
-    static func remove(profileScope: String = ProfileSettings.activeProfileScope) -> Bool {
-        AISubtitleProvider.allCases.reduce(true) { result, provider in
-            remove(for: provider, profileScope: profileScope) && result
-        }
-    }
-
-    private static func accountKey(for provider: AISubtitleProvider, profileScope: String) -> String {
-        "\(provider.rawValue.lowercased()).\(profileScope)"
-    }
-
-    private static func read(for provider: AISubtitleProvider, profileScope: String) -> String? {
-        let account = accountKey(for: provider, profileScope: profileScope)
-        if let cached = lock.withLock({ () -> String?? in
-            if let value = cachedValues[account] { return .some(value) }
-            if missingAccounts.contains(account) { return .some(nil) }
-            return nil
-        }) {
-            return cached
-        }
-        var query = keychainQuery(for: provider, profileScope: profileScope)
-        query[kSecReturnData as String] = kCFBooleanTrue
-        query[kSecMatchLimit as String] = kSecMatchLimitOne
-        var item: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &item)
-        if status == errSecItemNotFound {
-            lock.withLock {
-                cachedValues.removeValue(forKey: account)
-                missingAccounts.insert(account)
-            }
-            return nil
-        }
-        guard status == errSecSuccess,
-              let data = item as? Data,
-              let trimmed = String(data: data, encoding: .utf8)?
-                  .trimmingCharacters(in: .whitespacesAndNewlines) else {
-            return nil
-        }
-        lock.withLock {
-            cachedValues[account] = trimmed
-            missingAccounts.remove(account)
-        }
-        return trimmed
-    }
-
-    private static func keychainQuery(
-        for provider: AISubtitleProvider,
-        profileScope: String
-    ) -> [String: Any] {
-        [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: accountKey(for: provider, profileScope: profileScope)
-        ]
-    }
-}
-
-/// Runtime configuration shared by the settings screen and the player cue
-/// translator. The key remains device-local; it is never included in profile
-/// sync payloads.
-struct AISubtitleTranslationSettings: Equatable {
-    static let defaultModel = "gemini-3.6-flash"
-    /// Gemini and Gemma models that support the Gemini API's
-    /// `generateContent` endpoint used for subtitle translation.
-    static let availableModels = [
-        "gemini-3.6-flash",
-        "gemini-3.5-flash-lite",
-        "gemini-3.1-flash-lite",
-        "gemma-4-26b-a4b-it",
-        "gemma-4-31b-it"
-    ]
-    /// Qwen 3.7 Flash: fast, cheap and run without reasoning, which keeps live
-    /// translation quick. qwen/qwen3.7-flash is being retired.
-    static let defaultOpenRouterModel = "qwen/qwen3.7-flash"
-
-    let isEnabled: Bool
-    let provider: AISubtitleProvider
-    let apiKey: String
-    let model: String
-    let targetLanguage: String
-    let autoSelect: Bool
-    let stripHearingImpaired: Bool
-
-    static func current(defaults: UserDefaults = ProfileSettings.current) -> Self {
-        let preferredLanguage = SubtitleLanguagePreferences.orderedFromDefaults(defaults: defaults).first
-            ?? SubtitleLanguagePreferences.preferredAudioLanguage(defaults: defaults)
-            ?? "English"
-        let configuredTarget = defaults.string(forKey: SettingsKey.aiSubtitlesTargetLanguage) ?? "Preferred Subtitle"
-        let provider = AISubtitleProvider(
-            rawValue: defaults.string(forKey: SettingsKey.aiSubtitlesProvider) ?? ""
-        ) ?? .gemini
-        let model: String
-        switch provider {
-        case .gemini:
-            model = normalizedModel(defaults.string(forKey: SettingsKey.aiSubtitlesGeminiModel))
-        case .openRouter:
-            model = normalizedOpenRouterModel(defaults.string(forKey: SettingsKey.aiSubtitlesOpenRouterModel))
-        }
-        return Self(
-            isEnabled: defaults.bool(forKey: SettingsKey.aiSubtitlesEnabled),
-            provider: provider,
-            apiKey: AISubtitleKeyStore.apiKey(for: provider, defaults: defaults),
-            model: model,
-            targetLanguage: configuredTarget == "Preferred Subtitle" ? preferredLanguage : configuredTarget,
-            autoSelect: defaults.object(forKey: SettingsKey.aiSubtitlesAutoSelect) as? Bool ?? true,
-            stripHearingImpaired: defaults.object(forKey: SettingsKey.aiSubtitlesStripHearingImpaired) as? Bool ?? true
-        )
-    }
-
-    static func normalizedModel(_ storedModel: String?) -> String {
-        let model = (storedModel ?? defaultModel).trimmingCharacters(in: .whitespacesAndNewlines)
-        return availableModels.contains(model) ? model : defaultModel
-    }
-
-    /// OpenRouter models offered for live translation: (model id, name shown).
-    /// Qwen and Claude Haiku run without reasoning, so cues come back quickly;
-    /// Gemini 3.6 Flash uses minimal reasoning.
-    static let availableOpenRouterModels: [(id: String, name: String)] = [
-        ("qwen/qwen3.7-flash", "Qwen 3.7 Flash"),
-        ("anthropic/claude-haiku-4.5", "Claude Haiku 4.5"),
-        ("google/gemini-3.6-flash", "Gemini 3.6 Flash"),
-    ]
-
-    /// The stored model when it is on the list; otherwise, including a model
-    /// typed in an older version, the default.
-    static func normalizedOpenRouterModel(_ storedModel: String?) -> String {
-        let model = (storedModel ?? defaultOpenRouterModel).trimmingCharacters(in: .whitespacesAndNewlines)
-        return availableOpenRouterModels.contains { $0.id == model } ? model : defaultOpenRouterModel
-    }
-
-    var cacheModelIdentifier: String { "\(provider.rawValue):\(model)" }
-}
+// Subtitle style, language and AI translation models: Core/Subtitles/SubtitleStyleModels.swift.
 
 enum SettingsAccent: String, CaseIterable, Identifiable {
     case white = "White"
@@ -2136,7 +1031,7 @@ struct SettingsView: View {
                     } else if selectedCategory == .subtitles {
                         VStack(alignment: .leading, spacing: 28) {
                             selectedCategoryHeader
-                            SubtitleStyleSettingsView(accentColor: accentColor)
+                            subtitlesLanguagesPage
                         }
                         .padding(.leading, 44)
                         .padding(.trailing, 72)
@@ -2477,8 +1372,8 @@ struct SettingsView: View {
 
     private var categoryGrid: some View {
         VStack(alignment: .leading, spacing: 24) {
-            // The title and the search share a row, so the category pills still
-            // fit the screen's height: the column doesn't scroll.
+            // The title and the search share a row, so more of the category pills
+            // fit the screen's height (the column below scrolls for the rest).
             HStack(spacing: 12) {
                 // A long title is made smaller rather than the field narrower.
                 Text(L10n.string("nav_settings", fallback: "Settings"))
@@ -2511,6 +1406,10 @@ struct SettingsView: View {
                 if query.isEmpty { searchNavigator.cancel() }
             }
 
+            // Ten categories, and taller pills at larger Text Sizes, don't fit the
+            // screen: the list scrolls with the focus. Unclipped, so a focused pill's
+            // scale-up isn't cut at the edges.
+            ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 14) {
                 if usesGroups {
                     ForEach(SettingsPageGroup.allCases) { group in
@@ -2562,6 +1461,9 @@ struct SettingsView: View {
                 }
                 }
             }
+            .padding(.vertical, 12)
+            }
+            .scrollClipDisabled()
         }
         .padding(.leading, 58)
         .padding(.trailing, 22)
@@ -2634,6 +1536,26 @@ struct SettingsView: View {
         .id(selectedGroup)
     }
 
+    /// Subtitles & Languages: the language rows open the pickers this view presents.
+    private var subtitlesLanguagesPage: some View {
+        SubtitlesLanguagesSettingsView(
+            accentColor: accentColor,
+            languageFocus: $focusedLanguagePreference,
+            onAudioLanguage: {
+                focusedLanguagePreference = .audio
+                presentedLanguagePicker = .audio
+            },
+            onSecondaryAudioLanguage: {
+                focusedLanguagePreference = .secondaryAudio
+                presentedLanguagePicker = .secondaryAudio
+            },
+            onSubtitleLanguages: {
+                focusedLanguagePreference = .subtitles
+                presentedLanguagePicker = .subtitles
+            }
+        )
+    }
+
     private var selectedCategoryHeader: some View {
         SettingsDetailHeader(
             title: selectedCategory.title,
@@ -2674,6 +1596,13 @@ struct SettingsView: View {
                     presentedLanguagePicker = .appLanguage
                 }
             )
+        case .sync:
+            SyncSettingsView(
+                accentColor: accentColor,
+                isAuthenticated: isAuthenticated,
+                sessionNeedsReauthentication: sessionNeedsReauthentication,
+                onSignIn: onSignIn
+            )
         case .layout:
             LayoutDiscoverySettingsView(accentColor: accentColor)
         case .integrations:
@@ -2683,24 +1612,11 @@ struct SettingsView: View {
             )
                 .id(activeProfile?.id ?? "none")
         case .playback:
-            PlaybackSettingsView(
-                accentColor: accentColor,
-                languageFocus: $focusedLanguagePreference,
-                onAudioLanguage: {
-                    focusedLanguagePreference = .audio
-                    presentedLanguagePicker = .audio
-                },
-                onSecondaryAudioLanguage: {
-                    focusedLanguagePreference = .secondaryAudio
-                    presentedLanguagePicker = .secondaryAudio
-                },
-                onSubtitleLanguages: {
-                    focusedLanguagePreference = .subtitles
-                    presentedLanguagePicker = .subtitles
-                }
-            )
+            PlaybackSettingsView(accentColor: accentColor)
+        case .pictureSound:
+            PictureSoundSettingsView(accentColor: accentColor)
         case .subtitles:
-            SubtitleStyleSettingsView(accentColor: accentColor)
+            subtitlesLanguagesPage
         case .advanced:
             AdvancedSettingsView(accentColor: accentColor)
         case .about:
@@ -3199,19 +2115,22 @@ private struct SettingsCategoryPill: View {
         Button(action: action) {
             HStack(spacing: 22) {
                 Image(systemName: iconName)
-                    .font(.system(size: 36, weight: .semibold))
+                    .nuvioFont(size: 34, relativeTo: .callout, weight: .semibold, family: .system)
                     .foregroundColor(iconColor)
-                    .frame(width: 48, height: 48)
+                    .frame(minWidth: 48, minHeight: 48)
 
+                // Wraps instead of shrinking when Text Size is large.
                 Text(title)
-                    .font(.system(size: 30, weight: .bold))
+                    .nuvioFont(.callout, weight: .bold)
                     .foregroundColor(textColor)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.68)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, 26)
-            .frame(width: 430, height: 92, alignment: .leading)
+            .padding(.vertical, 14)
+            .frame(width: 430, alignment: .leading)
+            .frame(minHeight: 92)
             .modifier(SettingsCategoryPillBackground(isSelected: isSelected, isFocused: isFocused))
             .overlay(
                 Capsule()
@@ -3240,7 +2159,7 @@ private struct SettingsCategoryPill: View {
         if isFocused {
             return .clear
         }
-        return Color.white.opacity(isSelected ? 0.14 : 0.07)
+        return Color.white.opacity(isSelected ? 0.14 : 0)
     }
 }
 
@@ -3248,14 +2167,22 @@ private struct SettingsCategoryPillBackground: ViewModifier {
     let isSelected: Bool
     let isFocused: Bool
 
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    /// The sidebar is navigation, the layer Liquid Glass is for: the open page
+    /// sits on glass, the focused one is lit white as tvOS does, the rest are bare.
     @ViewBuilder
     func body(content: Content) -> some View {
         if isFocused {
             content.background(Color.white, in: Capsule())
         } else if isSelected {
-            content.background(Color.white.opacity(0.14), in: Capsule())
+            if #available(tvOS 26.0, *), AppleTVCapability.current.supportsLiquidGlass, !reduceTransparency {
+                content.glassEffect(.regular, in: Capsule())
+            } else {
+                content.background(Color.white.opacity(0.14), in: Capsule())
+            }
         } else {
-            content.background(Color.white.opacity(0.06), in: Capsule())
+            content.background(Color.clear, in: Capsule())
         }
     }
 }
@@ -3280,9 +2207,6 @@ private struct AccountSettingsView: View {
     @AppStorage(SettingsKey.profileAutoSelectLast, store: .standard) private var autoSelectLastProfile = true
     @AppStorage(SettingsKey.profileRequireSelectionAfterBackground, store: .standard)
     private var requireProfileSelectionAfterBackground = false
-    @AppStorage(SettingsKey.accountSyncWatchState) private var syncWatchState = true
-    @AppStorage(SettingsKey.iCloudSyncEnabled, store: .standard) private var iCloudSyncEnabled = false
-    @ObservedObject private var iCloudSyncManager = ICloudSettingsSyncManager.shared
     @State private var editableProfileName = ""
     @State private var showingAvatarPicker = false
     @State private var showingBackgroundPicker = false
@@ -3463,54 +2387,6 @@ private struct AccountSettingsView: View {
                     )
                 }
 
-                SettingsToggleRow(
-                    title: L10n.string(
-                        "tvos_account_sync_watched",
-                        fallback: "Sync Watched State"
-                    ),
-                    subtitle: L10n.string(
-                        "tvos_account_sync_watched_subtitle",
-                        fallback: "Keep watched history, resume points, and library state eligible for sync"
-                    ),
-                    isOn: $syncWatchState,
-                    accentColor: accentColor
-                )
-
-                SettingsToggleRow(
-                    title: L10n.string(
-                        "tvos_account_icloud_sync",
-                        fallback: "iCloud Settings Sync"
-                    ),
-                    subtitle: L10n.string(
-                        "tvos_account_icloud_sync_subtitle",
-                        fallback: "Sync themes, layout, player preferences, and integration keys across Apple TVs on this iCloud account"
-                    ),
-                    isOn: $iCloudSyncEnabled,
-                    accentColor: accentColor
-                )
-
-                if iCloudSyncEnabled {
-                    SettingsActionRow(
-                        title: L10n.string("tvos_settings_icloud_sync_now", fallback: "Sync Now"),
-                        subtitle: L10n.string(
-                            "tvos_settings_icloud_sync_now_subtitle",
-                            fallback: "Push and pull the latest settings to and from iCloud"
-                        ),
-                        value: L10n.string("action_sync", fallback: "Sync"),
-                        accentColor: accentColor,
-                        action: {
-                            ICloudSettingsSyncManager.shared.syncNow()
-                        }
-                    )
-
-                    if let lastSync = iCloudSyncManager.lastSyncDate {
-                        SettingsInfoRow(
-                            title: L10n.string("tvos_settings_icloud_last_sync", fallback: "Last iCloud Sync"),
-                            value: DateFormatter.localizedString(from: lastSync, dateStyle: .short, timeStyle: .medium)
-                        )
-                    }
-                }
-
                 if isAuthenticated {
                     if sessionNeedsReauthentication {
                         SettingsActionRow(
@@ -3557,8 +2433,11 @@ private struct AccountSettingsView: View {
                     .disabled(onSignIn == nil)
                 }
             }
+
         }
-        .onAppear { refreshEditableName() }
+        .onAppear {
+            refreshEditableName()
+        }
         .onChange(of: activeProfile) { _, _ in refreshEditableName() }
         // Signing out removes the account and its local data from this Apple
         // TV, so it is confirmed first, as on Android.
@@ -3601,9 +2480,6 @@ private struct AccountSettingsView: View {
                     onChangeProfileBackground?(profile.id, backgroundId, backgroundUrl)
                 }
             }
-        }
-        .onChange(of: iCloudSyncEnabled) { _, newValue in
-            ICloudSettingsSyncManager.shared.isEnabled = newValue
         }
     }
 
@@ -3665,6 +2541,187 @@ private struct AccountSettingsView: View {
         editableProfileName = name
         profileName = name
         onChangeProfileName?(profileId, name)
+    }
+}
+
+/// Sync: the Nuvio account first, iCloud as a second copy, and what travels.
+private struct SyncSettingsView: View {
+    let accentColor: Color
+    let isAuthenticated: Bool
+    let sessionNeedsReauthentication: Bool
+    let onSignIn: (() -> Void)?
+
+    @AppStorage(SettingsKey.accountSyncWatchState) private var syncWatchState = true
+    // Unset only on a new install still waiting for iCloud; sync is off until then.
+    @AppStorage(SettingsKey.iCloudSyncEnabled, store: .standard) private var iCloudSyncEnabled = false
+    private let iCloudSyncManager = ICloudSettingsSyncManager.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            SettingsGroup(
+                title: L10n.string("tvos_account_group", fallback: "Nuvio Account"),
+                subtitle: L10n.string(
+                    "tvos_settings_sync_subtitle",
+                    fallback: "Keep this profile's settings the same on every Apple TV"
+                )
+            ) {
+                SettingsInfoRow(
+                    title: L10n.string("tvos_account_status", fallback: "Status"),
+                    value: accountSyncStatusText
+                )
+
+                if isAuthenticated && !sessionNeedsReauthentication {
+                    SettingsActionRow(
+                        title: L10n.string("tvos_settings_sync_account_now", fallback: "Sync Settings Now"),
+                        subtitle: L10n.string(
+                            "tvos_settings_sync_account_now_subtitle",
+                            fallback: "Send this profile's changes to your Nuvio account, then fetch the latest"
+                        ),
+                        value: L10n.string("action_sync", fallback: "Sync"),
+                        accentColor: accentColor
+                    ) {
+                        Task { @MainActor in
+                            // Send first, so the fetch can't undo a change still waiting to go.
+                            await NuvioSyncManager.current?.flushPendingPushesNow()
+                            NuvioSyncManager.current?.forcePull()
+                        }
+                    }
+                    .settingsEntryAnchor()
+                } else {
+                    SettingsActionRow(
+                        title: L10n.string("reauth_action_title", fallback: "Reconnect Account"),
+                        subtitle: L10n.string(
+                            "auth_sign_in_nuvio",
+                            fallback: "Sign in to Nuvio"
+                        ),
+                        value: L10n.string("tvos_settings_open", fallback: "Open"),
+                        accentColor: accentColor
+                    ) {
+                        onSignIn?()
+                    }
+                    .settingsEntryAnchor()
+                    .opacity(onSignIn != nil ? 1 : 0.46)
+                    .disabled(onSignIn == nil)
+                }
+
+                SettingsToggleRow(
+                    title: L10n.string(
+                        "tvos_account_sync_watched",
+                        fallback: "Sync Watched State"
+                    ),
+                    subtitle: L10n.string(
+                        "tvos_account_sync_watched_subtitle",
+                        fallback: "Keep watched history, resume points, and library state eligible for sync"
+                    ),
+                    isOn: $syncWatchState,
+                    accentColor: accentColor
+                )
+
+                SettingsInfoRow(
+                    title: L10n.string("tvos_settings_sync_contents", fallback: "What Syncs"),
+                    value: L10n.string(
+                        "tvos_settings_sync_contents_value",
+                        fallback: "Appearance, layout, playback and subtitle preferences. Passwords, keys and sign-ins never sync, and iCloud skips picture and sound tuning for this Apple TV."
+                    )
+                )
+            }
+
+            SettingsGroup(
+                title: L10n.string("tvos_settings_icloud_sync_title", fallback: "iCloud Sync"),
+                subtitle: L10n.string(
+                    "tvos_settings_icloud_group_subtitle",
+                    fallback: "A second copy for Apple TVs on the same Apple Account. Your Nuvio account comes first while you're signed in."
+                )
+            ) {
+                SettingsToggleRow(
+                    title: L10n.string(
+                        "tvos_account_icloud_sync",
+                        fallback: "iCloud Settings Sync"
+                    ),
+                    subtitle: L10n.string(
+                        "tvos_settings_icloud_sync_subtitle",
+                        fallback: "Sync configurations across all Apple TVs on the same iCloud account"
+                    ),
+                    isOn: $iCloudSyncEnabled,
+                    accentColor: accentColor
+                )
+
+                if iCloudSyncEnabled {
+                    SettingsInfoRow(
+                        title: "iCloud",
+                        value: iCloudStatusText
+                    )
+
+                    SettingsActionRow(
+                        title: L10n.string("tvos_settings_icloud_sync_now", fallback: "Sync Now"),
+                        subtitle: L10n.string(
+                            "tvos_settings_icloud_sync_now_subtitle",
+                            fallback: "Push and pull the latest settings to and from iCloud"
+                        ),
+                        value: L10n.string("action_sync", fallback: "Sync"),
+                        accentColor: accentColor
+                    ) {
+                        iCloudSyncManager.syncNow()
+                    }
+
+                    if let saved = iCloudSyncManager.lastLocalSave {
+                        SettingsInfoRow(
+                            title: L10n.string("tvos_settings_icloud_last_saved", fallback: "Last Saved for iCloud"),
+                            value: DateFormatter.localizedString(from: saved, dateStyle: .short, timeStyle: .short)
+                        )
+                    }
+                    if let received = iCloudSyncManager.lastRemoteChange {
+                        SettingsInfoRow(
+                            title: L10n.string("tvos_settings_icloud_last_received", fallback: "Last Received from iCloud"),
+                            value: DateFormatter.localizedString(from: received, dateStyle: .short, timeStyle: .short)
+                        )
+                    }
+                }
+            }
+        }
+        .onAppear {
+            if iCloudSyncEnabled { iCloudSyncManager.refreshAvailability() }
+        }
+        .onChange(of: iCloudSyncEnabled) { _, newValue in
+            ICloudSettingsSyncManager.shared.isEnabled = newValue
+        }
+    }
+
+    private var accountSyncStatusText: String {
+        guard isAuthenticated else {
+            return L10n.string("auth_sign_in_nuvio", fallback: "Sign in to Nuvio")
+        }
+        if sessionNeedsReauthentication {
+            return L10n.string("reauth_banner_title", fallback: "Account Sync Paused")
+        }
+        return L10n.string("tvos_common_on", fallback: "On")
+    }
+
+    /// Says what this Apple TV did, never that iCloud has the settings: tvOS gives
+    /// no confirmation of an upload.
+    private var iCloudStatusText: String {
+        switch iCloudSyncManager.state {
+        case .off:
+            return L10n.string("option_off", fallback: "Off")
+        case .unavailable:
+            // Free-account and most sideloaded builds have no iCloud entitlement.
+            return L10n.string(
+                "tvos_settings_icloud_unavailable_v2",
+                fallback: "Not available — this build isn't signed for iCloud"
+            )
+        case .pending:
+            return L10n.string("action_saving", fallback: "Saving…")
+        case .failed(let reason):
+            return reason
+        case .idle:
+            if iCloudSyncManager.isBackupOnly {
+                return L10n.string(
+                    "tvos_settings_icloud_backup_only",
+                    fallback: "Keeping a copy — your Nuvio account syncs settings"
+                )
+            }
+            return L10n.string("tvos_common_on", fallback: "On")
+        }
     }
 }
 
@@ -3899,6 +2956,14 @@ private struct AppearanceSettingsView: View {
     @AppStorage(SettingsKey.theme) private var theme = SettingsAccent.white.rawValue
     @AppStorage(SettingsKey.bodyColor) private var bodyColor = SettingsBackground.charcoal.rawValue
     @AppStorage(SettingsKey.font) private var appFont = "Inter"
+    /// Text Size lives in `AppFontManager`; the root applies it as the app's
+    /// Dynamic Type size, so text redraws in place.
+    private var textSizeSelection: Binding<String> {
+        Binding(
+            get: { AppFontManager.shared.textSize.rawValue },
+            set: { AppFontManager.shared.setTextSize(TextSizePreference(stored: $0), persist: true) }
+        )
+    }
     /// BCP-47 language tag; empty string means System default (matches Android TV).
     @AppStorage(SettingsKey.language) private var languageTag = ""
     @AppStorage(SettingsKey.amoled) private var amoled = false
@@ -4206,6 +3271,18 @@ private struct AppearanceSettingsView: View {
                 .onChange(of: appFont) { _, newValue in
                     AppFontManager.shared.setFont(AppFont.fromStored(newValue), persist: true)
                 }
+
+                SettingsChoiceRow(
+                    title: L10n.string("tvos_settings_text_size", fallback: "Text Size"),
+                    subtitle: L10n.string(
+                        "appearance_text_size_subtitle_v2",
+                        fallback: "Automatic follows the Apple TV's text size (tvOS 27 and later). Any other choice is used instead."
+                    ),
+                    selection: textSizeSelection,
+                    options: TextSizePreference.allCases.map(\.rawValue),
+                    optionLabels: Dictionary(uniqueKeysWithValues: TextSizePreference.allCases.map { ($0.rawValue, $0.label) }),
+                    accentColor: accentColor
+                )
 
                 // Same SettingsActionRow + LanguagePickerWindow pattern as Preferred Audio.
                 SettingsActionRow(
@@ -14686,10 +13763,6 @@ struct ProviderLoginGlassButton: View {
 
 private struct PlaybackSettingsView: View {
     let accentColor: Color
-    let languageFocus: FocusState<LanguagePickerKind?>.Binding
-    let onAudioLanguage: () -> Void
-    let onSecondaryAudioLanguage: () -> Void
-    let onSubtitleLanguages: () -> Void
 
     @AppStorage(SettingsKey.playerEngine) private var playerEngine = "Auto"
     @AppStorage(SettingsKey.externalPlayer) private var externalPlayer = ExternalPlayer.builtIn.rawValue
@@ -14721,33 +13794,19 @@ private struct PlaybackSettingsView: View {
     @AppStorage(SettingsKey.timelineOpeningColor) private var timelineOpeningColor = PlaybackChapters.defaultOpeningColor
     @AppStorage(SettingsKey.timelineEndingColor) private var timelineEndingColor = PlaybackChapters.defaultEndingColor
     @AppStorage(SettingsKey.timelineSegmentsEnabled) private var timelineSegmentsEnabled = false
-    @AppStorage(SettingsKey.subtitleAutoSync) private var subtitleAutoSync = false
-    @AppStorage(SettingsKey.subtitleAutoSyncToleranceMs) private var subtitleAutoSyncToleranceMs = 0
     @State private var seekrKeyCheck: SeekrKeyCheck = .unchecked
     @State private var seekrKeyCheckTask: Task<Void, Never>?
     @AppStorage(SettingsKey.showLoadingStatus) private var showLoadingStatus = true
     @AppStorage(SettingsKey.postPlayRecommendationsEnabled) private var postPlayRecommendationsEnabled = true
     @AppStorage(SettingsKey.trailersEnabled) private var trailersEnabled = true
-    @AppStorage(SettingsKey.backgroundTrailersEnabled) private var backgroundTrailersEnabled = false
+    // On by default, as Details treats it (it used to read Off here while playing).
+    @AppStorage(SettingsKey.backgroundTrailersEnabled) private var backgroundTrailersEnabled = true
     @AppStorage(SettingsKey.trailerPreviewSound) private var trailerPreviewSound = false
     @AppStorage(SettingsKey.trailerSound) private var trailerSound = false
     @AppStorage(SettingsKey.trailerDelay) private var trailerDelay = 7
     @AppStorage(SettingsKey.trailerSource) private var trailerSource = TrailerSourceMode.auto.rawValue
     @AppStorage(SettingsKey.trailerLanguage) private var trailerLanguage = TrailerLanguagePreference.autoValue
-    @AppStorage(SettingsKey.audioLanguage) private var audioLanguage = "System"
-    @AppStorage(SettingsKey.secondaryAudioLanguage) private var secondaryAudioLanguage = SubtitleLanguagePreferences.secondaryAudioDefaultOption
-    @AppStorage(SettingsKey.prioritizeSecondaryAudioLanguage) private var prioritizeSecondaryAudioLanguage = true
-    @AppStorage(SettingsKey.subtitleLanguages) private var subtitleLanguages = ""
-    @AppStorage(SettingsKey.subtitleLanguage) private var subtitleLanguage = "System"
-    @AppStorage(SettingsKey.subtitleLanguageSecondary) private var subtitleLanguageSecondary = "None"
-    @AppStorage(SettingsKey.subtitleLanguageTertiary) private var subtitleLanguageTertiary = "None"
-    @AppStorage(SettingsKey.forcedSubtitles) private var forcedSubtitles = true
-    @AppStorage(SettingsKey.preferExternalSubtitles) private var preferExternalSubtitles = false
-    @AppStorage(SettingsKey.preferredSubtitleFormat) private var preferredSubtitleFormat = SubtitleFormatPreference.auto.rawValue
-    @AppStorage(SettingsKey.frameRateMatching) private var frameRateMatching = "Always"
     @AppStorage(SettingsKey.networkCache) private var networkCache = "Auto"
-    @AppStorage(SettingsKey.assOverrideMode) private var assOverrideMode = "Off"
-    @AppStorage(SettingsKey.secondarySubtitlePosition) private var secondarySubtitlePosition = DualSubtitlePosition.auto.rawValue
     @AppStorage(SettingsKey.playerShowPiP) private var playerShowPiP = true
     @AppStorage(SettingsKey.playerShowEpisodes) private var playerShowEpisodes = true
     @AppStorage(SettingsKey.playerShowSources) private var playerShowSources = true
@@ -14760,7 +13819,6 @@ private struct PlaybackSettingsView: View {
     @AppStorage(SettingsKey.shuffleAllSeries) private var shuffleAllSeries = false
     @AppStorage(SettingsKey.sceneFeatureEnabled) private var sceneFeatureEnabled = true
 
-    @State private var showingAudioVideoProcessingSettings = false
     @State private var showingPlayerButtonSettings = false
     @State private var showingInSightSectionsSettings = false
     @State private var inSightSectionsEnabledCount = TVSceneTabOrder.enabledTabCount()
@@ -14772,11 +13830,9 @@ private struct PlaybackSettingsView: View {
     private var uninstalledExternalPlayers: Set<String> {
         Set(ExternalPlayer.allCases.filter { !$0.isInstalled }.map(\.rawValue))
     }
-    private let frameRateModes = ["Off", "On start/stop", "Always"]
     /// Buffer profiles: Auto scales to RAM; Conservative/Large match product names;
     /// legacy Small/Medium/Large keys still work via PlaybackCacheSettings.
     private let cacheModes = ["Auto", "Conservative", "Medium", "Large", "Max", "Ultra"]
-    private let assModes = ["Off", "Strip", "Scale", "Force"]
     private let streamSortModes = StreamSortOption.allCases.filter { $0 != .recommended }.map(\.rawValue)
     private let lastLinkCacheOptions = ["1 Hour", "6 Hours", "12 Hours", "1 Day", "2 Days", "3 Days", "7 Days"]
 
@@ -14920,14 +13976,6 @@ private struct PlaybackSettingsView: View {
                 .disabled(externalPlayer == ExternalPlayer.builtIn.rawValue)
 
                 SettingsOptionRow(
-                    title: L10n.string("tvos_settings_frame_rate_matching", fallback: "Frame Rate Matching"),
-                    subtitle: L10n.string("tvos_settings_match_display_refresh_to_video_apple_tv__eb667d81", fallback: "Match display refresh to video; Apple TV Match Content must also be enabled"),
-                    selection: $frameRateMatching,
-                    options: frameRateModes,
-                    accentColor: accentColor
-                )
-
-                SettingsOptionRow(
                     title: L10n.string("tvos_settings_buffer_profile", fallback: "Buffer Profile"),
                     subtitle: L10n.string(
                         "tvos_settings_buffer_profile_aether",
@@ -14936,17 +13984,6 @@ private struct PlaybackSettingsView: View {
                     selection: $networkCache,
                     options: cacheModes,
                     accentColor: accentColor
-                )
-
-                SettingsActionRow(
-                    title: L10n.string("tvos_settings_audio_video_processing", fallback: "Audio & Video Processing"),
-                    subtitle: L10n.string(
-                        "tvos_settings_audio_video_processing_subtitle",
-                        fallback: "Audio & video processing (AetherEngine only; MPVKit unsupported): spatial audio, Dolby Vision FEL, upscaling, and disk cache"
-                    ),
-                    value: L10n.string("tvos_settings_open", fallback: "Open"),
-                    accentColor: accentColor,
-                    action: { showingAudioVideoProcessingSettings = true }
                 )
             }
 
@@ -15026,41 +14063,6 @@ private struct PlaybackSettingsView: View {
                 .onChange(of: seekrApiKey) { _, _ in
                     checkSeekrApiKey(afterNanoseconds: 1_000_000_000)
                 }
-            }
-
-            SettingsGroup(
-                title: L10n.string("tvos_settings_subtitle_autosync_title", fallback: "AutoSubSync"),
-                subtitle: L10n.string(
-                    "tvos_settings_subtitle_autosync_subtitle",
-                    fallback: "Lines add-on subtitles up with the timing of the subtitles embedded in the video (MKV). Only the subtitle you play is checked; it switches to the synced copy within seconds. A different intro or a cut scene gets a shift of its own."
-                )
-            ) {
-                SettingsToggleRow(
-                    title: L10n.string("tvos_settings_subtitle_autosync", fallback: "Use AutoSubSync"),
-                    subtitle: L10n.string(
-                        "tvos_settings_subtitle_autosync_toggle_subtitle",
-                        fallback: "Debrid, Usenet and media servers. The original timing stays available in the player's subtitle settings."
-                    ),
-                    isOn: $subtitleAutoSync,
-                    accentColor: accentColor
-                )
-
-                SettingsOptionRow(
-                    title: L10n.string("tvos_settings_subtitle_autosync_tolerance", fallback: "AutoSubSync Tolerance"),
-                    subtitle: L10n.string(
-                        "tvos_settings_subtitle_autosync_tolerance_subtitle",
-                        fallback: "Keep the subtitle's own timing when the correction is this small or smaller."
-                    ),
-                    selection: Binding(
-                        get: { "\(subtitleAutoSyncToleranceMs) ms" },
-                        set: { value in
-                            subtitleAutoSyncToleranceMs = Int(value.replacingOccurrences(of: " ms", with: "")) ?? 0
-                        }
-                    ),
-                    options: SubtitleAutoSyncSettings.toleranceChoicesMs.map { "\($0) ms" },
-                    accentColor: accentColor
-                )
-                .disabled(!subtitleAutoSync)
             }
 
             SettingsFeatureSummaryCard(
@@ -15493,6 +14495,235 @@ private struct PlaybackSettingsView: View {
                 )
             }
 
+
+        }
+        .onReceive(NotificationCenter.default.publisher(for: TVSceneTabOrder.changedNotification).receive(on: RunLoop.main)) { _ in
+            refreshInSightSectionsSummary()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: ProfileSettings.settingsChangedNotification).receive(on: RunLoop.main)) { _ in
+            refreshInSightSectionsSummary()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).receive(on: RunLoop.main)) { _ in
+            refreshInSightSectionsSummary()
+        }
+        .onAppear {
+            refreshInSightSectionsSummary()
+            let canonical = PlayerEngineSetting.migrated(from: playerEngine).settingsRawValue
+            if playerEngine != canonical {
+                playerEngine = canonical
+            }
+        }
+        .settingsSearchPage(.playerButtons, isPresented: $showingPlayerButtonSettings)
+        .fullScreenCover(isPresented: $showingPlayerButtonSettings) {
+            SettingsFeatureSettingsSheet(
+                title: L10n.string("tvos_playback_player_buttons", fallback: "Player Buttons"),
+                subtitle: L10n.string(
+                    "tvos_settings_player_buttons_manage_subtitle",
+                    fallback: "Choose which player buttons appear and arrange their left-to-right order"
+                )
+            ) {
+                PlayerButtonsSettingsSection(
+                    accentColor: accentColor,
+                    playerShowPiP: $playerShowPiP,
+                    playerShowEpisodes: $playerShowEpisodes,
+                    playerShowSources: $playerShowSources,
+                    playerShowSubtitles: $playerShowSubtitles,
+                    playerShowAudio: $playerShowAudio,
+                    playerShowSpeed: $playerShowSpeed,
+                    playerShowEngineSwitch: $playerShowEngineSwitch
+                )
+            }
+            .modifier(ClearPresentationBackgroundIfAvailable())
+        }
+        .settingsSearchPage(.inSightSections, isPresented: $showingInSightSectionsSettings)
+        .fullScreenCover(isPresented: $showingInSightSectionsSettings) {
+            SettingsFeatureSettingsSheet(
+                title: L10n.string("tvos_settings_insight_sections", fallback: "InSight Sections"),
+                subtitle: L10n.string(
+                    "tvos_settings_insight_sections_manage_subtitle",
+                    fallback: "Enable InSight, choose its tabs, and arrange them in the panel"
+                )
+            ) {
+                InSightSectionsSettingsSection(
+                    accentColor: accentColor,
+                    sceneFeatureEnabled: $sceneFeatureEnabled
+                )
+            }
+            .modifier(ClearPresentationBackgroundIfAvailable())
+        }
+    }
+
+    private var visiblePlayerButtonCount: Int {
+        [playerShowPiP, playerShowEpisodes, playerShowSources, playerShowSubtitles, playerShowAudio, playerShowSpeed, playerShowEngineSwitch]
+            .filter { $0 }
+            .count
+    }
+
+    private func refreshInSightSectionsSummary() {
+        let count = TVSceneTabOrder.enabledTabCount()
+        guard inSightSectionsEnabledCount != count else { return }
+        inSightSectionsEnabledCount = count
+    }
+
+    private var trailerSourceOptions: [String] {
+        TrailerSourceMode.allCases.map(\.rawValue)
+    }
+
+    private var trailerSourceLabels: [String: String] {
+        Dictionary(uniqueKeysWithValues: TrailerSourceMode.allCases.map { ($0.rawValue, $0.displayTitle) })
+    }
+
+    private var trailerLanguageOptions: [String] {
+        [TrailerLanguagePreference.autoValue, TrailerLanguagePreference.followAppValue]
+            + AppLanguage.pickerLanguages.filter { $0 != .system }.map(\.tag)
+    }
+
+    private var trailerLanguageLabels: [String: String] {
+        var labels: [String: String] = [
+            TrailerLanguagePreference.autoValue: L10n.string("tvos_settings_option_auto", fallback: "Auto"),
+            TrailerLanguagePreference.followAppValue: L10n.string("appearance_language", fallback: "App Language")
+        ]
+        for language in AppLanguage.pickerLanguages where language != .system {
+            labels[language.tag] = language.nativeDisplayName
+        }
+        return labels
+    }
+
+    private var trailerLanguageSelection: Binding<String> {
+        Binding(
+            get: {
+                let trimmed = trailerLanguage.trimmingCharacters(in: .whitespacesAndNewlines)
+                if trimmed.isEmpty || trimmed.caseInsensitiveCompare(TrailerLanguagePreference.autoValue) == .orderedSame {
+                    return TrailerLanguagePreference.autoValue
+                }
+                if trimmed.caseInsensitiveCompare(TrailerLanguagePreference.followAppValue) == .orderedSame {
+                    return TrailerLanguagePreference.followAppValue
+                }
+                let matched = AppLanguage.fromStored(trimmed)
+                if matched != .system {
+                    return matched.tag
+                }
+                if let base = trimmed.replacingOccurrences(of: "_", with: "-").split(separator: "-").first.map(String.init) {
+                    let baseMatch = AppLanguage.fromStored(base)
+                    if baseMatch != .system {
+                        return baseMatch.tag
+                    }
+                }
+                return TrailerLanguagePreference.autoValue
+            },
+            set: { newValue in
+                trailerLanguage = newValue
+            }
+        )
+    }
+
+}
+
+@MainActor
+private struct GeneratedSubtitlesSettingsRow: View {
+    let accentColor: Color
+
+    @ObservedObject private var modelStore = SpeechModelStore.shared
+    @AppStorage(SettingsKey.generatedSubtitlesFallback) private var generatedSubtitlesFallback = false
+
+    private var subtitleText: String {
+        let base = L10n.string(
+            "tvos_settings_generated_subtitles_subtitle",
+            fallback: "On-device English speech-to-text subtitles for English audio when no English dialogue track exists (~230 MB download on first use, AetherEngine only)."
+        )
+        guard generatedSubtitlesFallback else { return base }
+        return "\(base) Status: \(modelStore.statusText)"
+    }
+
+    var body: some View {
+        SettingsToggleRow(
+            title: L10n.string("tvos_settings_generated_subtitles", fallback: "Generated Subtitles (English)"),
+            subtitle: subtitleText,
+            isOn: Binding(
+                get: { generatedSubtitlesFallback },
+                set: { newValue in
+                    generatedSubtitlesFallback = newValue
+                    if newValue {
+                        SpeechModelStore.shared.prepare()
+                    }
+                }
+            ),
+            accentColor: accentColor
+        )
+    }
+}
+
+@MainActor
+/// Picture & Sound: how video and audio reach this Apple TV's TV and speakers.
+/// Kept per Apple TV: iCloud doesn't carry these (`SettingsSyncPolicy`).
+private struct PictureSoundSettingsView: View {
+    let accentColor: Color
+    @AppStorage(SettingsKey.frameRateMatching) private var frameRateMatching = "Always"
+    private let frameRateModes = ["Off", "On start/stop", "Always"]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            SettingsGroup(
+                title: L10n.string("settings_stream_display_section", fallback: "Display"),
+                subtitle: L10n.string(
+                    "tvos_settings_picture_display_subtitle",
+                    fallback: "How video is sent to your TV"
+                )
+            ) {
+                SettingsOptionRow(
+                    title: L10n.string("tvos_settings_frame_rate_matching", fallback: "Frame Rate Matching"),
+                    subtitle: L10n.string("tvos_settings_match_display_refresh_to_video_apple_tv__eb667d81", fallback: "Match display refresh to video; Apple TV Match Content must also be enabled"),
+                    selection: $frameRateMatching,
+                    options: frameRateModes,
+                    accentColor: accentColor
+                )
+                .settingsEntryAnchor()
+            }
+
+            Text(L10n.string(
+                "tvos_settings_audio_video_processing_manage_subtitle",
+                fallback: "Audio and video processing settings apply to AetherEngine only (MPVKit does not support them). Disk cache applies to all engines."
+            ))
+            .nuvioFont(.caption1)
+            .foregroundColor(.white.opacity(0.62))
+            .fixedSize(horizontal: false, vertical: true)
+
+            AudioVideoProcessingSettingsSection(accentColor: accentColor)
+        }
+    }
+}
+
+/// Subtitles & Languages: which audio and subtitles play, their timing, and how
+/// subtitles look. The style preview stays pinned above everything.
+private struct SubtitlesLanguagesSettingsView: View {
+    let accentColor: Color
+    let languageFocus: FocusState<LanguagePickerKind?>.Binding
+    let onAudioLanguage: () -> Void
+    let onSecondaryAudioLanguage: () -> Void
+    let onSubtitleLanguages: () -> Void
+
+    @AppStorage(SettingsKey.subtitleAutoSync) private var subtitleAutoSync = false
+    @AppStorage(SettingsKey.subtitleAutoSyncToleranceMs) private var subtitleAutoSyncToleranceMs = 0
+    @AppStorage(SettingsKey.audioLanguage) private var audioLanguage = "System"
+    @AppStorage(SettingsKey.secondaryAudioLanguage) private var secondaryAudioLanguage = SubtitleLanguagePreferences.secondaryAudioDefaultOption
+    @AppStorage(SettingsKey.prioritizeSecondaryAudioLanguage) private var prioritizeSecondaryAudioLanguage = true
+    @AppStorage(SettingsKey.subtitleLanguages) private var subtitleLanguages = ""
+    @AppStorage(SettingsKey.subtitleLanguage) private var subtitleLanguage = "System"
+    @AppStorage(SettingsKey.subtitleLanguageSecondary) private var subtitleLanguageSecondary = "None"
+    @AppStorage(SettingsKey.subtitleLanguageTertiary) private var subtitleLanguageTertiary = "None"
+    @AppStorage(SettingsKey.forcedSubtitles) private var forcedSubtitles = true
+    @AppStorage(SettingsKey.preferExternalSubtitles) private var preferExternalSubtitles = false
+    @AppStorage(SettingsKey.preferredSubtitleFormat) private var preferredSubtitleFormat = SubtitleFormatPreference.auto.rawValue
+    @AppStorage(SettingsKey.assOverrideMode) private var assOverrideMode = "Off"
+    @AppStorage(SettingsKey.secondarySubtitlePosition) private var secondarySubtitlePosition = DualSubtitlePosition.auto.rawValue
+    private let assModes = ["Off", "Strip", "Scale", "Force"]
+
+    var body: some View {
+        SubtitleStyleEditor(accentColor: accentColor, leadingContent: AnyView(languageAndTiming))
+    }
+
+    private var languageAndTiming: some View {
+        VStack(alignment: .leading, spacing: 22) {
             SettingsGroup(
                 title: L10n.string("tvos_playback_audio_subtitles", fallback: "Audio & Subtitle Languages"),
                 subtitle: L10n.string(
@@ -15614,86 +14845,41 @@ private struct PlaybackSettingsView: View {
                 )
             }
 
-        }
-        .onReceive(NotificationCenter.default.publisher(for: TVSceneTabOrder.changedNotification).receive(on: RunLoop.main)) { _ in
-            refreshInSightSectionsSummary()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: ProfileSettings.settingsChangedNotification).receive(on: RunLoop.main)) { _ in
-            refreshInSightSectionsSummary()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).receive(on: RunLoop.main)) { _ in
-            refreshInSightSectionsSummary()
-        }
-        .onAppear {
-            refreshInSightSectionsSummary()
-            let canonical = PlayerEngineSetting.migrated(from: playerEngine).settingsRawValue
-            if playerEngine != canonical {
-                playerEngine = canonical
-            }
-        }
-        .settingsSearchPage(.playerButtons, isPresented: $showingPlayerButtonSettings)
-        .fullScreenCover(isPresented: $showingPlayerButtonSettings) {
-            SettingsFeatureSettingsSheet(
-                title: L10n.string("tvos_playback_player_buttons", fallback: "Player Buttons"),
+            SettingsGroup(
+                title: L10n.string("tvos_settings_subtitle_autosync_title", fallback: "AutoSubSync"),
                 subtitle: L10n.string(
-                    "tvos_settings_player_buttons_manage_subtitle",
-                    fallback: "Choose which player buttons appear and arrange their left-to-right order"
+                    "tvos_settings_subtitle_autosync_subtitle",
+                    fallback: "Lines add-on subtitles up with the timing of the subtitles embedded in the video (MKV). Only the subtitle you play is checked; it switches to the synced copy within seconds. A different intro or a cut scene gets a shift of its own."
                 )
             ) {
-                PlayerButtonsSettingsSection(
-                    accentColor: accentColor,
-                    playerShowPiP: $playerShowPiP,
-                    playerShowEpisodes: $playerShowEpisodes,
-                    playerShowSources: $playerShowSources,
-                    playerShowSubtitles: $playerShowSubtitles,
-                    playerShowAudio: $playerShowAudio,
-                    playerShowSpeed: $playerShowSpeed,
-                    playerShowEngineSwitch: $playerShowEngineSwitch
+                SettingsToggleRow(
+                    title: L10n.string("tvos_settings_subtitle_autosync", fallback: "Use AutoSubSync"),
+                    subtitle: L10n.string(
+                        "tvos_settings_subtitle_autosync_toggle_subtitle",
+                        fallback: "Debrid, Usenet and media servers. The original timing stays available in the player's subtitle settings."
+                    ),
+                    isOn: $subtitleAutoSync,
+                    accentColor: accentColor
                 )
-            }
-            .modifier(ClearPresentationBackgroundIfAvailable())
-        }
-        .settingsSearchPage(.inSightSections, isPresented: $showingInSightSectionsSettings)
-        .fullScreenCover(isPresented: $showingInSightSectionsSettings) {
-            SettingsFeatureSettingsSheet(
-                title: L10n.string("tvos_settings_insight_sections", fallback: "InSight Sections"),
-                subtitle: L10n.string(
-                    "tvos_settings_insight_sections_manage_subtitle",
-                    fallback: "Enable InSight, choose its tabs, and arrange them in the panel"
-                )
-            ) {
-                InSightSectionsSettingsSection(
-                    accentColor: accentColor,
-                    sceneFeatureEnabled: $sceneFeatureEnabled
-                )
-            }
-            .modifier(ClearPresentationBackgroundIfAvailable())
-        }
-        .settingsSearchPage(.audioVideoProcessing, isPresented: $showingAudioVideoProcessingSettings)
-        .fullScreenCover(isPresented: $showingAudioVideoProcessingSettings) {
-            SettingsFeatureSettingsSheet(
-                title: L10n.string("tvos_settings_audio_video_processing", fallback: "Audio & Video Processing"),
-                subtitle: L10n.string(
-                    "tvos_settings_audio_video_processing_manage_subtitle",
-                    fallback: "Audio and video processing settings apply to AetherEngine only (MPVKit does not support them). Disk cache applies to all engines."
-                )
-            ) {
-                AudioVideoProcessingSettingsSection(accentColor: accentColor)
-            }
-            .modifier(ClearPresentationBackgroundIfAvailable())
-        }
-    }
 
-    private var visiblePlayerButtonCount: Int {
-        [playerShowPiP, playerShowEpisodes, playerShowSources, playerShowSubtitles, playerShowAudio, playerShowSpeed, playerShowEngineSwitch]
-            .filter { $0 }
-            .count
-    }
-
-    private func refreshInSightSectionsSummary() {
-        let count = TVSceneTabOrder.enabledTabCount()
-        guard inSightSectionsEnabledCount != count else { return }
-        inSightSectionsEnabledCount = count
+                SettingsOptionRow(
+                    title: L10n.string("tvos_settings_subtitle_autosync_tolerance", fallback: "AutoSubSync Tolerance"),
+                    subtitle: L10n.string(
+                        "tvos_settings_subtitle_autosync_tolerance_subtitle",
+                        fallback: "Keep the subtitle's own timing when the correction is this small or smaller."
+                    ),
+                    selection: Binding(
+                        get: { "\(subtitleAutoSyncToleranceMs) ms" },
+                        set: { value in
+                            subtitleAutoSyncToleranceMs = Int(value.replacingOccurrences(of: " ms", with: "")) ?? 0
+                        }
+                    ),
+                    options: SubtitleAutoSyncSettings.toleranceChoicesMs.map { "\($0) ms" },
+                    accentColor: accentColor
+                )
+                .disabled(!subtitleAutoSync)
+            }
+        }
     }
 
     private var audioLanguageSummary: String {
@@ -15706,58 +14892,6 @@ private struct PlaybackSettingsView: View {
         SubtitleLanguagePreferences.secondaryAudioSettingsOptions.contains(secondaryAudioLanguage)
             ? secondaryAudioLanguage
             : SubtitleLanguagePreferences.secondaryAudioDefaultOption
-    }
-
-    private var trailerSourceOptions: [String] {
-        TrailerSourceMode.allCases.map(\.rawValue)
-    }
-
-    private var trailerSourceLabels: [String: String] {
-        Dictionary(uniqueKeysWithValues: TrailerSourceMode.allCases.map { ($0.rawValue, $0.displayTitle) })
-    }
-
-    private var trailerLanguageOptions: [String] {
-        [TrailerLanguagePreference.autoValue, TrailerLanguagePreference.followAppValue]
-            + AppLanguage.pickerLanguages.filter { $0 != .system }.map(\.tag)
-    }
-
-    private var trailerLanguageLabels: [String: String] {
-        var labels: [String: String] = [
-            TrailerLanguagePreference.autoValue: L10n.string("tvos_settings_option_auto", fallback: "Auto"),
-            TrailerLanguagePreference.followAppValue: L10n.string("appearance_language", fallback: "App Language")
-        ]
-        for language in AppLanguage.pickerLanguages where language != .system {
-            labels[language.tag] = language.nativeDisplayName
-        }
-        return labels
-    }
-
-    private var trailerLanguageSelection: Binding<String> {
-        Binding(
-            get: {
-                let trimmed = trailerLanguage.trimmingCharacters(in: .whitespacesAndNewlines)
-                if trimmed.isEmpty || trimmed.caseInsensitiveCompare(TrailerLanguagePreference.autoValue) == .orderedSame {
-                    return TrailerLanguagePreference.autoValue
-                }
-                if trimmed.caseInsensitiveCompare(TrailerLanguagePreference.followAppValue) == .orderedSame {
-                    return TrailerLanguagePreference.followAppValue
-                }
-                let matched = AppLanguage.fromStored(trimmed)
-                if matched != .system {
-                    return matched.tag
-                }
-                if let base = trimmed.replacingOccurrences(of: "_", with: "-").split(separator: "-").first.map(String.init) {
-                    let baseMatch = AppLanguage.fromStored(base)
-                    if baseMatch != .system {
-                        return baseMatch.tag
-                    }
-                }
-                return TrailerLanguagePreference.autoValue
-            },
-            set: { newValue in
-                trailerLanguage = newValue
-            }
-        )
     }
 
     private var subtitleLanguageSummary: String {
@@ -15773,41 +14907,6 @@ private struct PlaybackSettingsView: View {
     }
 }
 
-@MainActor
-private struct GeneratedSubtitlesSettingsRow: View {
-    let accentColor: Color
-
-    @ObservedObject private var modelStore = SpeechModelStore.shared
-    @AppStorage(SettingsKey.generatedSubtitlesFallback) private var generatedSubtitlesFallback = false
-
-    private var subtitleText: String {
-        let base = L10n.string(
-            "tvos_settings_generated_subtitles_subtitle",
-            fallback: "On-device English speech-to-text subtitles for English audio when no English dialogue track exists (~230 MB download on first use, AetherEngine only)."
-        )
-        guard generatedSubtitlesFallback else { return base }
-        return "\(base) Status: \(modelStore.statusText)"
-    }
-
-    var body: some View {
-        SettingsToggleRow(
-            title: L10n.string("tvos_settings_generated_subtitles", fallback: "Generated Subtitles (English)"),
-            subtitle: subtitleText,
-            isOn: Binding(
-                get: { generatedSubtitlesFallback },
-                set: { newValue in
-                    generatedSubtitlesFallback = newValue
-                    if newValue {
-                        SpeechModelStore.shared.prepare()
-                    }
-                }
-            ),
-            accentColor: accentColor
-        )
-    }
-}
-
-@MainActor
 private struct AudioVideoProcessingSettingsSection: View {
     let accentColor: Color
 
@@ -16575,11 +15674,6 @@ private struct InSightSectionsSettingsSection: View {
 // MARK: - Subtitle Style tab
 
 /// Thin wrapper used by the Settings sidebar tab.
-private struct SubtitleStyleSettingsView: View {
-    let accentColor: Color
-    var body: some View { SubtitleStyleEditor(accentColor: accentColor) }
-}
-
 /// A single row in the subtitle presets reorder panel matching the Add-ons manager design.
 private struct SubtitlePresetSettingsRow: View {
     let preset: SubtitleStylePreset
@@ -16849,6 +15943,9 @@ private struct SubtitlePresetsSettingsSection: View {
 /// live while you watch.
 struct SubtitleStyleEditor: View {
     let accentColor: Color
+    /// Shown above the style controls, inside their scroll (Subtitles & Languages
+    /// puts the language and timing rows here).
+    var leadingContent: AnyView? = nil
     var onChange: (() -> Void)? = nil
 
     @ObservedObject private var fontLibrary = SubtitleFontLibrary.shared
@@ -16902,7 +15999,10 @@ struct SubtitleStyleEditor: View {
             SubtitlePreviewCard(style: style)
 
             ScrollView {
-                controls
+                VStack(alignment: .leading, spacing: 22) {
+                    if let leadingContent { leadingContent }
+                    controls
+                }
                     // Generous trailing room so the last rows can scroll clear of
                     // the scroll view's bottom clip edge — without it, focusing the
                     // final stepper leaves its +/- controls sliced off the bottom.
@@ -27583,32 +26683,49 @@ private struct SettingsDetailHeader: View {
     let accentColor: Color
 
     var body: some View {
-        HStack(alignment: .center, spacing: 20) {
+        HStack(alignment: .center, spacing: 24) {
             Image(systemName: iconName)
-                .font(.system(size: 36, weight: .semibold))
+                .nuvioFont(size: 34, relativeTo: .title3, weight: .semibold, family: .system)
                 .foregroundColor(accentColor)
-                .frame(width: 70, height: 70)
-                .settingsGlass(shape: Circle(), isProminent: true)
-                .overlay(
-                    Circle()
-                        .strokeBorder(accentColor.opacity(0.55), lineWidth: 1)
-                )
+                .frame(width: 76, height: 76)
+                .background(Color.white.opacity(0.08), in: Circle())
 
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(title)
-                    .font(.appFont(size: 40, weight: .bold))
+                    .nuvioFont(.title3, weight: .bold)
                     .foregroundColor(.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.82)
-
-                Text(subtitle)
-                    .font(.appFont(size: 20, weight: .medium))
-                    .foregroundColor(.white.opacity(0.62))
                     .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if !subtitle.isEmpty {
+                    Text(subtitle)
+                        .nuvioFont(.caption1)
+                        .foregroundColor(SettingsPalette.secondaryText)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
-            Spacer()
+            Spacer(minLength: 0)
         }
+        .padding(.bottom, 8)
+    }
+}
+
+/// Shared measurements and colors for Settings rows, so every page lines up.
+enum SettingsPalette {
+    /// Secondary text: descriptions and values that aren't the focus.
+    static let secondaryText = Color.white.opacity(0.68)
+    /// A row at rest. No glass here: Liquid Glass is for controls in focus,
+    /// not for content (Human Interface Guidelines > Materials).
+    static let restFill = Color.white.opacity(0.06)
+    static let focusFill = Color.white.opacity(0.20)
+    static let rowCornerRadius: CGFloat = 26
+    static let rowMinHeight: CGFloat = 96
+    static let valueMaxWidth: CGFloat = 420
+
+    static var rowShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: rowCornerRadius, style: .continuous)
     }
 }
 
@@ -27618,30 +26735,34 @@ private struct SettingsGroup<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 5) {
+        // A titled section of rows, as in the Apple TV's own Settings: no panel
+        // behind it, so pages read as one clean list.
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(title)
-                    .font(.appFont(size: 28, weight: .bold))
+                    .nuvioFont(.callout, weight: .bold)
                     .foregroundColor(.white)
-
-                Text(subtitle)
-                    .font(.appFont(size: 18, weight: .medium))
-                    .foregroundColor(.white.opacity(0.56))
                     .fixedSize(horizontal: false, vertical: true)
+
+                if !subtitle.isEmpty {
+                    Text(subtitle)
+                        .nuvioFont(.caption2)
+                        .foregroundColor(SettingsPalette.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+            .padding(.horizontal, 8)
 
             VStack(spacing: 12) {
                 content
             }
             .environment(\.settingsSearchGroup, title)
         }
-        .padding(24)
+        .padding(.top, 8)
+        .padding(.bottom, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .settingsGlass(shape: AppPanelStyle.shape(), isProminent: false)
-        .overlay(
-            AppPanelStyle.shape()
-                .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
-        )
+        // Items inside draw flat fills, not glass of their own.
+        .environment(\.onGlassPanel, true)
     }
 }
 
@@ -27668,17 +26789,9 @@ private struct SettingsToggleRow: View {
 
                 Spacer(minLength: 24)
 
-                HStack(spacing: 10) {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(displayedIsOn ? accentColor : Color.white.opacity(0.24))
-                        .frame(width: 54, height: 30)
-                        .overlay(alignment: displayedIsOn ? .trailing : .leading) {
-                            Circle()
-                                .fill(displayedIsOn && accentColor == .white ? Color.black : Color.white)
-                                .frame(width: 22, height: 22)
-                                .padding(4)
-                        }
-                }
+                // "On"/"Off" in words, as the Apple TV's Settings do: a small
+                // switch is hard to read from the sofa.
+                SettingsOnOffBadge(isOn: displayedIsOn, accentColor: accentColor)
             }
         }
         .buttonStyle(PosterCardButtonStyle())
@@ -27689,6 +26802,31 @@ private struct SettingsToggleRow: View {
         .opacity(canInteract ? 1 : 0.46)
         .disabled(!canInteract)
         .accessibilityValue(displayedIsOn ? L10n.string("subtitle_on", fallback: "On") : L10n.string("playback_afr_off", fallback: "Off"))
+    }
+}
+
+/// A toggle's state as a word with a coloured dot.
+private struct SettingsOnOffBadge: View {
+    let isOn: Bool
+    let accentColor: Color
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Circle()
+                .fill(isOn ? accentColor : Color.white.opacity(0.32))
+                .frame(width: 12, height: 12)
+
+            Text(isOn
+                 ? L10n.string("tvos_common_on", fallback: "On")
+                 : L10n.string("tvos_common_off", fallback: "Off"))
+                .nuvioFont(.caption1, weight: .semibold)
+                .foregroundColor(isOn ? .white : SettingsPalette.secondaryText)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 8)
+        .background(Color.white.opacity(isOn ? 0.14 : 0.06), in: Capsule())
+        .fixedSize()
     }
 }
 
@@ -27712,18 +26850,11 @@ private struct SettingsOptionRow: View {
 
                 Spacer(minLength: 24)
 
-                HStack(spacing: 10) {
-                    Text(optionLabel(currentStored))
-                        .font(.appFont(size: 19, weight: .bold))
-                        .foregroundColor(.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.76)
-
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.system(size: 17, weight: .bold))
-                        .foregroundColor(accentColor)
-                }
-                .frame(maxWidth: 260, alignment: .trailing)
+                SettingsValueLabel(
+                    text: optionLabel(currentStored),
+                    systemImage: "chevron.up.chevron.down",
+                    accentColor: accentColor
+                )
             }
         }
         .buttonStyle(PosterCardButtonStyle())
@@ -27773,18 +26904,11 @@ private struct SettingsChoiceRow: View {
 
                 Spacer(minLength: 24)
 
-                HStack(spacing: 10) {
-                    Text(displayLabel(for: currentStored))
-                        .font(.appFont(size: 19, weight: .bold))
-                        .foregroundColor(.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.76)
-
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 17, weight: .bold))
-                        .foregroundColor(accentColor)
-                }
-                .frame(maxWidth: 260, alignment: .trailing)
+                SettingsValueLabel(
+                    text: displayLabel(for: currentStored),
+                    systemImage: "chevron.down",
+                    accentColor: accentColor
+                )
             }
         }
         .buttonStyle(PosterCardButtonStyle())
@@ -27839,9 +26963,11 @@ private struct SettingsStepperRow: View {
                 }
 
                 Text(displayValue ?? "\(value)\(suffix)")
-                    .font(.system(size: 20, weight: .bold))
+                    .monospacedDigit()
+                    .nuvioFont(.caption1, weight: .bold)
                     .foregroundColor(.white)
-                    .frame(width: 78)
+                    .lineLimit(1)
+                    .frame(minWidth: 96)
 
                 SettingsMiniButton(
                     systemName: "plus",
@@ -28145,14 +27271,12 @@ private struct SettingsActionRow: View {
 
                 Spacer(minLength: 24)
 
-                Text(value)
-                    .font(.system(size: 19, weight: .bold))
-                    .foregroundColor(accentColor)
-                    .lineLimit(1)
-
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundColor(accentColor)
+                SettingsValueLabel(
+                    text: value,
+                    systemImage: "chevron.right",
+                    accentColor: accentColor,
+                    tintsText: true
+                )
             }
         }
         .buttonStyle(PosterCardButtonStyle())
@@ -28171,27 +27295,30 @@ private struct SettingsInfoRow: View {
     var isDiagnostic: Bool = false
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 20) {
+        HStack(alignment: .firstTextBaseline, spacing: 24) {
             Text(title)
-                .font(.system(size: 21, weight: .semibold))
+                .nuvioFont(.caption1, weight: .semibold)
                 .foregroundColor(.white)
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
 
             Spacer(minLength: 24)
 
             Text(value)
-                .font(.system(size: isDiagnostic ? 17 : 21, weight: isDiagnostic ? .regular : .bold))
-                .foregroundColor(.white.opacity(0.62))
+                .nuvioFont(
+                    isDiagnostic ? .caption2 : .caption1,
+                    weight: isDiagnostic ? .regular : .semibold,
+                    family: isDiagnostic ? .system : .app
+                )
+                .foregroundColor(SettingsPalette.secondaryText)
                 .multilineTextAlignment(.trailing)
-                .lineLimit(isDiagnostic ? nil : 2)
+                .lineLimit(isDiagnostic ? nil : 3)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 20)
-        .frame(minHeight: 64)
-        .settingsItemGlass(shape: RoundedRectangle(cornerRadius: 24, style: .continuous), isProminent: false)
-        .overlay(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
-        )
+        .padding(.horizontal, 30)
+        .padding(.vertical, 16)
+        .frame(minHeight: 80)
+        .background(SettingsPalette.restFill.opacity(0.7), in: SettingsPalette.rowShape)
     }
 }
 
@@ -28378,18 +27505,67 @@ private struct SettingsRowShell<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 20) {
             content
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
-        .frame(minHeight: 74)
-        .settingsItemGlass(shape: RoundedRectangle(cornerRadius: 24, style: .continuous), isProminent: false)
+        .padding(.horizontal, 30)
+        .padding(.vertical, 18)
+        .frame(minHeight: SettingsPalette.rowMinHeight)
+        .background { SettingsRowBackground(isFocused: isFocused) }
         .overlay(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .strokeBorder(isFocused ? AppFocusOutline.color : Color.white.opacity(0.10), lineWidth: isFocused ? AppFocusOutline.width : 1)
+            SettingsPalette.rowShape
+                .strokeBorder(isFocused ? AppFocusOutline.color : Color.clear, lineWidth: AppFocusOutline.width)
         )
-        .animation(.easeOut(duration: 0.18), value: isFocused)
+        .scaleEffect(isFocused ? 1.012 : 1)
+        .shadow(color: Color.black.opacity(isFocused ? 0.35 : 0), radius: 18, x: 0, y: 10)
+        .animation(.easeOut(duration: 0.16), value: isFocused)
+    }
+}
+
+/// A row's surface: a quiet fill at rest, and on focus the lift tvOS gives a
+/// focused control (Liquid Glass on tvOS 26 and an Apple TV 4K that draws it).
+private struct SettingsRowBackground: View {
+    let isFocused: Bool
+
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        if isFocused {
+            if #available(tvOS 26.0, *), AppleTVCapability.current.supportsLiquidGlass, !reduceTransparency {
+                Color.clear
+                    .glassEffect(.regular.tint(Color.white.opacity(0.10)).interactive(), in: SettingsPalette.rowShape)
+            } else {
+                SettingsPalette.rowShape
+                    .fill(reduceTransparency ? Color(white: 0.30) : SettingsPalette.focusFill)
+            }
+        } else {
+            SettingsPalette.rowShape
+                .fill(reduceTransparency ? Color(white: 0.14) : SettingsPalette.restFill)
+        }
+    }
+}
+
+/// The value at the end of a row: an option, a status or an action.
+private struct SettingsValueLabel: View {
+    let text: String
+    let systemImage: String
+    let accentColor: Color
+    /// Actions show their value in the accent color; options in white.
+    var tintsText: Bool = false
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(text)
+                .nuvioFont(.caption1, weight: .semibold)
+                .foregroundColor(tintsText ? accentColor : .white)
+                .lineLimit(1)
+                .truncationMode(.middle)
+
+            Image(systemName: systemImage)
+                .nuvioFont(size: 20, relativeTo: .caption1, weight: .bold, family: .system)
+                .foregroundColor(accentColor)
+        }
+        .frame(maxWidth: SettingsPalette.valueMaxWidth, alignment: .trailing)
     }
 }
 
@@ -28402,22 +27578,25 @@ private struct SettingsRowText: View {
     var subtitleLineLimit: Int = 2
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.appFont(size: 22, weight: .semibold))
+                .nuvioFont(.body, weight: .semibold)
                 .foregroundColor(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.82)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
 
-            subtitleText
-                .font(.appFont(size: 17, weight: .medium))
-                .lineLimit(subtitleLineLimit)
-                .minimumScaleFactor(0.82)
+            if !subtitle.isEmpty || !(status ?? "").isEmpty {
+                subtitleText
+                    .nuvioFont(.caption2)
+                    .lineLimit(subtitleLineLimit)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
+        .layoutPriority(1)
     }
 
     private var subtitleText: Text {
-        let base = Text(subtitle).foregroundColor(.white.opacity(0.56))
+        let base = Text(subtitle).foregroundColor(SettingsPalette.secondaryText)
         guard let status, !status.isEmpty else { return base }
         return base + Text(" " + status).foregroundColor(statusColor)
     }
@@ -28437,9 +27616,9 @@ private struct SettingsMiniButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 18, weight: .bold))
+                .nuvioFont(size: 22, relativeTo: .body, weight: .bold, family: .system)
                 .foregroundColor(isAtBound ? .white.opacity(0.32) : .white)
-                .frame(width: 44, height: 44)
+                .frame(width: 56, height: 56)
                 .settingsItemGlass(shape: Circle(), isProminent: isFocused)
                 .overlay(
                     Circle()

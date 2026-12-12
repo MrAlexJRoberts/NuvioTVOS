@@ -7,6 +7,7 @@
 
 import Foundation
 import OSLog
+import UIKit
 
 enum HomeCatalogViewportUpdate: @unchecked Sendable {
     case catalogs([NuvioCatalog])
@@ -726,6 +727,71 @@ final class CinemetaCatalogRepository: CatalogRepository {
     private static var cachedMetaById: [String: NuvioMeta] = [:]
     private static var cachedFullMetaIds: Set<String> = []
     private static var cachedMetadataContext: String?
+    /// Ids in the order they were cached (newest last), for trimming. May hold
+    /// ids already removed or cached again; trimming tidies it.
+    private static var cachedMetaOrder: [String] = []
+    /// The most titles kept. The cache used to grow for as long as the app ran.
+    private static let metadataCacheLimit: Int =
+        ProcessInfo.processInfo.physicalMemory <= 2_500_000_000 ? 1_200 : 3_000
+    private static let metadataMemoryWarningObserver: NSObjectProtocol = NotificationCenter.default.addObserver(
+        forName: UIApplication.didReceiveMemoryWarningNotification,
+        object: nil,
+        queue: nil
+    ) { _ in
+        CinemetaCatalogRepository.trimMetadataCache(toFraction: 0.25)
+    }
+
+    // Called only while holding the metadata cache's barrier.
+    private static func storeCachedMeta(_ meta: NuvioMeta, forKey key: String) {
+        _ = metadataMemoryWarningObserver
+        cachedMetaById[key] = meta
+        cachedMetaOrder.append(key)
+    }
+
+    // Called only while holding the metadata cache's barrier. Catalog snapshots
+    // go first; full details (Details pages) are kept as long as possible.
+    private static func trimMetadataCacheIfNeeded() {
+        if cachedMetaOrder.count > metadataCacheLimit * 4 {
+            compactMetadataOrder()
+        }
+        guard cachedMetaById.count > metadataCacheLimit else { return }
+        evictMetadata(downTo: metadataCacheLimit * 3 / 4)
+    }
+
+    private static func evictMetadata(downTo target: Int) {
+        compactMetadataOrder()
+        for keepFullDetails in [true, false] {
+            var index = 0
+            while cachedMetaById.count > target, index < cachedMetaOrder.count {
+                let id = cachedMetaOrder[index]
+                if !keepFullDetails || !cachedFullMetaIds.contains(id) {
+                    cachedMetaById.removeValue(forKey: id)
+                    cachedFullMetaIds.remove(id)
+                }
+                index += 1
+            }
+            if cachedMetaById.count <= target { break }
+        }
+        cachedMetaOrder.removeAll { cachedMetaById[$0] == nil }
+    }
+
+    /// Keeps each id once, at its newest position.
+    private static func compactMetadataOrder() {
+        var seen = Set<String>()
+        var newestFirst: [String] = []
+        newestFirst.reserveCapacity(cachedMetaById.count)
+        for id in cachedMetaOrder.reversed() where cachedMetaById[id] != nil && seen.insert(id).inserted {
+            newestFirst.append(id)
+        }
+        cachedMetaOrder = newestFirst.reversed()
+    }
+
+    /// Frees memory when tvOS asks: keeps the newest `fraction` of the cache.
+    static func trimMetadataCache(toFraction fraction: Double) {
+        metadataCacheQueue.sync(flags: .barrier) {
+            evictMetadata(downTo: Int(Double(metadataCacheLimit) * fraction))
+        }
+    }
     // Read live settings, never the TaskLocal snapshot of an older request.
     static var metadataCacheContext: String {
         let store = ProfileSettings.current
@@ -742,6 +808,7 @@ final class CinemetaCatalogRepository: CatalogRepository {
         if cachedMetadataContext != context {
             cachedMetaById.removeAll()
             cachedFullMetaIds.removeAll()
+            cachedMetaOrder.removeAll()
             cachedMetadataContext = context
         }
         return true
@@ -770,6 +837,7 @@ final class CinemetaCatalogRepository: CatalogRepository {
         metadataCacheQueue.sync(flags: .barrier) {
             cachedMetaById.removeAll()
             cachedFullMetaIds.removeAll()
+            cachedMetaOrder.removeAll()
             cachedMetadataContext = nil
         }
     }
@@ -787,11 +855,12 @@ final class CinemetaCatalogRepository: CatalogRepository {
         Self.metadataCacheQueue.sync(flags: .barrier) {
             guard Self.prepareMetadataCache(for: context) else { return }
             if let requestedID {
-                Self.cachedMetaById[requestedID] = meta
+                Self.storeCachedMeta(meta, forKey: requestedID)
                 Self.cachedFullMetaIds.insert(requestedID)
             }
-            Self.cachedMetaById[meta.id] = meta
+            Self.storeCachedMeta(meta, forKey: meta.id)
             Self.cachedFullMetaIds.insert(meta.id)
+            Self.trimMetadataCacheIfNeeded()
         }
     }
 
@@ -852,17 +921,18 @@ final class CinemetaCatalogRepository: CatalogRepository {
             guard prepareMetadataCache(for: context) else { return }
             for meta in metas {
                 if !cachedFullMetaIds.contains(meta.id) {
-                    cachedMetaById[meta.id] = meta
+                    storeCachedMeta(meta, forKey: meta.id)
                 }
                 if let imdbId = meta.imdbId, !imdbId.isEmpty, imdbId != meta.id,
                    !cachedFullMetaIds.contains(imdbId) {
-                    cachedMetaById[imdbId] = meta
+                    storeCachedMeta(meta, forKey: imdbId)
                 }
                 if let tmdbId = meta.tmdbId, let imdbId = meta.imdbId, imdbId.hasPrefix("tt") {
                     let type = meta.isSeries ? "series" : "movie"
                     cacheImdb(imdbId, forTmdbId: tmdbId, type: type)
                 }
             }
+            trimMetadataCacheIfNeeded()
         }
     }
 
@@ -874,8 +944,9 @@ final class CinemetaCatalogRepository: CatalogRepository {
                 if Self.cachedFullMetaIds.contains(item.id) {
                     continue
                 }
-                Self.cachedMetaById[item.id] = item
+                Self.storeCachedMeta(item, forKey: item.id)
             }
+            Self.trimMetadataCacheIfNeeded()
         }
     }
 

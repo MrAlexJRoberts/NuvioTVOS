@@ -146,12 +146,12 @@ private struct CompanyBrowseContent: View {
                             .frame(maxWidth: .infinity, minHeight: 260)
                     } else if let errorMessage {
                         Text(errorMessage)
-                            .font(.system(size: 30, weight: .medium))
+                            .nuvioFont(size: 30, relativeTo: .callout, weight: .medium, family: .system)
                             .foregroundColor(.white.opacity(0.7))
                             .frame(maxWidth: .infinity, minHeight: 260)
                     } else if rails.isEmpty {
                         Text(L10n.format("details_no_titles_found_for", fallback: "No titles found for %@", displayName))
-                            .font(.system(size: 30, weight: .medium))
+                            .nuvioFont(size: 30, relativeTo: .callout, weight: .medium, family: .system)
                             .foregroundColor(.white.opacity(0.7))
                             .frame(maxWidth: .infinity, minHeight: 260)
                     } else {
@@ -241,11 +241,11 @@ private struct CompanyBrowseContent: View {
                 Text(company.kind == .network
                      ? L10n.string("tmdb_entity_kind_network", fallback: "Network")
                      : L10n.string("details_production", fallback: "Production"))
-                    .font(.system(size: 32, weight: .medium))
+                    .nuvioFont(size: 32, relativeTo: .callout, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.72))
 
                 Text(displayName)
-                    .font(.system(size: 64, weight: .bold))
+                    .nuvioFont(size: 64, relativeTo: .title2, weight: .bold, family: .system)
                     .foregroundColor(.white)
                     .lineLimit(2)
 
@@ -255,7 +255,7 @@ private struct CompanyBrowseContent: View {
                     .joined(separator: ", ")
                 if !location.isEmpty {
                     Text(location)
-                        .font(.system(size: 30, weight: .regular))
+                        .nuvioFont(size: 30, relativeTo: .callout, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.72))
                         .lineLimit(2)
                 }
@@ -279,7 +279,7 @@ private struct CompanyBrowseContent: View {
                         }
                     } else {
                         Text(displayName)
-                            .font(.system(size: 30, weight: .semibold))
+                            .nuvioFont(size: 30, relativeTo: .callout, weight: .semibold, family: .system)
                             .foregroundColor(.white)
                     }
                 }
@@ -399,7 +399,7 @@ struct NetworkBrowseRail: View, Equatable {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(rail.title)
-                .font(.system(size: 34, weight: .semibold))
+                .nuvioFont(size: 34, relativeTo: .headline, weight: .semibold, family: .system)
                 .foregroundColor(.white.opacity(0.92))
                 .padding(.horizontal, 80)
 
@@ -540,7 +540,7 @@ struct PersonBrowseView: View {
                             .frame(maxWidth: .infinity, minHeight: 260)
                     } else if rails.isEmpty {
                         Text(L10n.format("details_no_titles_found_for_person", fallback: "No movies or series found for %@", displayName))
-                            .font(.system(size: 30, weight: .medium))
+                            .nuvioFont(size: 30, relativeTo: .callout, weight: .medium, family: .system)
                             .foregroundColor(.white.opacity(0.7))
                             .frame(maxWidth: .infinity, minHeight: 260)
                     } else {
@@ -676,11 +676,11 @@ struct PersonBrowseView: View {
         HStack(alignment: .bottom, spacing: 50) {
             VStack(alignment: .leading, spacing: 12) {
                 Text(categoryLabel)
-                    .font(.system(size: 32, weight: .medium))
+                    .nuvioFont(size: 32, relativeTo: .callout, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.72))
 
                 Text(displayName)
-                    .font(.system(size: 64, weight: .bold))
+                    .nuvioFont(size: 64, relativeTo: .title2, weight: .bold, family: .system)
                     .foregroundColor(.white)
                     .lineLimit(2)
 
@@ -692,14 +692,14 @@ struct PersonBrowseView: View {
 
                 if !metaParts.isEmpty {
                     Text(metaParts.joined(separator: " • "))
-                        .font(.system(size: 26, weight: .regular))
+                        .nuvioFont(size: 26, relativeTo: .caption1, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.68))
                         .lineLimit(2)
                 }
 
                 if let bio = detail?.biography, !bio.isEmpty {
                     Text(bio)
-                        .font(.system(size: 20, weight: .regular))
+                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.82))
                         .lineSpacing(4)
                         .lineLimit(4)
@@ -851,7 +851,7 @@ struct ProductionBrowseCard: View {
                         .clipped()
                     } else {
                         Image(systemName: "film")
-                            .font(.system(size: 40, weight: .medium))
+                            .nuvioFont(size: 40, relativeTo: .headline, weight: .medium, family: .system)
                             .foregroundColor(.white.opacity(0.4))
                     }
                 }
@@ -881,7 +881,7 @@ struct ProductionBrowseCard: View {
                         MarqueeText(title.name, size: 20, weight: .semibold,
                                     color: isFocused ? .white : .white.opacity(0.78), isActive: isFocused)
                         Text(subtitle)
-                            .font(.system(size: 16, weight: .medium))
+                            .nuvioFont(size: 16, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundColor(.white.opacity(0.45))
                             .lineLimit(1)
                     }

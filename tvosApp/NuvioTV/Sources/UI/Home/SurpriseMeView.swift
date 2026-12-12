@@ -102,12 +102,12 @@ struct SurpriseMeView: View {
     private var landing: some View {
         VStack(spacing: 24) {
             Image(systemName: "dice.fill")
-                .font(.system(size: 120))
+                .nuvioFont(size: 120, relativeTo: .title1, weight: .regular, family: .system)
                 .foregroundColor(.white.opacity(0.9))
             Text(L10n.string("nav_surprise_me", fallback: "Surprise Me"))
                 .font(.title2.bold())
             Text(learningLine)
-                .font(.system(size: 24))
+                .nuvioFont(size: 24, relativeTo: .caption1, weight: .regular, family: .system)
                 .foregroundColor(.white.opacity(0.65))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 900)
@@ -124,7 +124,7 @@ struct SurpriseMeView: View {
             .focused($focus, equals: .surprise)
             if didLoad, noMovieFound {
                 Text(L10n.string("surprise_me_empty", fallback: "Nothing unwatched found yet. Add catalogs or turn on TMDB."))
-                    .font(.system(size: 22))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .regular, family: .system)
                     .foregroundColor(.white.opacity(0.65))
             }
         }
@@ -180,22 +180,22 @@ struct SurpriseMeView: View {
     private func details(for meta: NuvioMeta) -> some View {
         VStack(alignment: .leading, spacing: 18) {
             Text(pickReason ?? reason(for: meta))
-                .font(.system(size: 24, weight: .semibold))
+                .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
                 .foregroundColor(.white.opacity(0.75))
                 .frame(maxWidth: 900, alignment: .leading)
 
             Text(meta.name)
-                .font(.system(size: 64, weight: .bold))
+                .nuvioFont(size: 64, relativeTo: .title2, weight: .bold, family: .system)
                 .foregroundColor(.white)
                 .lineLimit(2)
 
             Text(metaLine(for: meta))
-                .font(.system(size: 26, weight: .medium))
+                .nuvioFont(size: 26, relativeTo: .caption1, weight: .medium, family: .system)
                 .foregroundColor(.white.opacity(0.8))
 
             if let description = meta.description, !description.isEmpty {
                 Text(description)
-                    .font(.system(size: 26))
+                    .nuvioFont(size: 26, relativeTo: .caption1, weight: .regular, family: .system)
                     .foregroundColor(.white.opacity(0.85))
                     .lineLimit(4)
                     .frame(maxWidth: 900, alignment: .leading)

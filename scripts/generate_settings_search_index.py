@@ -11,7 +11,7 @@ compares, without writing.
 What it reads, from the source alone:
 - every settings row whose title is `L10n.string("key", fallback: "...")`: its title and
   description keys, its kind, and the group (`SettingsGroup`) it sits in;
-- where the row's view lives: one of the 8 category pages, a section shown in one of them,
+- where the row's view lives: one of the 10 category pages, a section shown in one of them,
   or a page those open (`PAGES` below: the sheet or full-screen page and the flag that
   presents it);
 - for a switch bound to `@AppStorage(SettingsKey...)` with a literal default, its key and
@@ -40,11 +40,13 @@ OUTPUT = ROOT / "tvosApp/NuvioTV/Resources/SettingsSearchIndex.json"
 # The view each Settings category shows.
 CATEGORIES = {
     "AccountSettingsView": "Account & Profiles",
+    "SyncSettingsView": "Sync",
     "AppearanceSettingsView": "Appearance",
     "LayoutDiscoverySettingsView": "Layout & Discovery",
-    "IntegrationSettingsView": "Integrations",
     "PlaybackSettingsView": "Playback",
-    "SubtitleStyleSettingsView": "Subtitle Style",
+    "PictureSoundSettingsView": "Picture & Sound",
+    "SubtitlesLanguagesSettingsView": "Subtitles & Languages",
+    "IntegrationSettingsView": "Integrations",
     "AdvancedSettingsView": "Advanced",
     "AboutSettingsView": "About",
 }
@@ -76,7 +78,6 @@ PAGES = {
     ("IntegrationSettingsView", "showingPluginsSettings"): "plugins",
     ("PlaybackSettingsView", "showingPlayerButtonSettings"): "playerButtons",
     ("PlaybackSettingsView", "showingInSightSectionsSettings"): "inSightSections",
-    ("PlaybackSettingsView", "showingAudioVideoProcessingSettings"): "audioVideoProcessing",
     ("SubtitleStyleEditor", "showingCustomFonts"): "customFonts",
     ("SubtitleStyleEditor", "showingPresetsSheet"): "subtitlePresets",
     ("AboutSettingsView", "showingSideloadUpdates"): "sideloadUpdates",
@@ -328,21 +329,13 @@ def first_label(text: str) -> str | None:
     return m.group(1) if m else None
 
 
-def build(source: str) -> dict:
-    masked = mask(source)
-    structs = structs_of(source, masked)
-    keys = settings_keys(source)
-
+def view_locations(source: str, masked: str, structs: dict[str, Struct]
+                   ) -> tuple[dict[str, tuple[str, list[str]]], dict[str, str]]:
+    """Where each view lives, (category, [page ids]) with the shortest path winning, and
+    the item editor (`EDITORS`) each view belongs to, if any. Also used by
+    `generate_settings_registry.py`."""
     # Where each view is used: inline in another view, or presented by one of its flags.
-    presentations = []  # (presenter, flag, (lo, hi) of the presented closure)
-    for c in calls_of(masked, {"sheet", "fullScreenCover"}, modifiers=True):
-        if c.closure is None:
-            continue
-        # A sheet shown for an item (one server, one plugin) has no flag: it isn't searched.
-        flag = re.match(r'\(\s*isPresented:\s*\$([A-Za-z0-9_]+)', source[c.args[0]: c.args[1] + 1])
-        owner = innermost(structs, c.start)
-        if owner:
-            presentations.append((owner.name, flag.group(1) if flag else None, c.closure))
+    presentations = presentations_of(source, masked, structs)
 
     names = set(structs)
     uses: dict[str, list] = {}  # view -> [(user view, page id or None, presented?)]
@@ -391,6 +384,27 @@ def build(source: str) -> dict:
                     location[view] = location[user]
                     editor_of[view] = editor_of[user]
                     changed = True
+    return location, editor_of
+
+
+def presentations_of(source: str, masked: str, structs: dict[str, Struct]) -> list:
+    presentations = []  # (presenter, flag, (lo, hi) of the presented closure)
+    for c in calls_of(masked, {"sheet", "fullScreenCover"}, modifiers=True):
+        if c.closure is None:
+            continue
+        # A sheet shown for an item (one server, one plugin) has no flag: it isn't searched.
+        flag = re.match(r'\(\s*isPresented:\s*\$([A-Za-z0-9_]+)', source[c.args[0]: c.args[1] + 1])
+        owner = innermost(structs, c.start)
+        if owner:
+            presentations.append((owner.name, flag.group(1) if flag else None, c.closure))
+    return presentations
+
+
+def build(source: str) -> dict:
+    masked = mask(source)
+    structs = structs_of(source, masked)
+    keys = settings_keys(source)
+    location, editor_of = view_locations(source, masked, structs)
 
     # The row that opens each page, for its title in a result's path.
     openers: dict[str, dict] = {}

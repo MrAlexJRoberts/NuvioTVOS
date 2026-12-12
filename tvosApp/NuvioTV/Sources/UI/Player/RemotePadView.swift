@@ -170,7 +170,7 @@ struct AnimatedGestureFamilyPad: View {
                 RemotePadCanvas(frame: GestureAnimation.frame(of: current.gesture, at: current.phase))
                 if showsVariant {
                     Text(current.gesture.title)
-                        .font(.system(size: 17, weight: .semibold))
+                        .nuvioFont(size: 17, relativeTo: .caption2, weight: .semibold, family: .system)
                         .foregroundColor(.white.opacity(0.6))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)

@@ -2,6 +2,8 @@
 set -euo pipefail
 
 # Run from the repository root. Extra arguments may select focused test suites.
+# NUVIO_TEST_SCHEME picks the scheme: NuvioTV (unit tests, the default) or
+# NuvioTV-UI (UI tests).
 if [[ ! -f "MPVKit/Package.swift" ]]; then
   echo "Initializing git submodules (MPVKit)..."
   git submodule update --init --recursive
@@ -35,7 +37,7 @@ xcodebuild -version | tee "$test_artifacts/environment.txt"
 echo "Destination: $destination" | tee -a "$test_artifacts/environment.txt"
 echo "Results: $test_artifacts"
 set +e
-xcodebuild -workspace tvosApp/NuvioTV.xcworkspace -scheme NuvioTV \
+xcodebuild -workspace tvosApp/NuvioTV.xcworkspace -scheme "${NUVIO_TEST_SCHEME:-NuvioTV}" \
   -destination "$destination" -derivedDataPath "$derived_data" \
   -resultBundlePath "$test_artifacts/Tests.xcresult" \
   -parallel-testing-enabled NO -collect-test-diagnostics never \

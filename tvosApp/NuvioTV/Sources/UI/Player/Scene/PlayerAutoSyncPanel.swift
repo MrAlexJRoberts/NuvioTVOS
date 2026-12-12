@@ -24,7 +24,7 @@ struct PlayerAutoSyncPanel: View {
         return HStack(alignment: .top, spacing: 40) {
             VStack(alignment: .leading, spacing: 14) {
                 Text(subtitleTitle(subtitle))
-                    .font(.system(size: 24, weight: .semibold))
+                    .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Text(statusText(state, usingOriginal: usingOriginal))
@@ -89,7 +89,7 @@ struct PlayerAutoSyncPanel: View {
         let isFocused = focusedControlID.wrappedValue == id
         return Button(action: action) {
             Label(title, systemImage: systemImage)
-                .font(.system(size: 22, weight: .semibold))
+                .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold, family: .system)
                 .foregroundStyle(isFocused ? Color.black : Color.white)
                 .padding(.horizontal, 26)
                 .padding(.vertical, 14)
@@ -299,7 +299,7 @@ struct PlayerAutoSyncPanel: View {
             Text(hasSubtitle && !checked
                  ? L10n.string("player_autosync_hint", fallback: "Sync Now compares the subtitle's timing with the subtitles embedded in the video (MKV) and switches to a synced copy.")
                  : "")
-                .font(.system(size: 20, weight: .regular))
+                .nuvioFont(size: 20, relativeTo: .caption2, weight: .regular, family: .system)
                 .foregroundStyle(.white.opacity(0.6))
                 .lineLimit(4)
         }
@@ -308,7 +308,7 @@ struct PlayerAutoSyncPanel: View {
     private func row(_ label: String, _ value: String, secondary: Bool = false, warning: Bool = false, lines: Int = 1) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 14) {
             Text(label)
-                .font(.system(size: 17, weight: .semibold))
+                .nuvioFont(size: 17, relativeTo: .caption2, weight: .semibold, family: .system)
                 .foregroundStyle(warning ? Color(red: 1.0, green: 0.74, blue: 0.36) : .white.opacity(0.55))
                 .frame(width: 104, alignment: .leading)
             Text(value.isEmpty ? "–" : value)

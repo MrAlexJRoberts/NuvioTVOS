@@ -65,20 +65,20 @@ struct SceneActorCard: View {
                 // Name & Character labels
                 VStack(spacing: 4) {
                     Text(actor.name)
-                        .font(.system(size: 18, weight: .bold))
+                        .nuvioFont(size: 18, relativeTo: .caption2, weight: .bold, family: .system)
                         .foregroundColor(isCardFocused ? .black : .white)
                         .lineLimit(1)
                         .multilineTextAlignment(.center)
                     
                     if let character = actor.character, !character.isEmpty {
                         Text(character)
-                            .font(.system(size: 15, weight: .medium))
+                            .nuvioFont(size: 15, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundColor(isCardFocused ? Color.black.opacity(0.7) : Color.white.opacity(0.72))
                             .lineLimit(1)
                             .multilineTextAlignment(.center)
                     } else {
                         Text(" ")
-                            .font(.system(size: 15, weight: .medium))
+                            .nuvioFont(size: 15, relativeTo: .caption2, weight: .medium, family: .system)
                             .lineLimit(1)
                     }
                 }

@@ -1,0 +1,319 @@
+# Unsigned IPA for sideloading (atvloadly, AltStore, SideStore, Sideloadly), built
+# and checked on a GitHub-hosted Mac. Two ways to start it:
+#   - push a branch named sideload/<anything>: checks, tests, build; never publishes;
+#   - Actions tab > "Sideload IPA" > "Run workflow" (GitHub lists it only once this
+#     file is on the default branch); only this way can publish.
+#
+#   checks   Linux: validator, translation, Settings-index and registry checks, Node tests
+#   test     the tvOS unit tests and UI tests (scripts/test-tvos.sh), .xcresults kept
+#   build    Release archive of the app and Top Shelf extension (scripts/build-ipa.sh),
+#            then scripts/validate_ipa.py: arm64 tvOS binaries, identifiers, versions,
+#            and the App Group in both executables (sideloaders register it when they
+#            re-sign; without it the Top Shelf stays empty). SHA-256 alongside.
+#   publish  off unless "publish" is ticked. A draft release by default, so nothing is
+#            public until you publish it from the Releases page. Only this job can
+#            write to the repository, and it runs only after every job above passed.
+#
+# Publishing the draft yourself (as opposed to this workflow's token) also starts any
+# workflow here that runs on "release: published", such as altstore.yml and
+# update-latest-beta.yml, which commit to the default branch.
+
+name: Sideload IPA
+
+on:
+  push:
+    branches: ["sideload/**"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Make a GitHub release with the IPA once every check passes"
+        type: boolean
+        default: false
+      draft:
+        description: "Release as a draft (publish it yourself from Releases)"
+        type: boolean
+        default: true
+      prerelease:
+        description: "Mark the release as a pre-release"
+        type: boolean
+        default: true
+      tag:
+        description: "Release tag (default: sideload-<version>-<run number>)"
+        required: false
+        default: ""
+      xcode:
+        description: "Xcode to select, e.g. /Applications/Xcode_27.0.app (default: the runner's)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sideload-ipa-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  BUNDLE_ID: com.pyksel.nuviotvos
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: IPA validator tests
+        run: python3 -I -m unittest discover -s scripts/tests -p 'test_*.py' -v
+
+      - name: Translations
+        run: python3 -I scripts/check_translations.py
+
+      - name: Settings search index is current
+        run: python3 -I scripts/generate_settings_search_index.py --check
+
+      - name: Settings registry is current and defaults agree
+        run: python3 -I scripts/generate_settings_registry.py --check
+
+      - name: Language tables generate
+        run: |
+          out="$(mktemp -d)"
+          python3 -I tvosApp/Scripts/generate_language_tables.py tvosApp/NuvioTV/Resources/AppLanguageCatalog.json "$out"
+          test -s "$out/index.json"
+          test -s "$out/lang-en.json"
+
+      - name: Node tests
+        run: node --test scripts/tests/*.mjs
+
+  test:
+    needs: checks
+    runs-on: xcode-27
+    # Unit tests, then UI tests, on one simulator.
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Select Xcode
+        if: inputs.xcode != ''
+        env:
+          XCODE_APP: ${{ inputs.xcode }}
+        run: sudo xcode-select -s "$XCODE_APP"
+
+      - name: Check local package inputs
+        run: |
+          test -f Vendor/LibTorrent/Package.swift || { echo "::error::Missing Vendor/LibTorrent"; exit 1; }
+          test -f MPVKit/Package.swift || { echo "::error::Missing MPVKit"; exit 1; }
+
+      - name: Tuist (pinned in mise.toml)
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          sw_vers
+          tuist version
+
+      - name: Generate the project
+        run: tuist generate --path tvosApp --no-open
+
+      - name: Unit tests
+        env:
+          NUVIO_TEST_ARTIFACTS: ${{ runner.temp }}/nuvio-tests/unit
+          NUVIO_DERIVED_DATA: ${{ runner.temp }}/NuvioTVDerivedData
+        run: bash scripts/test-tvos.sh
+
+      - name: UI tests
+        env:
+          NUVIO_TEST_SCHEME: NuvioTV-UI
+          NUVIO_TEST_ARTIFACTS: ${{ runner.temp }}/nuvio-tests/ui
+          NUVIO_DERIVED_DATA: ${{ runner.temp }}/NuvioTVDerivedData
+        run: bash scripts/test-tvos.sh
+
+      - name: Test summary
+        if: always()
+        run: |
+          for kind in unit ui; do
+            bundle="${{ runner.temp }}/nuvio-tests/$kind/Tests.xcresult"
+            echo "### ${kind} tests" >> "$GITHUB_STEP_SUMMARY"
+            if [ -d "$bundle" ]; then
+              xcrun xcresulttool get test-results summary --path "$bundle" --format json \
+                | ruby -rjson -e 's = JSON.parse(STDIN.read); puts "#{s["result"]}: #{s["passedTests"]} passed, #{s["failedTests"]} failed, #{s["skippedTests"]} skipped"' \
+                >> "$GITHUB_STEP_SUMMARY" || echo "summary unavailable" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "no result bundle (the build failed before tests ran; see the log)" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+
+      - name: Keep the test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tvos-test-results-${{ github.run_number }}
+          path: ${{ runner.temp }}/nuvio-tests
+          if-no-files-found: warn
+          retention-days: 14
+
+  build:
+    needs: test
+    runs-on: xcode-27
+    timeout-minutes: 120
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+      ipa: ${{ steps.package.outputs.ipa }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Select Xcode
+        if: inputs.xcode != ''
+        env:
+          XCODE_APP: ${{ inputs.xcode }}
+        run: sudo xcode-select -s "$XCODE_APP"
+
+      - name: Check local package inputs
+        run: |
+          test -f Vendor/LibTorrent/Package.swift || { echo "::error::Missing Vendor/LibTorrent"; exit 1; }
+          test -f MPVKit/Package.swift || { echo "::error::Missing MPVKit"; exit 1; }
+
+      - name: Tuist (pinned in mise.toml)
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+
+      - name: Build the unsigned IPA
+        env:
+          NUVIO_IPA_OUTPUT_DIR: ${{ runner.temp }}/ipa
+        run: |
+          set -o pipefail
+          mkdir -p "$NUVIO_IPA_OUTPUT_DIR"
+          ./scripts/build-ipa.sh 2>&1 | tee "$NUVIO_IPA_OUTPUT_DIR/build.log"
+
+      - name: Validate the IPA
+        id: package
+        env:
+          OUT: ${{ runner.temp }}/ipa
+        run: |
+          set -euo pipefail
+          ipa="$(ls "$OUT"/NuvioTV-*-unsigned-release.ipa | head -n 1)"
+          python3 -I scripts/validate_ipa.py "$ipa" \
+            --bundle-id "$BUNDLE_ID" \
+            --entitlements tvosApp/TopShelf/TopShelf.entitlements \
+            --report "$OUT/validation.json"
+
+          # Apple's own tools, as a second opinion on what the validator read.
+          work="$(mktemp -d)"
+          unzip -q "$ipa" -d "$work"
+          app="$work/Payload/NuvioTV.app"
+          group="$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.application-groups:0' tvosApp/TopShelf/TopShelf.entitlements)"
+          for bundle in "$app" "$app"/PlugIns/*.appex; do
+            executable="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$bundle/Info.plist")"
+            echo "== $(basename "$bundle")"
+            lipo -archs "$bundle/$executable"
+            vtool -show-build "$bundle/$executable" | grep -E 'platform|minos|sdk'
+            codesign -d --entitlements - --xml "$bundle/$executable" 2>/dev/null > "$work/entitlements.plist"
+            grep -q "<string>$group</string>" "$work/entitlements.plist" || {
+              echo "::error::$(basename "$bundle") does not carry $group"
+              exit 1
+            }
+          done
+
+          version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")"
+          (cd "$OUT" && shasum -a 256 "$(basename "$ipa")" > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          {
+            echo "commit: $GITHUB_SHA"
+            echo "version: $version"
+            xcodebuild -version
+            echo "tuist: $(tuist version)"
+            echo "built: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } > "$OUT/build-info.txt"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "ipa=$(basename "$ipa")" >> "$GITHUB_OUTPUT"
+          {
+            echo "### IPA"
+            echo '```'
+            cat "$OUT/build-info.txt"
+            cat "$OUT/SHA256SUMS.txt"
+            echo '```'
+            echo '```json'
+            cat "$OUT/validation.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the IPA and its checks
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: NuvioTV-sideload-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/ipa/NuvioTV-*-unsigned-release.ipa
+            ${{ runner.temp }}/ipa/SHA256SUMS.txt
+            ${{ runner.temp }}/ipa/validation.json
+            ${{ runner.temp }}/ipa/build-info.txt
+            ${{ runner.temp }}/ipa/build.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  publish:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: NuvioTV-sideload-${{ github.run_number }}
+          path: release
+
+      - name: Check the IPA again before release
+        env:
+          IPA: ${{ needs.build.outputs.ipa }}
+        run: |
+          set -euo pipefail
+          cd release
+          sha256sum -c SHA256SUMS.txt
+          python3 -I ../scripts/validate_ipa.py "$IPA" \
+            --bundle-id "$BUNDLE_ID" \
+            --entitlements ../tvosApp/TopShelf/TopShelf.entitlements
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          IPA: ${{ needs.build.outputs.ipa }}
+          TAG_INPUT: ${{ inputs.tag }}
+          DRAFT: ${{ inputs.draft }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          tag="${TAG_INPUT:-sideload-${VERSION}-${GITHUB_RUN_NUMBER}}"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release $tag already exists; choose another tag."
+            exit 1
+          fi
+          {
+            echo "Unsigned IPA for sideloading, built from ${GITHUB_SHA} by run ${GITHUB_RUN_ID}."
+            echo
+            echo "Your sideloading tool signs it with your Apple ID. SHA-256:"
+            echo
+            echo '```'
+            cat release/SHA256SUMS.txt
+            echo '```'
+          } > notes.md
+          flags=()
+          [[ "$DRAFT" == "true" ]] && flags+=(--draft)
+          [[ "$PRERELEASE" == "true" ]] && flags+=(--prerelease)
+          gh release create "$tag" "release/$IPA" release/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "NuvioTV $VERSION (sideload)" --notes-file notes.md "${flags[@]}"

@@ -19,6 +19,8 @@ import AetherEngine
 @main
 struct NuvioTVApp: App {
     init() {
+        // First, before anything writes a setting: tells a new install from an update.
+        ICloudSettingsSyncManager.registerDefaultChoice()
         TVHomeDebugTrace.enabled = ProcessInfo.processInfo.arguments.contains("-TVHomeDebugTrace")
         let totalRam = ProcessInfo.processInfo.physicalMemory
         let isLegacyDevice = totalRam <= 2_500_000_000 // <= 2.5 GB (Apple TV HD)
@@ -4748,12 +4750,12 @@ private struct SimklHomeLoadingDebugReport: View {
     var body: some View {
         VStack(spacing: 12) {
             Text("SIMKL DEBUG REPORT")
-                .font(.system(size: 20, weight: .bold, design: .monospaced))
+                .nuvioFont(size: 20, relativeTo: .caption2, weight: .bold, family: .system, design: .monospaced)
                 .foregroundColor(.yellow)
 
             ScrollView {
                 Text(report)
-                    .font(.system(size: 15, weight: .medium, design: .monospaced))
+                    .nuvioFont(size: 15, relativeTo: .caption2, weight: .medium, family: .system, design: .monospaced)
                     .foregroundColor(.white.opacity(0.86))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -4764,7 +4766,7 @@ private struct SimklHomeLoadingDebugReport: View {
             .background(Color.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 14))
 
             Text(L10n.string("diagnostic_report_hint", fallback: "Read or screenshot this report and send it to the developer."))
-                .font(.system(size: 17, weight: .medium))
+                .nuvioFont(size: 17, relativeTo: .caption2, weight: .medium, family: .system)
                 .foregroundColor(.white.opacity(0.66))
         }
         .padding(22)
@@ -4787,14 +4789,14 @@ private struct AccountSyncWaitView: View {
                 .scaleEffect(1.6)
 
             Text(L10n.string("account_sync_loading", fallback: "Syncing your account"))
-                .font(.appFont(size: 44, weight: .bold))
+                .nuvioFont(size: 44, relativeTo: .title3, weight: .bold)
                 .foregroundColor(.white)
 
             Text(L10n.string(
                 "account_sync_loading_subtitle",
                 fallback: "Hang tight while we import your profiles and watch history."
             ))
-                .font(.appFont(size: 28, weight: .regular))
+                .nuvioFont(size: 28, relativeTo: .body, weight: .regular)
                 .foregroundColor(.white.opacity(0.6))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -5712,7 +5714,7 @@ private struct TVExitHint: View {
 
     var body: some View {
         Text(Self.message)
-            .font(.appFont(size: 26, weight: .semibold))
+            .nuvioFont(size: 26, relativeTo: .caption1, weight: .semibold)
             .foregroundColor(.white)
             .padding(.horizontal, 34)
             .padding(.vertical, 18)
@@ -7026,14 +7028,14 @@ private struct TVSidebarProfileHeader: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(displayName)
-                    .font(.system(size: 21, weight: .semibold))
+                    .nuvioFont(size: 21, relativeTo: .caption2, weight: .semibold, family: .system)
                     .foregroundColor(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
 
                 if isFocused {
                     Text(L10n.string("profile_change", fallback: "Change Profile"))
-                        .font(.system(size: 16, weight: .medium))
+                        .nuvioFont(size: 16, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.72))
                         .lineLimit(1)
                         .transition(.opacity.combined(with: .move(edge: .top)))
@@ -7043,7 +7045,7 @@ private struct TVSidebarProfileHeader: View {
             Spacer(minLength: 8)
 
             TVSidebarClock()
-                .font(.system(size: 20, weight: .medium))
+                .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                 .foregroundColor(.white.opacity(0.68))
                 .fixedSize(horizontal: true, vertical: false)
                 .opacity(isFocused ? 0 : 1)
@@ -7492,20 +7494,20 @@ struct TVReauthBannerView: View {
                     .fill(Color(red: 1.0, green: 0.72, blue: 0.2).opacity(0.22))
                     .frame(width: 46, height: 46)
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 22, weight: .semibold))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold, family: .system)
                     .foregroundColor(Color(red: 1.0, green: 0.72, blue: 0.2))
             }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(L10n.string("reauth_banner_title", fallback: "Account Sync Paused"))
-                    .font(.system(size: 22, weight: .bold))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .bold, family: .system)
                     .foregroundColor(.white)
 
                 Text(L10n.string(
                     "reauth_banner_subtitle",
                     fallback: "Your Nuvio session expired. Sign in to resume syncing your library, add-ons, and watch progress."
                 ))
-                .font(.system(size: 17, weight: .medium))
+                .nuvioFont(size: 17, relativeTo: .caption2, weight: .medium, family: .system)
                 .foregroundColor(.white.opacity(0.75))
                 .lineLimit(2)
             }
@@ -7517,7 +7519,7 @@ struct TVReauthBannerView: View {
                     Image(systemName: "qrcode")
                     Text(L10n.string("tvos_account_sign_in", fallback: "Sign In"))
                 }
-                .font(.system(size: 20, weight: .semibold))
+                .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                 .foregroundColor(isButtonFocused ? .black : .white)
                 .padding(.horizontal, 22)
                 .frame(height: 48)
@@ -18496,15 +18498,15 @@ struct TVCollectionFolderHeroView: View, Equatable {
                     HStack(alignment: .center, spacing: 18) {
                         if let emoji {
                             Text(emoji)
-                                .font(.system(size: 52))
+                                .nuvioFont(size: 52, relativeTo: .title2, weight: .regular, family: .system)
                         } else {
                             Image(systemName: "movieclapper")
-                                .font(.system(size: 44, weight: .semibold))
+                                .nuvioFont(size: 44, relativeTo: .title3, weight: .semibold, family: .system)
                                 .foregroundColor(.white.opacity(0.92))
                         }
 
                         Text(displayTitle)
-                            .font(.appFont(size: 48, weight: .bold))
+                            .nuvioFont(size: 48, relativeTo: .title3, weight: .bold)
                             .foregroundColor(.white)
                             .lineLimit(2)
                             .minimumScaleFactor(0.7)
@@ -18586,7 +18588,7 @@ struct TVHeroView: View {
                     .layoutPriority(nameBelow == nil ? 0 : 1)
             } else {
                 Text(meta.name)
-                    .font(.appFont(size: 54, weight: .bold))
+                    .nuvioFont(size: 54, relativeTo: .title2, weight: .bold)
                     .lineLimit(2)
                     .foregroundColor(.white)
             }
@@ -18595,14 +18597,14 @@ struct TVHeroView: View {
 
             if let continueItem {
                 Text(continueItem.isUpNextEntry ? continueItem.upNextBadgeText : continueItem.remainingText.uppercased())
-                    .font(.appFont(size: 22, weight: .semibold))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold)
                     .foregroundColor(.white.opacity(contrast.secondaryTextOpacity(0.66)))
             }
 
             if let description = heroDescription {
                 if isHeroDescriptionSpoilerHidden {
                     Text(description)
-                        .font(.appFont(size: 24, weight: .regular))
+                        .nuvioFont(size: 24, relativeTo: .caption1, weight: .regular)
                         .foregroundColor(.white.opacity(0.48))
                         .italic()
                         .lineSpacing(3)
@@ -18611,7 +18613,7 @@ struct TVHeroView: View {
                         .padding(.top, 4)
                 } else {
                     Text(description.wrappedEveryNWords(9))
-                        .font(.appFont(size: 24, weight: .regular))
+                        .nuvioFont(size: 24, relativeTo: .caption1, weight: .regular)
                         .foregroundColor(.white)
                         .lineSpacing(3)
                         .lineLimit(nameBelow == nil ? 4 : 3)
@@ -19620,7 +19622,7 @@ private struct TVGridHeroSlideshowView: View {
                         .layoutPriority(nameBelow == nil ? 0 : 1)
                 } else {
                     Text(item.name)
-                        .font(.appFont(size: 48, weight: .bold))
+                        .nuvioFont(size: 48, relativeTo: .title3, weight: .bold)
                         .foregroundColor(.white)
                         .lineLimit(2)
                         .shadow(color: .black.opacity(0.6), radius: 6, y: 3)
@@ -19645,7 +19647,7 @@ private struct TVGridHeroSlideshowView: View {
             // 3. Description (2 lines, clean Apple TV typography)
             if let description = item.description, !description.isEmpty {
                 Text(description)
-                    .font(.appFont(size: 21, weight: .regular))
+                    .nuvioFont(size: 21, relativeTo: .caption2, weight: .regular)
                     .foregroundColor(.white.opacity(0.82))
                     .lineLimit(2)
                     .lineSpacing(4)
@@ -19696,7 +19698,7 @@ private struct TVGridHeroSlideshowView: View {
             // 5. Subtitle info under primary button
             if let subtitle = heroSubtitleText(item) {
                 Text(subtitle)
-                    .font(.appFont(size: 15, weight: .medium))
+                    .nuvioFont(size: 15, relativeTo: .caption2, weight: .medium)
                     .foregroundColor(.white.opacity(0.58))
                     .padding(.top, 2)
                     .shadow(color: .black.opacity(0.6), radius: 3, y: 1)
@@ -19750,11 +19752,11 @@ private struct TVGridHeroSlideshowView: View {
 
         HStack(spacing: 8) {
             Image(systemName: item.isSeries ? "tv" : "film")
-                .font(.system(size: 16, weight: .bold))
+                .nuvioFont(size: 16, relativeTo: .caption2, weight: .bold, family: .system)
                 .foregroundColor(.white.opacity(0.9))
 
             Text(metadataItems.joined(separator: "  •  "))
-                .font(.appFont(size: 19, weight: .semibold))
+                .nuvioFont(size: 19, relativeTo: .caption2, weight: .semibold)
                 .foregroundColor(.white.opacity(0.85))
 
             if let cert = item.certification, !cert.isEmpty {
@@ -19769,7 +19771,7 @@ private struct TVGridHeroSlideshowView: View {
     @ViewBuilder
     private func heroBadge(_ text: String) -> some View {
         Text(text)
-            .font(.appFont(size: 13, weight: .bold))
+            .nuvioFont(size: 13, relativeTo: .caption2, weight: .bold)
             .foregroundColor(.white.opacity(0.95))
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
@@ -19789,11 +19791,11 @@ private struct TVGridHeroSlideshowView: View {
             } label: {
                 HStack(spacing: 16) {
                     Image(systemName: "play.fill")
-                        .font(.system(size: 30, weight: .bold))
+                        .nuvioFont(size: 30, relativeTo: .callout, weight: .bold, family: .system)
                         .accessibilityHidden(true)
 
                     Text(playTarget?.label ?? L10n.string("action_play", fallback: "Play"))
-                        .font(.appFont(size: 32, weight: .medium))
+                        .nuvioFont(size: 32, relativeTo: .callout, weight: .medium)
                         .lineLimit(1)
                         .accessibilityHidden(true)
                 }
@@ -20030,7 +20032,7 @@ struct CachedHeroLogo: View {
                         // Whole, on up to two lines; a very long name gets a smaller font
                         // rather than an ellipsis.
                         Text(nameBelow)
-                            .font(.appFont(size: 28, weight: .semibold))
+                            .nuvioFont(size: 28, relativeTo: .body, weight: .semibold)
                             .foregroundColor(.white.opacity(0.92))
                             .lineLimit(2)
                             .minimumScaleFactor(0.75)
@@ -20041,7 +20043,7 @@ struct CachedHeroLogo: View {
                 }
             } else {
                 Text(title)
-                    .font(.appFont(size: 54, weight: .bold))
+                    .nuvioFont(size: 54, relativeTo: .title2, weight: .bold)
                     .lineLimit(2)
                     .foregroundColor(.white)
             }
@@ -20185,7 +20187,7 @@ struct TVHeroMetaLine: View {
                 VStack(alignment: .leading, spacing: 10) {
                     if hasPrimary {
                         Text(primaryValues.joined(separator: "  •  "))
-                            .font(.appFont(size: 22, weight: .semibold))
+                            .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold)
                             .foregroundColor(.white.opacity(contrast.secondaryTextOpacity(0.66)))
                             .lineLimit(1)
                     }
@@ -20195,7 +20197,7 @@ struct TVHeroMetaLine: View {
                         HStack(spacing: 14) {
                             if let badge {
                                 Text(badge)
-                                    .font(.appFont(size: 17, weight: .semibold))
+                                    .nuvioFont(size: 17, relativeTo: .caption2, weight: .semibold)
                                     .foregroundColor(.white.opacity(0.88))
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 4)

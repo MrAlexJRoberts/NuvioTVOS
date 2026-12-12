@@ -1581,13 +1581,13 @@ struct PlayerControls: View {
         VStack(alignment: .leading, spacing: 4) {
             if let subtitle = playbackSubtitle {
                 Text(subtitle)
-                    .font(.system(size: 21, weight: .medium))
+                    .nuvioFont(size: 21, relativeTo: .caption2, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.76))
                     .lineLimit(1)
             }
 
             Text(viewModel.title)
-                .font(.system(size: 38, weight: .bold))
+                .nuvioFont(size: 38, relativeTo: .headline, weight: .bold, family: .system)
                 .foregroundColor(.white)
                 .lineLimit(1)
         }
@@ -2993,7 +2993,7 @@ private struct PlayerEstimatedFinishTime: View {
                     if PlayerCurrentTimeVisibility.shouldShow(status: status, enabled: showsCurrentTime) {
                         let now = context.date.formatted(date: .omitted, time: .shortened)
                         Text(now)
-                            .font(.system(size: 34, weight: .semibold))
+                            .nuvioFont(size: 34, relativeTo: .headline, weight: .semibold, family: .system)
                             .monospacedDigit()
                             .foregroundColor(.white.opacity(0.9))
                             .shadow(color: .black.opacity(0.9), radius: 4)
@@ -3005,7 +3005,7 @@ private struct PlayerEstimatedFinishTime: View {
                         // moving while paused), like the system player's "Ends at".
                         let label = L10n.format("player_ends_at", fallback: "Ends at %@", time)
                         Text(label)
-                            .font(.system(size: 19, weight: .medium))
+                            .nuvioFont(size: 19, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundColor(.white.opacity(0.76))
                             .shadow(color: .black.opacity(0.9), radius: 4)
                             .accessibilityLabel(label)
@@ -3174,7 +3174,7 @@ struct PlayerLiveTimelineBar: View {
                 if let nextTitle, !nextTitle.isEmpty {
                     Spacer(minLength: 16)
                     Text("\(L10n.string("iptv_next_program", fallback: "Next")): \(nextTitle)")
-                        .font(.system(size: 20, weight: .medium))
+                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.55))
                         .lineLimit(1)
                     Spacer(minLength: 16)
@@ -3222,7 +3222,7 @@ struct PlayerLiveTimelineBar: View {
                 .fill(Color.red)
                 .frame(width: 11, height: 11)
             Text(L10n.string("player_live", fallback: "LIVE"))
-                .font(.system(size: 22, weight: .bold))
+                .nuvioFont(size: 22, relativeTo: .caption2, weight: .bold, family: .system)
                 .foregroundColor(.white.opacity(0.92))
         }
     }
@@ -3349,7 +3349,7 @@ private struct PlayerTimelineBar: View {
                             .foregroundColor(.white)
                         if let chapterText {
                             Text(chapterText)
-                                .font(.system(size: 22, weight: .semibold))
+                                .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold, family: .system)
                                 .foregroundColor(.white.opacity(0.85))
                                 .lineLimit(1)
                                 .frame(maxWidth: 320)
@@ -3371,7 +3371,7 @@ private struct PlayerTimelineBar: View {
                             }
                         } else if pendingSeekDelta != 0 {
                             Image(systemName: skipIconName)
-                                .font(.system(size: 20, weight: .semibold))
+                                .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                                 .foregroundColor(.white)
                         }
                     }
@@ -3597,19 +3597,19 @@ struct NextEpisodeOverlay: View {
                 Text(isShuffled
                     ? L10n.string("player_next_episode_shuffled", fallback: "🔀 Shuffle")
                     : L10n.string("player_next_episode", fallback: "Next Episode"))
-                    .font(.system(size: 21, weight: .semibold))
+                    .nuvioFont(size: 21, relativeTo: .caption2, weight: .semibold, family: .system)
                     .foregroundColor(.white.opacity(0.62))
                 Text(episodeLine)
-                    .font(.system(size: 29, weight: .bold))
+                    .nuvioFont(size: 29, relativeTo: .body, weight: .bold, family: .system)
                     .foregroundColor(.white)
                     .lineLimit(1)
                 if !isPlayable {
                     Text(airDateText)
-                        .font(.system(size: 20, weight: .medium))
+                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.7))
                 } else if isAutoPlayCancelled {
                     Text(L10n.string("player_autoplay_cancelled", fallback: "Auto-Play cancelled"))
-                        .font(.system(size: 20, weight: .bold))
+                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .bold, family: .system)
                         .foregroundColor(.white.opacity(0.7))
                 }
             }
@@ -3637,12 +3637,12 @@ struct NextEpisodeOverlay: View {
                     image.resizable().aspectRatio(contentMode: .fill)
                 } placeholder: {
                     Image(systemName: "play.rectangle")
-                        .font(.system(size: 30))
+                        .nuvioFont(size: 30, relativeTo: .callout, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.4))
                 }
             } else {
                 Image(systemName: "play.rectangle")
-                    .font(.system(size: 30))
+                    .nuvioFont(size: 30, relativeTo: .callout, weight: .regular, family: .system)
                     .foregroundColor(.white.opacity(0.4))
             }
         }
@@ -3667,11 +3667,11 @@ struct NextEpisodeOverlay: View {
                 Text(L10n.string("player_starting", fallback: "Starting…"))
             } else {
                 Image(systemName: isPlayable ? "play.fill" : "calendar")
-                    .font(.system(size: 22, weight: .bold))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .bold, family: .system)
                 Text(isPlayable ? L10n.string("action_play", fallback: "Play") : L10n.string("player_not_yet", fallback: "Not Yet"))
             }
         }
-        .font(.system(size: 24, weight: .semibold))
+        .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
         .foregroundColor(isFocused && isPlayable ? .black : .white)
         .padding(.horizontal, 30)
         .padding(.vertical, 16)
@@ -3704,10 +3704,10 @@ struct SkipSegmentOverlay: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(interval.label(targetsPostCredits: targetsPostCredits))
-                    .font(.system(size: 26, weight: .bold))
+                    .nuvioFont(size: 26, relativeTo: .caption1, weight: .bold, family: .system)
                     .foregroundColor(.white)
                 Text(detailText)
-                    .font(.system(size: 18, weight: .medium))
+                    .nuvioFont(size: 18, relativeTo: .caption2, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.62))
                     .contentTransition(.numericText())
             }
@@ -4268,7 +4268,7 @@ struct PlayerSettingsPanel: View {
                     }
                 } label: {
                     Text(item.rawValue)
-                        .font(.system(size: 30, weight: .semibold))
+                        .nuvioFont(size: 30, relativeTo: .callout, weight: .semibold, family: .system)
                         .foregroundColor(isSelected || isFocused ? .black : .white.opacity(0.66))
                         .padding(.horizontal, 30)
                         .frame(height: 70)
@@ -4298,7 +4298,7 @@ struct PlayerSettingsPanel: View {
             columnHeader(L10n.string("player_disc_titles", fallback: "Disc Titles"))
             if viewModel.discTitles.isEmpty {
                 Text(L10n.string("player_no_disc_titles", fallback: "No disc titles available"))
-                    .font(.system(size: 23, weight: .medium))
+                    .nuvioFont(size: 23, relativeTo: .caption2, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.45))
                     .padding(.top, 10)
                 Spacer(minLength: 0)
@@ -4330,12 +4330,12 @@ struct PlayerSettingsPanel: View {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(title.name)
-                        .font(.system(size: 27, weight: .semibold))
+                        .nuvioFont(size: 27, relativeTo: .body, weight: .semibold, family: .system)
                         .foregroundColor(isFocused ? .black : .white)
                         .lineLimit(1)
                     if !detail.isEmpty {
                         Text(detail)
-                            .font(.system(size: 20, weight: .medium))
+                            .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundColor(isFocused ? .black.opacity(0.58) : .white.opacity(0.6))
                             .lineLimit(1)
                     }
@@ -4343,7 +4343,7 @@ struct PlayerSettingsPanel: View {
                 Spacer(minLength: 8)
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 25, weight: .bold))
+                        .nuvioFont(size: 25, relativeTo: .caption1, weight: .bold, family: .system)
                         .foregroundColor(isFocused ? .black : .white)
                 }
             }
@@ -4517,7 +4517,7 @@ struct PlayerSettingsPanel: View {
         } label: {
             HStack(spacing: 6) {
                 Text(title)
-                    .font(.system(size: 20, weight: .semibold))
+                    .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                     .foregroundColor(isFocused ? .black : .white)
                 if showsActiveDot {
                     Circle()
@@ -4551,17 +4551,17 @@ struct PlayerSettingsPanel: View {
         return Button(action: action) {
             HStack(spacing: 12) {
                 Text(title)
-                    .font(.system(size: 28, weight: .semibold))
+                    .nuvioFont(size: 28, relativeTo: .body, weight: .semibold, family: .system)
                     .foregroundColor(isFocused ? .black : .white)
                     .lineLimit(1)
                 Spacer(minLength: 8)
                 if showsCheck {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 22, weight: .bold))
+                        .nuvioFont(size: 22, relativeTo: .caption2, weight: .bold, family: .system)
                         .foregroundColor(isFocused ? .black : .white)
                 } else if let count {
                     Text("\(count)")
-                        .font(.system(size: 19, weight: .bold))
+                        .nuvioFont(size: 19, relativeTo: .caption2, weight: .bold, family: .system)
                         .foregroundColor(isFocused ? .black.opacity(0.72) : .white.opacity(0.8))
                         .frame(minWidth: 38, minHeight: 38)
                         .background(
@@ -4596,13 +4596,13 @@ struct PlayerSettingsPanel: View {
                         .progressViewStyle(.circular)
                         .tint(.white)
                     Text(L10n.string("player_fetching_addon_subtitles", fallback: "Fetching add-on subtitles…"))
-                        .font(.system(size: 20, weight: .medium))
+                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.62))
                 }
             }
             if options.isEmpty {
                 Text(L10n.string("player_no_subtitles_available", fallback: "No subtitles available"))
-                    .font(.system(size: 23, weight: .medium))
+                    .nuvioFont(size: 23, relativeTo: .caption2, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.45))
                     .padding(.top, 10)
                 Spacer(minLength: 0)
@@ -4643,7 +4643,7 @@ struct PlayerSettingsPanel: View {
             HStack(alignment: .center, spacing: 14) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(option.badge)
-                        .font(.system(size: 17, weight: .semibold))
+                        .nuvioFont(size: 17, relativeTo: .caption2, weight: .semibold, family: .system)
                         .foregroundColor(isFocused ? .black.opacity(0.66) : .white.opacity(0.72))
                         .padding(.horizontal, 12)
                         .padding(.vertical, 4)
@@ -4651,14 +4651,14 @@ struct PlayerSettingsPanel: View {
                             Capsule().fill(isFocused ? Color.black.opacity(0.10) : Color.white.opacity(0.14))
                         )
                     Text(option.title)
-                        .font(.system(size: 28, weight: .semibold))
+                        .nuvioFont(size: 28, relativeTo: .body, weight: .semibold, family: .system)
                         .foregroundColor(isFocused ? .black : .white)
                         .multilineTextAlignment(.leading)
                         .lineLimit(nil)
                         .fixedSize(horizontal: false, vertical: true)
                     if let detail = option.detail {
                         Text(detail)
-                            .font(.system(size: 20, weight: .medium))
+                            .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundColor(isFocused ? .black.opacity(0.52) : .white.opacity(0.5))
                             .multilineTextAlignment(.leading)
                             .lineLimit(nil)
@@ -4669,7 +4669,7 @@ struct PlayerSettingsPanel: View {
 
                 if option.isSelected {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 27, weight: .bold))
+                        .nuvioFont(size: 27, relativeTo: .body, weight: .bold, family: .system)
                         .foregroundColor(isFocused ? .black : .white)
                 }
             }
@@ -4992,7 +4992,7 @@ struct PlayerSettingsPanel: View {
                         .minimumScaleFactor(0.7)
                     if isUploaded {
                         Text(L10n.string("player_subtitle_font_uploaded", fallback: "Uploaded"))
-                            .font(.system(size: 17, weight: .semibold))
+                            .nuvioFont(size: 17, relativeTo: .caption2, weight: .semibold, family: .system)
                             .foregroundColor(isFocused ? .black.opacity(0.66) : .white.opacity(0.72))
                             .padding(.horizontal, 12)
                             .padding(.vertical, 4)
@@ -5005,7 +5005,7 @@ struct PlayerSettingsPanel: View {
 
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 27, weight: .bold))
+                        .nuvioFont(size: 27, relativeTo: .body, weight: .bold, family: .system)
                         .foregroundColor(isFocused ? .black : .white)
                 }
             }
@@ -5034,11 +5034,11 @@ struct PlayerSettingsPanel: View {
             Button(action: action) {
                 HStack(spacing: 8) {
                     Text(value)
-                        .font(.system(size: 20, weight: .semibold))
+                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 15, weight: .bold))
+                        .nuvioFont(size: 15, relativeTo: .caption2, weight: .bold, family: .system)
                 }
                 .foregroundColor(isFocused ? .black : .white)
                 .padding(.horizontal, 20)
@@ -5109,7 +5109,7 @@ struct PlayerSettingsPanel: View {
             styleLabel(title)
             Button(action: action) {
                 Text(isOn ? onLabel : offLabel)
-                    .font(.system(size: 22, weight: .semibold))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold, family: .system)
                     .foregroundColor(isFocused ? .black : .white)
                     .frame(minWidth: 112)
                     .frame(height: 52)
@@ -5215,7 +5215,7 @@ struct PlayerSettingsPanel: View {
             columnHeader(L10n.string("player_audio_tracks", fallback: "Audio Tracks"))
             if viewModel.audioTracks.isEmpty && !viewModel.supportsExternalAudioSource {
                 Text(L10n.string("player_no_audio_tracks_available", fallback: "No audio tracks available"))
-                    .font(.system(size: 23, weight: .medium))
+                    .nuvioFont(size: 23, relativeTo: .caption2, weight: .medium, family: .system)
                     .foregroundColor(.white.opacity(0.45))
                     .padding(.top, 10)
                 Spacer(minLength: 0)
@@ -5260,23 +5260,23 @@ struct PlayerSettingsPanel: View {
             } label: {
                 HStack(spacing: 14) {
                     Image(systemName: "waveform.badge.plus")
-                        .font(.system(size: 24, weight: .semibold))
+                        .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
                         .foregroundColor(pickFocused ? .black : .white)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(viewModel.externalAudioState.isActive
                              ? "Change Secondary Audio Source…"
                              : "Audio from Another Source…")
-                            .font(.system(size: 25, weight: .semibold))
+                            .nuvioFont(size: 25, relativeTo: .caption1, weight: .semibold, family: .system)
                             .foregroundColor(pickFocused ? .black : .white)
                             .lineLimit(1)
                         Text(subtitle)
-                            .font(.system(size: 18, weight: .medium))
+                            .nuvioFont(size: 18, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundColor(pickFocused ? .black.opacity(0.6) : .white.opacity(0.6))
                             .lineLimit(1)
                     }
                     Spacer(minLength: 8)
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 20, weight: .semibold))
+                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                         .foregroundColor(pickFocused ? .black.opacity(0.6) : .white.opacity(0.5))
                 }
                 .padding(.horizontal, 26)
@@ -5302,7 +5302,7 @@ struct PlayerSettingsPanel: View {
                             Image(systemName: "arrow.triangle.2.circlepath")
                             Text(activeInfo.isResyncing ? "Syncing…" : "Re-sync Here")
                         }
-                        .font(.system(size: 21, weight: .semibold))
+                        .nuvioFont(size: 21, relativeTo: .caption2, weight: .semibold, family: .system)
                         .foregroundColor(resyncFocused ? .black : .white)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 12)
@@ -5325,7 +5325,7 @@ struct PlayerSettingsPanel: View {
                             Image(systemName: "xmark.circle")
                             Text("Remove")
                         }
-                        .font(.system(size: 21, weight: .semibold))
+                        .nuvioFont(size: 21, relativeTo: .caption2, weight: .semibold, family: .system)
                         .foregroundColor(removeFocused ? .black : .white)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 12)
@@ -5348,7 +5348,7 @@ struct PlayerSettingsPanel: View {
                         HStack(spacing: 14) {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(extTrack.name)
-                                    .font(.system(size: 24, weight: .semibold))
+                                    .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
                                     .foregroundColor(isFocused ? .black : .white)
                                     .lineLimit(1)
                                 let secondaryDetail = [extTrack.languageName, extTrack.detail]
@@ -5356,7 +5356,7 @@ struct PlayerSettingsPanel: View {
                                     .joined(separator: " • ")
                                 if !secondaryDetail.isEmpty {
                                     Text(secondaryDetail)
-                                        .font(.system(size: 18, weight: .medium))
+                                        .nuvioFont(size: 18, relativeTo: .caption2, weight: .medium, family: .system)
                                         .foregroundColor(isFocused ? .black.opacity(0.55) : .white.opacity(0.55))
                                         .lineLimit(1)
                                 }
@@ -5364,7 +5364,7 @@ struct PlayerSettingsPanel: View {
                             Spacer(minLength: 8)
                             if extTrack.isSelected {
                                 Image(systemName: "checkmark")
-                                    .font(.system(size: 23, weight: .bold))
+                                    .nuvioFont(size: 23, relativeTo: .caption2, weight: .bold, family: .system)
                                     .foregroundColor(isFocused ? .black : .white)
                             }
                         }
@@ -5418,18 +5418,18 @@ struct PlayerSettingsPanel: View {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(track.name)
-                        .font(.system(size: 27, weight: .semibold))
+                        .nuvioFont(size: 27, relativeTo: .body, weight: .semibold, family: .system)
                         .foregroundColor(isFocused ? .black : .white)
                         .lineLimit(1)
                     if !track.languageName.isEmpty {
                         Text(track.languageName)
-                            .font(.system(size: 20, weight: .medium))
+                            .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundColor(isFocused ? .black.opacity(0.58) : .white.opacity(0.6))
                             .lineLimit(1)
                     }
                     if !track.detail.isEmpty {
                         Text(track.detail)
-                            .font(.system(size: 18, weight: .medium))
+                            .nuvioFont(size: 18, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundColor(isFocused ? .black.opacity(0.44) : .white.opacity(0.4))
                             .lineLimit(1)
                     }
@@ -5437,7 +5437,7 @@ struct PlayerSettingsPanel: View {
                 Spacer(minLength: 8)
                 if track.isSelected {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 25, weight: .bold))
+                        .nuvioFont(size: 25, relativeTo: .caption1, weight: .bold, family: .system)
                         .foregroundColor(isFocused ? .black : .white)
                 }
             }
@@ -5531,17 +5531,17 @@ struct PlayerSettingsPanel: View {
     private var audioOutputSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(L10n.string("player_audio_output", fallback: "Audio Output"))
-                .font(.system(size: 27, weight: .semibold))
+                .nuvioFont(size: 27, relativeTo: .body, weight: .semibold, family: .system)
                 .foregroundColor(.white)
 
             HStack(spacing: 16) {
                 Image(systemName: "airplayaudio")
-                    .font(.system(size: 26, weight: .semibold))
+                    .nuvioFont(size: 26, relativeTo: .caption1, weight: .semibold, family: .system)
                     .foregroundColor(.white)
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(viewModel.currentAudioRouteDescription)
-                        .font(.system(size: 22, weight: .semibold))
+                        .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold, family: .system)
                         .foregroundColor(.white)
                         .lineLimit(1)
 
@@ -5549,7 +5549,7 @@ struct PlayerSettingsPanel: View {
                         "player_audio_output_hint",
                         fallback: "Control volume with Siri Remote ± or hold TV button"
                     ))
-                        .font(.system(size: 17, weight: .medium))
+                        .nuvioFont(size: 17, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.5))
                         .lineLimit(1)
                 }
@@ -5583,14 +5583,14 @@ struct PlayerSettingsPanel: View {
         VStack(alignment: .leading, spacing: 12) {
             styleLabel(title)
             Text(value)
-                .font(.system(size: 34, weight: .semibold))
+                .nuvioFont(size: 34, relativeTo: .headline, weight: .semibold, family: .system)
                 .foregroundColor(.white)
             HStack(spacing: 16) {
                 audioStepButton("minus", focusKey: minusKey, disabled: minusDisabled, action: onMinus)
                 audioStepButton("plus", focusKey: plusKey, disabled: plusDisabled, action: onPlus)
             }
             Text(caption)
-                .font(.system(size: 17, weight: .medium))
+                .nuvioFont(size: 17, relativeTo: .caption2, weight: .medium, family: .system)
                 .foregroundColor(.white.opacity(0.4))
         }
     }
@@ -5748,21 +5748,21 @@ struct PlayerSettingsPanel: View {
                         Text(viewModel.isGestureExpert
                              ? L10n.string("player_gesture_expert_description", fallback: "With the controls hidden, a gesture with an action replaces what the player does with it (like click right = seek). With the controls shown or paused, a gesture with an action does it on top of what the controls do. With a double click or tap set, a single one waits to see whether a second one follows.")
                              : L10n.string("player_gesture_standard_description", fallback: "Ready-made gestures that keep clear of what the player does itself. Turn on Expert mode to change them, draw your own and tune the sensitivity."))
-                            .font(.system(size: 20, weight: .medium))
+                            .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundColor(.white.opacity(0.5))
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 8)
 
                         if let gestureNote {
                             Text(gestureNote)
-                                .font(.system(size: 20, weight: .semibold))
+                                .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                                 .foregroundColor(Color(red: 1.0, green: 0.82, blue: 0.55))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
 
                         if viewModel.isGestureExpert {
                             Text(L10n.string("player_gesture_sensitivity_header", fallback: "Sensitivity"))
-                                .font(.system(size: 22, weight: .bold))
+                                .nuvioFont(size: 22, relativeTo: .caption2, weight: .bold, family: .system)
                                 .foregroundColor(.white.opacity(0.55))
                                 .padding(.top, 14)
 
@@ -5798,7 +5798,7 @@ struct PlayerSettingsPanel: View {
                     }
                     .padding(.vertical, 6)
                     Text("The player's own clicks, taps and swipes stay as they are: click or tap a side = ±10 s, hold a side = rewind / fast forward, swipe up = controls, swipe down = InSight.")
-                        .font(.system(size: 20, weight: .medium))
+                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.5))
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -5815,12 +5815,12 @@ struct PlayerSettingsPanel: View {
             AnimatedGesturePad(gesture: binding.gesture)
                 .frame(width: 44, height: 44 * RemotePadCanvas.aspect)
             Text(binding.action.title)
-                .font(.system(size: 25, weight: .semibold))
+                .nuvioFont(size: 25, relativeTo: .caption1, weight: .semibold, family: .system)
                 .foregroundColor(.white)
                 .lineLimit(1)
             Spacer(minLength: 8)
             Text(binding.gesture.title)
-                .font(.system(size: 21, weight: .bold))
+                .nuvioFont(size: 21, relativeTo: .caption2, weight: .bold, family: .system)
                 .foregroundColor(.white.opacity(0.75))
                 .lineLimit(1)
         }
@@ -5853,17 +5853,17 @@ struct PlayerSettingsPanel: View {
                         .frame(width: 40, height: 40 * RemotePadCanvas.aspect)
                 }
                 Text(shape.name)
-                    .font(.system(size: 22, weight: .semibold))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold, family: .system)
                     .foregroundColor(isFocused ? .black : .white)
                     .lineLimit(1)
                 Text(meaning.title)
-                    .font(.system(size: 18, weight: .semibold))
+                    .nuvioFont(size: 18, relativeTo: .caption2, weight: .semibold, family: .system)
                     .foregroundColor(isFocused ? .black.opacity(0.6) : .white.opacity(0.5))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Spacer(minLength: 8)
                 Image(systemName: "trash")
-                    .font(.system(size: 18, weight: .bold))
+                    .nuvioFont(size: 18, relativeTo: .caption2, weight: .bold, family: .system)
                     .foregroundColor(isFocused ? .black : .white.opacity(0.6))
             }
             .padding(.horizontal, 22)
@@ -5888,13 +5888,13 @@ struct PlayerSettingsPanel: View {
         } label: {
             HStack(spacing: 12) {
                 Text(knob.title)
-                    .font(.system(size: 22, weight: .semibold))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold, family: .system)
                     .foregroundColor(isFocused ? .black : .white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Spacer(minLength: 8)
                 Text(knob.steps[gestureSensitivity.step(knob)])
-                    .font(.system(size: 20, weight: .bold))
+                    .nuvioFont(size: 20, relativeTo: .caption2, weight: .bold, family: .system)
                     .foregroundColor(isFocused ? .black.opacity(0.75) : .white.opacity(0.7))
                     .lineLimit(1)
             }
@@ -5921,12 +5921,12 @@ struct PlayerSettingsPanel: View {
             } label: {
                 HStack(spacing: 14) {
                     Text(action.title)
-                        .font(.system(size: 25, weight: .semibold))
+                        .nuvioFont(size: 25, relativeTo: .caption1, weight: .semibold, family: .system)
                         .foregroundColor(isFocused ? .black : .white)
                         .lineLimit(1)
                     Spacer(minLength: 8)
                     Text(gesture?.title ?? "—")
-                        .font(.system(size: 21, weight: .bold))
+                        .nuvioFont(size: 21, relativeTo: .caption2, weight: .bold, family: .system)
                         .foregroundColor(isFocused ? .black.opacity(0.8) : .white.opacity(gesture == nil ? 0.35 : 0.75))
                         .lineLimit(1)
                 }
@@ -5984,7 +5984,7 @@ struct PlayerSettingsPanel: View {
         VStack(alignment: .leading, spacing: 18) {
             columnHeader("Aspect Ratio")
             Text(L10n.string("player_aspect_ratio_hint", fallback: "How the video fills the screen"))
-                .font(.system(size: 20, weight: .medium))
+                .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                 .foregroundColor(.white.opacity(0.5))
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
@@ -6009,16 +6009,16 @@ struct PlayerSettingsPanel: View {
             HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(mode.label)
-                        .font(.system(size: 28, weight: .semibold))
+                        .nuvioFont(size: 28, relativeTo: .body, weight: .semibold, family: .system)
                         .foregroundColor(isFocused ? .black : .white)
                     Text(mode.detail)
-                        .font(.system(size: 20, weight: .medium))
+                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(isFocused ? .black.opacity(0.55) : .white.opacity(0.5))
                 }
                 Spacer(minLength: 8)
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 26, weight: .bold))
+                        .nuvioFont(size: 26, relativeTo: .caption1, weight: .bold, family: .system)
                         .foregroundColor(isFocused ? .black : .white)
                 }
             }
@@ -6044,13 +6044,13 @@ struct PlayerSettingsPanel: View {
         return Button(action: action) {
             HStack(spacing: 14) {
                 Text(title)
-                    .font(.system(size: 27, weight: .semibold))
+                    .nuvioFont(size: 27, relativeTo: .body, weight: .semibold, family: .system)
                     .foregroundColor(isFocused ? .black : .white)
                     .lineLimit(1)
                 Spacer(minLength: 8)
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 25, weight: .bold))
+                        .nuvioFont(size: 25, relativeTo: .caption1, weight: .bold, family: .system)
                         .foregroundColor(isFocused ? .black : .white)
                 }
             }
@@ -6076,18 +6076,18 @@ struct PlayerSettingsPanel: View {
         return Button(action: action) {
             HStack(spacing: 14) {
                 Text(title)
-                    .font(.system(size: 27, weight: .semibold))
+                    .nuvioFont(size: 27, relativeTo: .body, weight: .semibold, family: .system)
                     .foregroundColor(isFocused ? .black : .white)
                     .lineLimit(1)
                 Spacer(minLength: 8)
                 Text(isOn
                      ? L10n.string("subtitle_style_on", fallback: "On")
                      : L10n.string("subtitle_style_off", fallback: "Off"))
-                    .font(.system(size: 22, weight: .bold))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .bold, family: .system)
                     .foregroundColor(isFocused ? .black.opacity(0.85) : .white.opacity(0.75))
                 if isOn {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 23, weight: .bold))
+                        .nuvioFont(size: 23, relativeTo: .caption2, weight: .bold, family: .system)
                         .foregroundColor(isFocused ? .black : .white)
                 }
             }
@@ -6105,13 +6105,13 @@ struct PlayerSettingsPanel: View {
 
     private func columnHeader(_ title: String) -> some View {
         Text(title)
-            .font(.system(size: 26, weight: .semibold))
+            .nuvioFont(size: 26, relativeTo: .caption1, weight: .semibold, family: .system)
             .foregroundColor(.white.opacity(0.45))
     }
 
     private func styleLabel(_ title: String) -> some View {
         Text(title)
-            .font(.system(size: 26, weight: .semibold))
+            .nuvioFont(size: 26, relativeTo: .caption1, weight: .semibold, family: .system)
             .foregroundColor(.white)
     }
 }
@@ -6187,7 +6187,7 @@ private struct PlaybackLogsPage: View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 20) {
                 Text(L10n.format("player_logs_recent_events", fallback: "Recent playback events · %d", entries.count))
-                    .font(.system(size: 24, weight: .semibold))
+                    .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
                     .foregroundColor(.white.opacity(0.78))
 
                 Button(isRefreshPaused ? L10n.string("player_logs_resume_refresh", fallback: "Resume refresh") : L10n.string("player_logs_pause_refresh", fallback: "Pause refresh")) {
@@ -6228,12 +6228,12 @@ private struct PlaybackLogsPage: View {
                     VStack(alignment: .leading, spacing: 8) {
                         if let url = exportURL {
                             Text(url.absoluteString)
-                                .font(.system(size: 18, design: .monospaced))
+                                .nuvioFont(size: 18, relativeTo: .caption2, weight: .regular, family: .system, design: .monospaced)
                                 .foregroundColor(.white.opacity(0.92))
                         }
                         if !exportMessage.isEmpty {
                             Text(exportMessage)
-                                .font(.system(size: 19))
+                                .nuvioFont(size: 19, relativeTo: .caption2, weight: .regular, family: .system)
                                 .foregroundColor(.white.opacity(0.72))
                         }
                     }
@@ -6244,7 +6244,7 @@ private struct PlaybackLogsPage: View {
             }
 
             Text(L10n.string("player_logs_description", fallback: "Recent playback events are shown here. For crash details, collect the Apple TV unified log in Console (subsystem com.pyksel.nuviotvos, category playback-diagnostics)."))
-                .font(.system(size: 20))
+                .nuvioFont(size: 20, relativeTo: .caption2, weight: .regular, family: .system)
                 .foregroundColor(.white.opacity(0.55))
 
             ScrollViewReader { proxy in
@@ -6252,13 +6252,13 @@ private struct PlaybackLogsPage: View {
                     LazyVStack(alignment: .leading, spacing: 8) {
                         if entries.isEmpty {
                             Text(L10n.string("player_no_playback_events", fallback: "No playback events captured yet."))
-                                .font(.system(size: 20, design: .monospaced))
+                                .nuvioFont(size: 20, relativeTo: .caption2, weight: .regular, family: .system, design: .monospaced)
                                 .foregroundColor(.white.opacity(0.55))
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         ForEach(entries) { entry in
                             Text("[\(entry.timestamp.formatted(date: .omitted, time: .standard))] [\(entry.source)] \(entry.message)")
-                                .font(.system(size: 19, design: .monospaced))
+                                .nuvioFont(size: 19, relativeTo: .caption2, weight: .regular, family: .system, design: .monospaced)
                                 .foregroundColor(.white.opacity(0.88))
                                 .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -6321,11 +6321,11 @@ struct PlayerPresetNameDialog: View {
             VStack(spacing: 28) {
                 VStack(spacing: 10) {
                     Text(title)
-                        .font(.system(size: 32, weight: .bold))
+                        .nuvioFont(size: 32, relativeTo: .callout, weight: .bold, family: .system)
                         .foregroundColor(.white)
 
                     Text(L10n.string("subtitle_style_name_dialog_desc", fallback: "Enter a custom name for this subtitle preset"))
-                        .font(.system(size: 20, weight: .regular))
+                        .nuvioFont(size: 20, relativeTo: .caption2, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.65))
                 }
 

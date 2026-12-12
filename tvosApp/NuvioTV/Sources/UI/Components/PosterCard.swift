@@ -357,6 +357,8 @@ struct PosterCard: View {
                 posterContent
             }
             .buttonStyle(PosterCardButtonStyle(onNativeFocusChange: reportNativeFocus))
+            // VoiceOver: most cards show only artwork, so name the title.
+            .accessibilityLabel(meta.name)
             .accessibilityIdentifier("poster-card-\(externalFocusValue ?? meta.id)")
             .disabled(!allowsFocus)
             .focused($isFocused)
@@ -522,8 +524,10 @@ struct PosterCard: View {
             .overlay {
                 // Prepare during the delay, but keep playback and visibility
                 // gated by isTrailerPreviewActive until the timer completes.
+                // Also off when tvOS's Auto-Play Video Previews accessibility setting is off.
                 if isFocused && effectiveLandscape && trailersEnabled && meta.supportsTrailerLookup
-                    && !isContinueOrUpcomingCard && !didFinishTrailerPreview {
+                    && !isContinueOrUpcomingCard && !didFinishTrailerPreview
+                    && UIAccessibility.isVideoAutoplayEnabled {
                     TrailerPreviewPlayer(
                         meta: meta,
                         isActive: isTrailerPreviewActive,
@@ -698,7 +702,7 @@ struct PosterCard: View {
 
     private var fallbackTitle: some View {
         Text(meta.name)
-            .font(.appFont(size: 34, weight: .bold))
+            .nuvioFont(size: 34, relativeTo: .headline, weight: .bold)
             .foregroundColor(.white)
             .lineLimit(2)
     }
@@ -731,7 +735,7 @@ struct PosterCard: View {
         if showsContinueWatchingLabels, let continueBadgeDisplayText {
             let badgeRadius = AppCardStyle.badgeCornerRadius(for: cardCornerRadiusSetting, base: 10)
             Text(continueBadgeDisplayText)
-                .font(.system(size: 22, weight: .semibold))
+                .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold, family: .system)
                 .foregroundColor(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.65)
@@ -812,7 +816,7 @@ struct PosterCard: View {
            meta.isSeries,
            EpisodeShuffle.shared.isActive(seriesID: meta.id) {
             Image(systemName: "shuffle")
-                .font(.system(size: 20, weight: .bold))
+                .nuvioFont(size: 20, relativeTo: .caption2, weight: .bold, family: .system)
                 .foregroundColor(.white)
                 .padding(9)
                 .background(Circle().fill(Color.black.opacity(reduceTransparency ? 1 : 0.62)))
@@ -1966,7 +1970,7 @@ struct PosterGridCard: View {
                                 color: showsFocusedAppearance ? .white : .white.opacity(0.78),
                                 isActive: showsFocusedAppearance)
                     Text(subtitle)
-                        .font(.system(size: 16, weight: .medium))
+                        .nuvioFont(size: 16, relativeTo: .caption2, weight: .medium, family: .system)
                         .foregroundColor(.white.opacity(0.45))
                         .lineLimit(1)
                 }
@@ -2019,7 +2023,7 @@ struct PosterGridCard: View {
         ZStack {
             Rectangle().fill(Color.white.opacity(0.07))
             Image(systemName: meta.type == "series" ? "tv" : "film")
-                .font(.system(size: 40))
+                .nuvioFont(size: 40, relativeTo: .headline, weight: .regular, family: .system)
                 .foregroundColor(.white.opacity(0.25))
         }
     }
@@ -2059,6 +2063,7 @@ struct LiquidGlassSurface: ViewModifier {
     var prominent: Bool = false
 
     @Environment(\.cardAppearance) private var cardAppearance
+    @Environment(\.colorSchemeContrast) private var contrast
     private var amoled: Bool { cardAppearance.amoled }
     private var amoledSurfaces: Bool { cardAppearance.amoledSurfaces }
 
@@ -2082,6 +2087,11 @@ struct LiquidGlassSurface: ViewModifier {
             if #available(tvOS 26.0, *), AppleTVCapability.current.supportsLiquidGlass {
                 content
                     .glassEffect(.regular, in: shape)
+                    .overlay {
+                        if contrast == .increased {
+                            shape.strokeBorder(Color.white.opacity(0.5), lineWidth: 1.5)
+                        }
+                    }
             } else {
                 content
                     .background(.ultraThinMaterial, in: shape)
@@ -2124,6 +2134,8 @@ struct LiquidGlassCardModifier: ViewModifier {
     var coveredByArtwork: Bool = false
 
     @Environment(\.cardAppearance) private var cardAppearance
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
     @State private var glassSettled = false
 
     private var amoled: Bool { cardAppearance.amoled }
@@ -2141,7 +2153,11 @@ struct LiquidGlassCardModifier: ViewModifier {
     @ViewBuilder
     private var cardFill: some View {
         #if os(tvOS)
-        if isFocused {
+        if reduceTransparency {
+            // Reduce Transparency: solid surfaces. (System glass adapts by itself; these
+            // translucent fills don't.)
+            shape.fill(Color(white: isFocused ? 0.24 : 0.12))
+        } else if isFocused {
             if #available(tvOS 26.0, *), AppleTVCapability.current.supportsLiquidGlass {
                 if glassSettled {
                     Color.clear
@@ -2205,7 +2221,10 @@ struct LiquidGlassCardModifier: ViewModifier {
                     }
                 }
                 .overlay {
-                    if isFocused {
+                    if contrast == .increased {
+                        // Increase Contrast: edges that stand off the background.
+                        shape.strokeBorder(Color.white.opacity(isFocused ? 0.95 : 0.45), lineWidth: isFocused ? 2.5 : 1.5)
+                    } else if isFocused {
                         // Apple TV liquid glass specular reflection border
                         shape
                             .strokeBorder(
@@ -2240,6 +2259,8 @@ struct PosterCardSurface: ViewModifier {
     let glass: Bool
     let amoledSurfaces: Bool
 
+    @Environment(\.colorSchemeContrast) private var contrast
+
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
     }
@@ -2258,7 +2279,9 @@ struct PosterCardSurface: ViewModifier {
         } else if glass {
             content
                 .overlay {
-                    if isFocused {
+                    if contrast == .increased {
+                        shape.strokeBorder(Color.white.opacity(isFocused ? 0.95 : 0.45), lineWidth: isFocused ? 2.5 : 1.5)
+                    } else if isFocused {
                         shape.strokeBorder(
                             LinearGradient(
                                 colors: [
@@ -2285,6 +2308,8 @@ struct PosterCardSurface: ViewModifier {
 struct LiquidGlassBadgeModifier: ViewModifier {
     let cornerRadius: CGFloat
     var isFocused: Bool = true
+
+    @Environment(\.colorSchemeContrast) private var contrast
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -2321,6 +2346,8 @@ struct LiquidGlassBadgeModifier: ViewModifier {
                     shape.strokeBorder(Color.white.opacity(0.24), lineWidth: 1)
                 )
             #endif
+        } else if contrast == .increased {
+            content.overlay(shape.strokeBorder(Color.white.opacity(0.55), lineWidth: 1.5))
         } else {
             content.overlay(
                 shape.strokeBorder(

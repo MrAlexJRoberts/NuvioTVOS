@@ -58,7 +58,7 @@ struct CollectionOriginBadge: View {
                 Text(emoji).font(.system(size: 23))
             } else {
                 Text(String(origin.title.prefix(1)).uppercased())
-                    .font(.system(size: 22, weight: .bold))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .bold, family: .system)
                     .foregroundStyle(.white)
             }
         }

@@ -146,7 +146,8 @@ let appTarget: Target = .target(
     ],
     resources: [
         "NuvioTV/Images.xcassets",
-        "NuvioTV/Resources/AppLanguageCatalog.json",
+        // App strings: AppLanguageCatalog.json is split per language at build time
+        // ("Generate Language Tables" below), so the 15 MB catalog is not shipped.
         // Search in Settings: built from SettingsView.swift by scripts/generate_settings_search_index.py.
         "NuvioTV/Resources/SettingsSearchIndex.json",
         "NuvioTV/Resources/AppIcon.png",
@@ -178,6 +179,13 @@ let appTarget: Target = .target(
         .post(
             script: "/bin/sh \"${SRCROOT}/Scripts/embed_mpvkit_framework.sh\"",
             name: "Embed MPVKit Framework",
+            basedOnDependencyAnalysis: false
+        ),
+        // Writes Languages/ (one table per language) into the app; skips the work
+        // when the catalog has not changed. See Scripts/generate_language_tables.py.
+        .post(
+            script: "/bin/sh \"${SRCROOT}/Scripts/generate_language_tables.sh\"",
+            name: "Generate Language Tables",
             basedOnDependencyAnalysis: false
         ),
     ],

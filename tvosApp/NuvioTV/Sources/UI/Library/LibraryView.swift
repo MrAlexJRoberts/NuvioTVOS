@@ -337,7 +337,7 @@ public struct LibraryView: View {
 
             VStack(alignment: .leading, spacing: 24) {
                 Text(L10n.string("library_title", fallback: "Library"))
-                    .font(.system(size: 46, weight: .bold))
+                    .nuvioFont(size: 46, relativeTo: .title3, weight: .bold, family: .system)
                     .foregroundColor(.white)
 
                 // Source switch: Saved | Cloud | Servers
@@ -634,13 +634,13 @@ public struct LibraryView: View {
             centeredMessage {
                 VStack(spacing: 16) {
                     Image(systemName: "line.3.horizontal.decrease.circle")
-                        .font(.system(size: 56))
+                        .nuvioFont(size: 56, relativeTo: .title2, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.4))
                     Text(L10n.string("library_filter_empty_title", fallback: "No matching titles"))
-                        .font(.system(size: 32, weight: .bold))
+                        .nuvioFont(size: 32, relativeTo: .callout, weight: .bold, family: .system)
                         .foregroundColor(.white)
                     Text(L10n.string("library_filter_empty_message", fallback: "Try changing or clearing your filters."))
-                        .font(.system(size: 22))
+                        .nuvioFont(size: 22, relativeTo: .caption2, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.6))
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: 600)
@@ -651,7 +651,7 @@ public struct LibraryView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     ForEach(groups) { group in
                         Text(serverGroupTitle(group, among: groups))
-                            .font(.system(size: 28, weight: .semibold))
+                            .nuvioFont(size: 28, relativeTo: .body, weight: .semibold, family: .system)
                             .foregroundColor(.white.opacity(0.85))
                             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -735,13 +735,13 @@ public struct LibraryView: View {
             centeredMessage {
                 VStack(spacing: 16) {
                     Image(systemName: "books.vertical")
-                        .font(.system(size: 56))
+                        .nuvioFont(size: 56, relativeTo: .title2, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.4))
                     Text(L10n.string("library_empty_title", fallback: "Your library is empty"))
-                        .font(.system(size: 32, weight: .bold))
+                        .nuvioFont(size: 32, relativeTo: .callout, weight: .bold, family: .system)
                         .foregroundColor(.white)
                     Text(L10n.string("library_empty_message", fallback: "Titles you add to your library will appear here."))
-                        .font(.system(size: 22))
+                        .nuvioFont(size: 22, relativeTo: .caption2, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.6))
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: 600)
@@ -751,13 +751,13 @@ public struct LibraryView: View {
             centeredMessage {
                 VStack(spacing: 16) {
                     Image(systemName: "line.3.horizontal.decrease.circle")
-                        .font(.system(size: 56))
+                        .nuvioFont(size: 56, relativeTo: .title2, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.4))
                     Text(L10n.string("library_filter_empty_title", fallback: "No matching titles"))
-                        .font(.system(size: 32, weight: .bold))
+                        .nuvioFont(size: 32, relativeTo: .callout, weight: .bold, family: .system)
                         .foregroundColor(.white)
                     Text(L10n.string("library_filter_empty_message", fallback: "Try changing or clearing your filters."))
-                        .font(.system(size: 22))
+                        .nuvioFont(size: 22, relativeTo: .caption2, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.6))
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: 600)
@@ -769,7 +769,7 @@ public struct LibraryView: View {
                     ForEach(viewModel.sortedAndGroupedItems.keys.sorted(), id: \.self) { group in
                         if viewModel.groupOption != .none {
                             Text(group.capitalized)
-                                .font(.system(size: 28, weight: .semibold))
+                                .nuvioFont(size: 28, relativeTo: .body, weight: .semibold, family: .system)
                                 .foregroundColor(.white.opacity(0.85))
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -834,13 +834,13 @@ public struct LibraryView: View {
             centeredMessage {
                 VStack(spacing: 16) {
                     Image(systemName: "cloud.slash")
-                        .font(.system(size: 56))
+                        .nuvioFont(size: 56, relativeTo: .title2, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.4))
                     Text(L10n.string("cloud_library_connect_title", fallback: "No cloud account connected"))
-                        .font(.system(size: 32, weight: .bold))
+                        .nuvioFont(size: 32, relativeTo: .callout, weight: .bold, family: .system)
                         .foregroundColor(.white)
                     Text(L10n.string("cloud_library_connect_message", fallback: "Connect an account in Connected Services settings to browse playable files from your cloud library."))
-                        .font(.system(size: 22))
+                        .nuvioFont(size: 22, relativeTo: .caption2, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.6))
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: 600)
@@ -850,10 +850,10 @@ public struct LibraryView: View {
             centeredMessage {
                 VStack(spacing: 16) {
                     Image(systemName: "exclamationmark.triangle")
-                        .font(.system(size: 56))
+                        .nuvioFont(size: 56, relativeTo: .title2, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.4))
                     Text(error)
-                        .font(.system(size: 30, weight: .semibold))
+                        .nuvioFont(size: 30, relativeTo: .callout, weight: .semibold, family: .system)
                         .foregroundColor(.white.opacity(0.7))
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: 600)
@@ -863,13 +863,13 @@ public struct LibraryView: View {
             centeredMessage {
                 VStack(spacing: 16) {
                     Image(systemName: "tray")
-                        .font(.system(size: 56))
+                        .nuvioFont(size: 56, relativeTo: .title2, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.4))
                     Text(cloudViewModel.errorMessage ?? L10n.string("cloud_library_empty_title", fallback: "Nothing here yet"))
-                        .font(.system(size: 32, weight: .bold))
+                        .nuvioFont(size: 32, relativeTo: .callout, weight: .bold, family: .system)
                         .foregroundColor(.white)
                     Text(L10n.string("cloud_library_empty_message", fallback: "No playable cloud files match the current filters."))
-                        .font(.system(size: 22))
+                        .nuvioFont(size: 22, relativeTo: .caption2, weight: .regular, family: .system)
                         .foregroundColor(.white.opacity(0.6))
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: 600)
@@ -919,9 +919,9 @@ public struct LibraryView: View {
                     } label: {
                         HStack(spacing: 10) {
                             Image(systemName: "chevron.left")
-                                .font(.system(size: 20, weight: .semibold))
+                                .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                             Text(item.name)
-                                .font(.system(size: 24, weight: .semibold))
+                                .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
                                 .lineLimit(1)
                         }
                         .foregroundColor(.white)
@@ -1154,7 +1154,7 @@ struct LibraryItemButton: View {
                         Rectangle()
                             .fill(Color.white.opacity(0.07))
                         Image(systemName: item.contentType == "series" ? "tv" : "film")
-                            .font(.system(size: 40))
+                            .nuvioFont(size: 40, relativeTo: .headline, weight: .regular, family: .system)
                             .foregroundColor(.white.opacity(0.25))
                     }
                 }
@@ -1187,7 +1187,7 @@ struct LibraryItemButton: View {
                                     color: showsFocusedAppearance ? .white : .white.opacity(0.78),
                                     isActive: showsFocusedAppearance)
                         Text(subtitle)
-                            .font(.system(size: 16, weight: .medium))
+                            .nuvioFont(size: 16, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundColor(.white.opacity(0.45))
                             .lineLimit(1)
                     }
@@ -1289,7 +1289,7 @@ struct SourceModeChip: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 24, weight: .semibold))
+                .nuvioFont(size: 24, relativeTo: .caption1, weight: .semibold, family: .system)
                 .foregroundColor(isSelected || focused ? .black : .white.opacity(0.9))
                 .padding(.horizontal, 32)
                 .frame(height: 60)

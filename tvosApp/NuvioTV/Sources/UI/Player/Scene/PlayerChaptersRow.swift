@@ -94,7 +94,7 @@ struct PlayerChaptersRow: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(PlaybackChapters.displayName(chapter, index: index))
-                    .font(.system(size: 22, weight: .semibold))
+                    .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold, family: .system)
                     .foregroundStyle(.white.opacity(isFocused ? 1 : 0.86))
                     .lineLimit(1)
 
@@ -111,7 +111,7 @@ struct PlayerChaptersRow: View {
                         Text(kind == .opening
                              ? L10n.string("player_chapter_opening", fallback: "Opening")
                              : L10n.string("player_chapter_ending", fallback: "Ending"))
-                            .font(.system(size: 14, weight: .bold))
+                            .nuvioFont(size: 14, relativeTo: .caption2, weight: .bold, family: .system)
                             .foregroundStyle(kind.labelColor)
                             .padding(.horizontal, 9)
                             .padding(.vertical, 2)
@@ -154,7 +154,7 @@ struct PlayerChaptersRow: View {
                 Group {
                     if isCurrent {
                         Image(systemName: "play.fill")
-                            .font(.system(size: 14, weight: .bold))
+                            .nuvioFont(size: 14, relativeTo: .caption2, weight: .bold, family: .system)
                     } else {
                         Text("\(index + 1)")
                             .font(.system(size: 16, weight: .bold).monospacedDigit())

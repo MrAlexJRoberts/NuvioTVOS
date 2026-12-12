@@ -544,6 +544,21 @@ export function isInstalled(home, name) {
 
 // MARK: install
 
+/**
+ * Checks a downloaded layer against the digest its manifest names. The registry
+ * names each layer by the SHA-256 of its compressed bytes. Throws on a mismatch;
+ * returns false when the digest is not SHA-256 (nothing to compare), true when it matches.
+ */
+export function verifyLayerDigest(expectedDigest, actualSha256Hex) {
+  const expected = String(expectedDigest || '');
+  if (!expected.startsWith('sha256:')) return false;
+  const wanted = expected.slice('sha256:'.length).toLowerCase();
+  if (String(actualSha256Hex || '').toLowerCase() !== wanted) {
+    throw new Error(`AIOStreams layer failed its integrity check: expected ${expected}, got sha256:${actualSha256Hex}`);
+  }
+  return true;
+}
+
 async function download(body, total, extractor, decompress, onProgress) {
   let done = 0;
   let reported = 0;
@@ -596,6 +611,10 @@ export async function install({ source, tag, home, shimsDir, log = () => {}, onP
       const extractor = new LayerExtractor(unpacked, 'app/');
       const decompress = /zstd/.test(app.mediaType || '') ? zlib.createZstdDecompress() : zlib.createGunzip();
       const fetched = await download(Readable.fromWeb(response.body), app.size, extractor, decompress, onProgress);
+      // Refused before it is prepared or activated (the work folder is removed).
+      if (!verifyLayerDigest(app.digest, fetched.sha256)) {
+        log(`layer digest ${app.digest || '(none)'} is not SHA-256; integrity not verified`);
+      }
       log(`downloaded ${mb(fetched.bytes)}, ${extractor.files} files, ${extractor.links.size} symlinks noted, in ${seconds(started)}`);
       if (onProgress) onProgress({ phase: 'prepare' });
       const prepared = Date.now();

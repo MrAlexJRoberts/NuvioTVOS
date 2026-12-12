@@ -533,15 +533,15 @@ extension PlayerView {
                     }
                     if let sender = toast.senderName, !sender.isEmpty {
                         Text("\(sender):")
-                            .font(.system(size: 20, weight: .bold))
+                            .nuvioFont(size: 20, relativeTo: .caption2, weight: .bold, family: .system)
                             .foregroundColor(.white)
                         Text(toast.message)
-                            .font(.system(size: 20, weight: .medium))
+                            .nuvioFont(size: 20, relativeTo: .caption2, weight: .medium, family: .system)
                             .foregroundColor(.white.opacity(0.9))
                             .lineLimit(2)
                     } else {
                         Text(toast.message)
-                            .font(.system(size: 22, weight: .semibold))
+                            .nuvioFont(size: 22, relativeTo: .caption2, weight: .semibold, family: .system)
                             .foregroundColor(.white)
                     }
                 }
@@ -952,7 +952,7 @@ extension PlayerView {
                         viewModel.cancelAutoPlay()
                     }) {
                         Text(L10n.string("cancel", fallback: "Cancel"))
-                            .font(.system(size: 20, weight: .semibold))
+                            .nuvioFont(size: 20, relativeTo: .caption2, weight: .semibold, family: .system)
                             .foregroundColor(cancelAutoPlayFocused ? .black : .white)
                             .padding(.horizontal, 24)
                             .padding(.vertical, 8)
