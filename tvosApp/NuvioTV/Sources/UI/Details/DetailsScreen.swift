@@ -13201,6 +13201,7 @@ private struct TvUsenetAvailabilityReader<Content: View>: View {
 }
 
 private struct TvStreamPickerOverlay: View {
+    @Environment(\.dynamicTypeSize) private var episodeHeaderDynamicTypeSize
     let meta: NuvioMeta
     let episode: NuvioVideo?
     let streams: [NuvioStream]
@@ -13878,12 +13879,16 @@ private struct TvStreamPickerOverlay: View {
             VStack(alignment: .leading, spacing: 8) {
                 if let episode {
                     let title = revealedEpisodeTitle(for: episode) ?? ""
-                    (Text(L10n.format("details_season_episode", fallback: "Season %1$d · Episode %2$d", episode.season, episode.episode))
-                        .nuvioFont(size: 34, relativeTo: .headline, weight: .semibold, family: .system)
+                    let fontSize = NuvioTypography.scaledSize(
+                        34, relativeTo: .headline, dynamicTypeSize: episodeHeaderDynamicTypeSize
+                    )
+                    let episodeLabel = Text(L10n.format("details_season_episode", fallback: "Season %1$d · Episode %2$d", episode.season, episode.episode))
+                        .font(.system(size: fontSize, weight: .semibold))
                         .foregroundColor(.white)
-                    + Text(title.isEmpty ? "" : "  ·  " + title)
-                        .nuvioFont(size: 34, relativeTo: .headline, weight: .regular, family: .system)
-                        .foregroundColor(.white.opacity(0.75)))
+                    let episodeTitle = Text(title.isEmpty ? "" : "  ·  " + title)
+                        .font(.system(size: fontSize, weight: .regular))
+                        .foregroundColor(.white.opacity(0.75))
+                    Text("\(episodeLabel)\(episodeTitle)")
                         .lineLimit(1)
                 }
 
