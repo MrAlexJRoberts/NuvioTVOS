@@ -16,12 +16,28 @@ Checks:
     (com.apple.tv-top-shelf) whose identifier is the app's plus ".TopShelf" and
     whose versions match the app's
   - every Mach-O in the app: an arm64 slice built for tvOS (not the simulator),
-    with a minimum tvOS no newer than the app's
+    with a minimum tvOS no newer than the app's. The one exception is an inert
+    stub (see below), which is reported as a warning
+  - every @rpath/@executable_path/@loader_path library a Mach-O links is in the
+    app: a missing one stops dyld at launch (error), or for a weak link, silently
+    disables what needs it (warning)
   - the app and the Top Shelf executables both carry exactly the App Group from
     --entitlements, which sideloaders (atvloadly's Impactor, AltStore, SideStore)
     read when they re-sign; without it the Top Shelf stays empty
   - the app's strings: Languages/index.json and one table per language it lists,
     written by the "Generate Language Tables" build phase (--no-language-tables skips)
+
+Inert stubs. MPVKit ships its libraries as static xcframeworks whose Info.plist
+says MinimumOSVersion 100.0 (MPVKit/Sources/BuildScripts/XCFrameworkBuild/base.swift,
+for App Store upload of static frameworks). Their code is linked into
+MPVKitDynamic; Xcode still embeds a framework for each, as an empty dylib whose
+LC_BUILD_VERSION says tvOS 100.0. The official upstream IPA carries the same 27.
+dyld can only run code from a dylib that something loads, so a dylib whose
+minimum tvOS is too new is accepted (with a warning) only when the IPA itself
+shows it can never matter: it is an MH_DYLIB, its __TEXT,__text is empty, it
+exports nothing, no Mach-O in the app links its install name, and no Mach-O in
+the app contains its framework path (which a dlopen would need). Anything else
+with a too-new minimum is an error.
 """
 
 from __future__ import annotations
@@ -30,13 +46,10 @@ import argparse
 import hashlib
 import json
 import plistlib
-import re
 import posixpath
+import re
 import struct
 import sys
-import subprocess
-import tempfile
-from pathlib import Path
 import zipfile
 from dataclasses import dataclass, field
 
@@ -47,10 +60,27 @@ FAT_MAGIC = 0xCAFEBABE
 FAT_MAGIC_64 = 0xCAFEBABF
 MH_MAGIC_64 = 0xFEEDFACF
 MH_MAGIC = 0xFEEDFACE
+MH_DYLIB = 0x6
 CPU_TYPE_ARM64 = 0x0100000C
+LC_REQ_DYLD = 0x80000000
+LC_SEGMENT_64 = 0x19
+LC_SYMTAB = 0x2
+LC_DYSYMTAB = 0xB
+LC_LOAD_DYLIB = 0xC
+LC_ID_DYLIB = 0xD
+LC_LOAD_WEAK_DYLIB = 0x18 | LC_REQ_DYLD
+LC_RPATH = 0x1C | LC_REQ_DYLD
+LC_REEXPORT_DYLIB = 0x1F | LC_REQ_DYLD
+LC_LAZY_LOAD_DYLIB = 0x20
+LC_LOAD_UPWARD_DYLIB = 0x23 | LC_REQ_DYLD
+LC_DYLD_INFO = 0x22
+LC_DYLD_INFO_ONLY = 0x22 | LC_REQ_DYLD
+LC_DYLD_EXPORTS_TRIE = 0x33 | LC_REQ_DYLD
 LC_CODE_SIGNATURE = 0x1D
 LC_VERSION_MIN_TVOS = 0x2F
 LC_BUILD_VERSION = 0x32
+LINK_COMMANDS = {LC_LOAD_DYLIB: False, LC_REEXPORT_DYLIB: False, LC_LAZY_LOAD_DYLIB: False,
+                 LC_LOAD_UPWARD_DYLIB: False, LC_LOAD_WEAK_DYLIB: True}
 PLATFORM_TVOS = 3
 PLATFORM_TVOS_SIMULATOR = 8
 PLATFORM_NAMES = {1: "macOS", 2: "iOS", 3: "tvOS", 4: "watchOS", 6: "Mac Catalyst",
@@ -62,42 +92,6 @@ CSMAGIC_EMBEDDED_ENTITLEMENTS = 0xFADE7171
 CSSLOT_ENTITLEMENTS = 5
 
 
-# The official upstream IPA observed to work on the target Apple TV.
-REFERENCE_SHA256 = "58062a9db13dbb1270f335dcec0a69e0fcb2c161f7dbfa659aa8b2e42dbdde09"
-REFERENCE_APP = "Payload/NuvioTV.app"
-REFERENCE_FRAMEWORKS = frozenset(
-    f"Frameworks/{name}.framework/{name}" for name in (
-        'Libass',
-        'Libavcodec',
-        'Libavdevice',
-        'Libavfilter',
-        'Libavformat',
-        'Libavutil',
-        'Libbluray',
-        'Libcrypto',
-        'Libdav1d',
-        'Libdovi',
-        'Libfreetype',
-        'Libfribidi',
-        'Libharfbuzz',
-        'Libmpv',
-        'Libplacebo',
-        'Libshaderc_combined',
-        'Libssl',
-        'Libswresample',
-        'Libswscale',
-        'Libuavs3d',
-        'Libuchardet',
-        'Libunibreak',
-        'gmp',
-        'gnutls',
-        'hogweed',
-        'lcms2',
-        'nettle',
-    )
-)
-
-
 @dataclass
 class Slice:
     cpu: str
@@ -106,6 +100,11 @@ class Slice:
     minos: str | None = None
     entitlements: dict | None = None
     signed: bool = False
+    filetype: int | None = None
+    install_name: str | None = None
+    links: list[tuple[str, bool]] = field(default_factory=list)  # (path, weak)
+    text_size: int | None = None
+    exports: bool | None = None  # None: couldn't tell
 
 
 @dataclass
@@ -146,6 +145,11 @@ def is_macho(data: bytes) -> bool:
     return little in (MH_MAGIC_64, MH_MAGIC)
 
 
+def c_string(data: bytes, start: int, end: int) -> str:
+    raw = data[start:end]
+    return raw.split(b"\0", 1)[0].decode("utf-8", "replace")
+
+
 def parse_entitlements(data: bytes, slice_start: int, dataoff: int, datasize: int) -> tuple[dict | None, bool]:
     start = slice_start + dataoff
     blob = data[start:start + datasize]
@@ -171,21 +175,49 @@ def parse_entitlements(data: bytes, slice_start: int, dataoff: int, datasize: in
     return {}, True
 
 
+def trie_exports_anything(trie: bytes) -> bool:
+    """True unless the export trie's root has no symbol and no children.
+
+    Root node: ULEB128 terminal size (0 = no symbol here), then a child count byte.
+    """
+    if not trie:
+        return False
+    terminal, shift, index = 0, 0, 0
+    while index < len(trie):
+        byte = trie[index]
+        index += 1
+        terminal |= (byte & 0x7F) << shift
+        shift += 7
+        if not byte & 0x80:
+            break
+    else:
+        return True  # truncated: assume it exports something
+    if terminal:
+        return True
+    if index >= len(trie):
+        return True
+    return trie[index] != 0
+
+
 def parse_thin(data: bytes, start: int, cpu: int, subtype: int) -> Slice:
     result = Slice(cpu=CPU_NAMES.get(cpu, hex(cpu)), cpu_subtype=subtype)
     magic = struct.unpack("<I", data[start:start + 4])[0]
     header_size = 32 if magic == MH_MAGIC_64 else 28
     if magic not in (MH_MAGIC_64, MH_MAGIC):
         return result
-    _, cputype, cpusubtype, _filetype, ncmds, _sizeofcmds, _flags = struct.unpack(
+    _, cputype, cpusubtype, filetype, ncmds, _sizeofcmds, _flags = struct.unpack(
         "<IiiIIII", data[start:start + 28])
     result.cpu = CPU_NAMES.get(cputype, hex(cputype))
     result.cpu_subtype = cpusubtype & 0xFFFFFF
+    result.filetype = filetype
+    external_defined = None
+    trie_exports = None
     offset = start + header_size
     for _ in range(ncmds):
         cmd, cmdsize = struct.unpack("<II", data[offset:offset + 8])
         if cmdsize < 8:
             break
+        end = offset + cmdsize
         if cmd == LC_BUILD_VERSION:
             platform, minos = struct.unpack("<II", data[offset + 8:offset + 16])
             result.platform, result.minos = platform, decode_version(minos)
@@ -195,7 +227,37 @@ def parse_thin(data: bytes, start: int, cpu: int, subtype: int) -> Slice:
         elif cmd == LC_CODE_SIGNATURE:
             dataoff, datasize = struct.unpack("<II", data[offset + 8:offset + 16])
             result.entitlements, result.signed = parse_entitlements(data, start, dataoff, datasize)
-        offset += cmdsize
+        elif cmd == LC_ID_DYLIB:
+            (name_offset,) = struct.unpack("<I", data[offset + 8:offset + 12])
+            result.install_name = c_string(data, offset + name_offset, end)
+        elif cmd in LINK_COMMANDS:
+            (name_offset,) = struct.unpack("<I", data[offset + 8:offset + 12])
+            result.links.append((c_string(data, offset + name_offset, end), LINK_COMMANDS[cmd]))
+        elif cmd == LC_SEGMENT_64:
+            segment = data[offset + 8:offset + 24].rstrip(b"\0")
+            (nsects,) = struct.unpack("<I", data[offset + 64:offset + 68])
+            section = offset + 72
+            for _s in range(nsects):
+                sectname = data[section:section + 16].rstrip(b"\0")
+                segname = data[section + 16:section + 32].rstrip(b"\0")
+                (size,) = struct.unpack("<Q", data[section + 40:section + 48])
+                if segment == b"__TEXT" and segname == b"__TEXT" and sectname == b"__text":
+                    result.text_size = size
+                section += 80
+            if segment == b"__TEXT" and result.text_size is None:
+                result.text_size = 0
+        elif cmd == LC_DYSYMTAB:
+            # cmd, cmdsize, ilocalsym, nlocalsym, iextdefsym, nextdefsym, ...
+            (external_defined,) = struct.unpack("<I", data[offset + 20:offset + 24])
+        elif cmd == LC_DYLD_EXPORTS_TRIE:
+            dataoff, datasize = struct.unpack("<II", data[offset + 8:offset + 16])
+            trie_exports = trie_exports_anything(data[start + dataoff:start + dataoff + datasize])
+        elif cmd in (LC_DYLD_INFO, LC_DYLD_INFO_ONLY):
+            export_off, export_size = struct.unpack("<II", data[offset + 40:offset + 48])
+            trie_exports = trie_exports_anything(data[start + export_off:start + export_off + export_size])
+        offset = end
+    if external_defined is not None or trie_exports is not None:
+        result.exports = bool(external_defined) or bool(trie_exports)
     return result
 
 
@@ -283,75 +345,44 @@ def file_sha256(path: str) -> str:
     return digest.hexdigest()
 
 
-def load_reference(path: str) -> dict[str, bytes]:
-    """Only trust the exact upstream artifact, not an arbitrary supplied baseline."""
-    if file_sha256(path) != REFERENCE_SHA256:
-        raise ValueError("reference IPA SHA-256 differs from the pinned official release")
-    with zipfile.ZipFile(path) as archive:
-        result = {}
-        for relative in sorted(REFERENCE_FRAMEWORKS):
-            name = f"{REFERENCE_APP}/{relative}"
-            if archive.namelist().count(name) != 1:
-                raise ValueError(f"reference IPA must contain exactly one {relative}")
-            data = archive.read(name)
-            arm = arm64_slice(parse_macho(data))
-            if not arm or arm.platform != PLATFORM_TVOS or arm.minos != "100.0.0":
-                raise ValueError(f"unexpected reference framework metadata: {relative}")
-            result[relative] = data
-        return result
+def resolve_link(link: str, loader: str) -> list[str] | None:
+    """App-relative paths dyld could find a bundled library at; None for system paths.
+
+    `loader` is the app-relative path of the Mach-O that links `link`. Bundled
+    libraries live in the app's Frameworks/, which every target's run paths
+    (@executable_path/Frameworks, @executable_path/../../Frameworks for an
+    extension, @loader_path/Frameworks) lead to; an extension may also carry its own.
+    """
+    parts = loader.split("/")
+    extension = "/".join(parts[:2]) if parts[0] == "PlugIns" and len(parts) > 2 else ""
+    if link.startswith("@rpath/"):
+        rest = link[len("@rpath/"):]
+        candidates = ["Frameworks/" + rest]
+        if extension:
+            candidates.append(f"{extension}/Frameworks/{rest}")
+        return [posixpath.normpath(c) for c in candidates]
+    if link.startswith("@loader_path/"):
+        return [posixpath.normpath(posixpath.join(posixpath.dirname(loader), link[len("@loader_path/"):]))]
+    if link.startswith("@executable_path/"):
+        # The app's executable sits at the app root; an extension's at PlugIns/X.appex/.
+        return [posixpath.normpath(posixpath.join(extension, link[len("@executable_path/"):]))]
+    return None
 
 
-def unsigned_bytes(data: bytes) -> bytes:
-    """Use Apple's signature-removal tool on a temporary COPY, never the IPA."""
-    if not any(s.signed for s in parse_macho(data)):
-        return data
-    if sys.platform != "darwin":
-        raise ValueError("signature-only comparison requires macOS codesign")
-    with tempfile.TemporaryDirectory(prefix="nuvio-compare-") as folder:
-        target = Path(folder) / "framework"
-        target.write_bytes(data)
-        target.chmod(0o700)
-        subprocess.run(["/usr/bin/codesign", "--remove-signature", str(target)],
-                       check=True, capture_output=True)
-        stripped = target.read_bytes()
-        if any(s.signed for s in parse_macho(stripped)):
-            raise ValueError("codesign did not remove the signature")
-        return stripped
+def framework_path_pattern(relative: str) -> re.Pattern[bytes] | None:
+    """Bytes a dlopen of this framework would have to name: `Name.framework/Name`."""
+    match = re.fullmatch(r"(?:.*/)?([^/]+)\.framework/([^/]+)", relative)
+    if not match:
+        return None
+    needle = re.escape(f"{match.group(1)}.framework/{match.group(2)}".encode())
+    # Not preceded by a name character, so "AetherLibavcodec.framework/AetherLibavcodec"
+    # does not count as naming "Libavcodec.framework/Libavcodec".
+    return re.compile(rb"(?<![A-Za-z0-9_.+-])" + needle)
 
 
-def compare_reference(data: bytes, reference: bytes) -> dict:
-    """Full-file equality, or full-file equality after Apple removes signatures."""
-    candidate_hash = hashlib.sha256(data).hexdigest()
-    reference_hash = hashlib.sha256(reference).hexdigest()
-    result = {"candidate_sha256": candidate_hash, "reference_sha256": reference_hash,
-              "match": False, "method": "different"}
-    if data == reference:
-        return {**result, "match": True, "method": "exact"}
-    try:
-        left, right = unsigned_bytes(data), unsigned_bytes(reference)
-    except (OSError, ValueError, subprocess.CalledProcessError, struct.error) as exc:
-        return {**result, "detail": str(exc)}
-    result.update(candidate_unsigned_sha256=hashlib.sha256(left).hexdigest(),
-                  reference_unsigned_sha256=hashlib.sha256(right).hexdigest())
-    if left == right:
-        result.update(match=True, method="exact-after-signature-removal")
-    return result
-
-
-def validate(ipa_path: str, bundle_id: str, expected_groups: list[str], language_tables: bool = True,
-             reference_ipa: str | None = None) -> Report:
+def validate(ipa_path: str, bundle_id: str, expected_groups: list[str], language_tables: bool = True) -> Report:
     report = Report()
     report.facts["sha256"] = file_sha256(ipa_path)
-    reference = {}
-    comparisons = {}
-    if reference_ipa is not None:
-        try:
-            reference = load_reference(reference_ipa)
-        except (OSError, ValueError, KeyError, zipfile.BadZipFile, struct.error) as exc:
-            report.error(f"invalid official reference IPA: {exc}")
-            return report
-        report.facts["reference_ipa_sha256"] = REFERENCE_SHA256
-        report.facts["reference_framework_comparisons"] = comparisons
 
     with zipfile.ZipFile(ipa_path) as archive:
         names = archive.namelist()
@@ -419,22 +450,9 @@ def validate(ipa_path: str, bundle_id: str, expected_groups: list[str], language
                 if appex_info.get(key) != info.get(key):
                     report.error(f"Top Shelf {key} {appex_info.get(key)!r} differs from the app's {info.get(key)!r}")
 
-        # Reference comparison is required for every pinned framework when enabled,
-        # even if a candidate changes its minimum OS metadata to a lower version.
-        if reference:
-            for relative, original in reference.items():
-                try:
-                    candidate = archive.read(f"{app}/{relative}")
-                except KeyError:
-                    report.error(f"{relative}: missing pinned reference framework")
-                    continue
-                comparison = compare_reference(candidate, original)
-                comparisons[relative] = comparison
-                if not comparison["match"]:
-                    report.error(f"{relative}: differs from the pinned official framework binary")
-
-        # Every Mach-O: arm64, tvOS device, minimum OS no newer than the app's.
-        checked = 0
+        # Every Mach-O, read once: platform and architecture now; the link graph after.
+        machos: dict[str, Slice] = {}
+        contents: dict[str, bytes] = {}
         for name in names:
             if not name.startswith(app + "/") or name.endswith("/"):
                 continue
@@ -444,12 +462,13 @@ def validate(ipa_path: str, bundle_id: str, expected_groups: list[str], language
                 continue
             data = archive.read(name)
             slices = parse_macho(data)
-            checked += 1
             relative = name[len(app) + 1:]
             arm = arm64_slice(slices)
             if arm is None:
                 report.error(f"{relative}: no arm64 slice ({', '.join(s.cpu for s in slices)})")
                 continue
+            machos[relative] = arm
+            contents[relative] = data
             extra = [s.cpu for s in slices if s.cpu != "arm64"]
             if extra:
                 report.warn(f"{relative}: also contains {', '.join(extra)}")
@@ -459,16 +478,53 @@ def validate(ipa_path: str, bundle_id: str, expected_groups: list[str], language
                 report.error(f"{relative}: built for {PLATFORM_NAMES.get(arm.platform, arm.platform)}, not tvOS")
             elif arm.platform is None:
                 report.warn(f"{relative}: no platform load command")
-            if minimum and arm.minos and version_tuple(arm.minos) > version_tuple(minimum):
-                message = f"{relative}: needs tvOS {arm.minos}, newer than the app's minimum {minimum}"
-                if (comparisons.get(relative, {}).get("match")
-                        and arm.platform == PLATFORM_TVOS and arm.minos == "100.0.0"
-                        and facts["version"] == "3.5.7" and str(facts["build"]) == "88"
-                        and version_tuple(minimum) == (18, 0, 0)):
-                    report.warn(message + " (binary matches pinned upstream; OS compatibility unverified)")
+        facts["macho_files"] = len(machos)
+
+        # Link graph: what each bundled Mach-O loads, resolved inside the app.
+        linked: dict[str, list[str]] = {}
+        for loader, arm in machos.items():
+            for link, weak in arm.links:
+                candidates = resolve_link(link, loader)
+                if candidates is None:
+                    continue
+                target = next((c for c in candidates if c in machos), None)
+                if target is not None:
+                    linked.setdefault(target, []).append(loader)
+                elif weak:
+                    report.warn(f"{loader}: weakly links {link}, which is not in the app")
                 else:
-                    report.error(message)
-        facts["macho_files"] = checked
+                    report.error(f"{loader}: links {link}, which is not in the app; dyld stops at launch")
+
+        # Minimum tvOS, with the inert-stub exception explained in the module docstring.
+        inert = []
+        for relative, arm in machos.items():
+            if not (minimum and arm.minos and version_tuple(arm.minos) > version_tuple(minimum)):
+                continue
+            message = f"{relative}: needs tvOS {arm.minos}, newer than the app's minimum {minimum}"
+            reasons = []
+            if arm.filetype != MH_DYLIB:
+                reasons.append("it is not a dylib")
+            if arm.text_size != 0:
+                reasons.append("it has code" if arm.text_size else "its code size is unknown")
+            if arm.exports is not False:
+                reasons.append("it exports symbols" if arm.exports else "its exports are unknown")
+            if relative in linked:
+                reasons.append(f"{', '.join(sorted(linked[relative]))} links it")
+            pattern = framework_path_pattern(relative)
+            if pattern is None:
+                reasons.append("it is not a framework binary")
+            else:
+                naming = sorted(other for other, data in contents.items()
+                                if other != relative and pattern.search(data))
+                if naming:
+                    reasons.append(f"{', '.join(naming)} names it (dlopen)")
+            if reasons:
+                report.error(f"{message} ({'; '.join(reasons)})")
+            else:
+                inert.append(relative)
+                report.warn(f"{message}: inert stub (no code, no exports, not linked or named "
+                            "by any binary in the app), so dyld never loads it")
+        facts["inert_stubs"] = sorted(inert)
 
         # App Group in the app and the Top Shelf, for sideloaders to register.
         group_facts = {}
@@ -510,7 +566,6 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--report", help="write the result as JSON here")
     parser.add_argument("--no-language-tables", action="store_true",
                         help="don't require Languages/ (for an app without them)")
-    parser.add_argument("--reference-ipa", help="preview only: compare all 27 anomalous framework binaries with the SHA-256-pinned official IPA")
     args = parser.parse_args(argv)
 
     expected = list(args.app_group)
@@ -520,8 +575,7 @@ def main(argv: list[str]) -> int:
     if not expected:
         parser.error("give --entitlements or --app-group")
 
-    report = validate(args.ipa, args.bundle_id, sorted(set(expected)), language_tables=not args.no_language_tables,
-                      reference_ipa=args.reference_ipa)
+    report = validate(args.ipa, args.bundle_id, sorted(set(expected)), language_tables=not args.no_language_tables)
     result = {"ok": not report.errors, "errors": report.errors, "warnings": report.warnings, **report.facts}
     if args.report:
         with open(args.report, "w", encoding="utf-8") as handle:
@@ -532,9 +586,8 @@ def main(argv: list[str]) -> int:
                 "extensions", "macho_files", "app_groups", "languages", "sha256"):
         if key in report.facts:
             print(f"{key}: {report.facts[key]}")
-    if "reference_framework_comparisons" in report.facts:
-        comparisons = report.facts["reference_framework_comparisons"]
-        print(f"reference frameworks: {sum(v['match'] for v in comparisons.values())}/{len(REFERENCE_FRAMEWORKS)} matched")
+    if "inert_stubs" in report.facts:
+        print(f"inert stubs: {len(report.facts['inert_stubs'])}")
     for warning in report.warnings:
         print(f"warning: {warning}")
     for error in report.errors:

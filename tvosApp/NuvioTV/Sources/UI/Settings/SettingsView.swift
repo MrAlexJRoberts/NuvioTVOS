@@ -1402,13 +1402,15 @@ struct SettingsView: View {
                     .focused($searchFieldFocus, equals: .clear)
                 }
             }
+            .padding(.horizontal, 16)
             .onChange(of: search.query) { _, query in
                 if query.isEmpty { searchNavigator.cancel() }
             }
 
             // Ten categories, and taller pills at larger Text Sizes, don't fit the
-            // screen: the list scrolls with the focus. Unclipped, so a focused pill's
-            // scale-up isn't cut at the edges.
+            // screen: the list scrolls with the focus. It is clipped to its own frame,
+            // so scrolled pills never draw over the title and search field above it;
+            // the padding inside leaves room for a focused pill's 6% scale-up.
             ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 14) {
                 if usesGroups {
@@ -1462,11 +1464,13 @@ struct SettingsView: View {
                 }
             }
             .padding(.vertical, 12)
+            .padding(.horizontal, 16)
             }
-            .scrollClipDisabled()
         }
-        .padding(.leading, 58)
-        .padding(.trailing, 22)
+        // 16 less on each side than the pills' place, given back by the padding
+        // inside the list (and around the title row), so nothing moves.
+        .padding(.leading, 42)
+        .padding(.trailing, 6)
         .padding(.top, 58)
         .frame(width: 510)
         .frame(maxHeight: .infinity, alignment: .topLeading)
@@ -26722,7 +26726,6 @@ enum SettingsPalette {
     static let focusFill = Color.white.opacity(0.20)
     static let rowCornerRadius: CGFloat = 26
     static let rowMinHeight: CGFloat = 96
-    static let valueMaxWidth: CGFloat = 420
 
     static var rowShape: RoundedRectangle {
         RoundedRectangle(cornerRadius: rowCornerRadius, style: .continuous)
@@ -26892,7 +26895,7 @@ private struct SettingsChoiceRow: View {
     let options: [String]
     var optionLabels: [String: String]? = nil
     let accentColor: Color
-    var subtitleLineLimit: Int = 2
+    var subtitleLineLimit: Int = 3
 
     @FocusState private var isFocused: Bool
     @State private var showOptions = false
@@ -27559,13 +27562,18 @@ private struct SettingsValueLabel: View {
                 .nuvioFont(.caption1, weight: .semibold)
                 .foregroundColor(tintsText ? accentColor : .white)
                 .lineLimit(1)
-                .truncationMode(.middle)
+                // A long value gets a little smaller before it is cut short.
+                .minimumScaleFactor(0.75)
 
             Image(systemName: systemImage)
                 .nuvioFont(size: 20, relativeTo: .caption1, weight: .bold, family: .system)
                 .foregroundColor(accentColor)
         }
-        .frame(maxWidth: SettingsPalette.valueMaxWidth, alignment: .trailing)
+        // The value is laid out before the row's title and description
+        // (`SettingsRowText` has priority 1), so it keeps the width it needs and
+        // the description wraps instead. With the description first, values were
+        // squeezed to "A…e" or to nothing beside a long description.
+        .layoutPriority(2)
     }
 }
 
@@ -27575,7 +27583,8 @@ private struct SettingsRowText: View {
     /// A status after the subtitle in its own color (a key's check, say).
     var status: String? = nil
     var statusColor: Color = .white.opacity(0.56)
-    var subtitleLineLimit: Int = 2
+    /// Three lines: at the tvOS caption size most descriptions need them beside a value.
+    var subtitleLineLimit: Int = 3
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {

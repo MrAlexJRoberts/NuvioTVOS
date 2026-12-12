@@ -207,6 +207,17 @@ jobs:
           mkdir -p "$NUVIO_IPA_OUTPUT_DIR"
           ./scripts/build-ipa.sh 2>&1 | tee "$NUVIO_IPA_OUTPUT_DIR/build.log"
 
+      # Preserve the compiled IPA before any check can fail, under a name that says so.
+      - name: Preserve compiled IPA (not yet validated)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: NuvioTV-sideload-unvalidated-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/ipa/NuvioTV-*-unsigned-release.ipa
+            ${{ runner.temp }}/ipa/build.log
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Validate the IPA
         id: package
         env:
@@ -258,8 +269,9 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Keep the IPA and its checks
-        if: always()
+      # Only a validated IPA gets this name; the publish job releases it.
+      - name: Keep the validated IPA and its checks
+        if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: NuvioTV-sideload-${{ github.run_number }}

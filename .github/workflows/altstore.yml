@@ -10,6 +10,8 @@ permissions:
 
 jobs:
   build-source:
+    # Upstream release automation: a release in a fork must not push to its main.
+    if: github.repository == 'bobsupra/NuvioTVOS'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
