@@ -13883,10 +13883,10 @@ private struct TvStreamPickerOverlay: View {
                         34, relativeTo: .headline, dynamicTypeSize: episodeHeaderDynamicTypeSize
                     )
                     let episodeLabel = Text(L10n.format("details_season_episode", fallback: "Season %1$d · Episode %2$d", episode.season, episode.episode))
-                        .font(.system(size: fontSize, weight: .semibold))
+                        .font(NuvioTypography.font(size: fontSize, weight: .semibold, family: .system, design: .default, boldText: false))
                         .foregroundColor(.white)
                     let episodeTitle = Text(title.isEmpty ? "" : "  ·  " + title)
-                        .font(.system(size: fontSize, weight: .regular))
+                        .font(NuvioTypography.font(size: fontSize, weight: .regular, family: .system, design: .default, boldText: false))
                         .foregroundColor(.white.opacity(0.75))
                     Text("\(episodeLabel)\(episodeTitle)")
                         .lineLimit(1)
